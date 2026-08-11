@@ -7,6 +7,33 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Queries para permitir abrir apps bancarias nativas en Android 11+ (API 30+) -->
+    <queries>
+        <package android:name="com.nequi.MobileApp" />
+        <package android:name="com.bancolombia.persona" />
+        <package android:name="com.daviplata" />
+        <package android:name="com.nu.production" />
+        <package android:name="com.bbva.bbvacontigo" />
+        <package android:name="com.mercadopago.wallet" />
+        <package android:name="com.rappi.store" />
+        <package android:name="com.bancofalabella.co" />
+        <package android:name="com.lulobank" />
+        <package android:name="com.davivienda.mobile" />
+        <package android:name="com.banorte.miconexion" />
+        <package android:name="com.citibanamex.mobile" />
+        <package android:name="com.chase.sig.android" />
+        <package android:name="com.wf.wellsfargo.mobile" />
+        <package android:name="com.revolut.revolut" />
+        <package android:name="com.n26.mobile" />
+        <package android:name="com.santander.app" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -26,6 +53,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/novyra_widget_info" />
         </receiver>
+
+        <service
+            android:name=".BankNotificationService"
+            android:label="NOVYRA Bank Notification Listener"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name=".MainActivity"
