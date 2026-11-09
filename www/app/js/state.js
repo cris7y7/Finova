@@ -640,6 +640,7 @@ function cambiarIdioma(l) {
   if (window.renderFinancialPredictor) window.renderFinancialPredictor();
   if (typeof renderNoviAI === "function") renderNoviAI();
   if (typeof renderHistorialNotifs === "function") renderHistorialNotifs();
+  if (typeof renderExtensionesHub === "function") renderExtensionesHub();
 
   toast(T("tIdiomaOk"));
 }

@@ -121,6 +121,10 @@ async function irA(sec) {
   if (sec === "compartido" && typeof renderGastosCompartidos === "function") renderGastosCompartidos();
   if (sec === "patrimonio" && typeof renderPatrimonioNeto === "function") renderPatrimonioNeto();
   if (sec === "suscripciones" && typeof renderRadarSuscripciones === "function") renderRadarSuscripciones();
+  if (sec === "extensiones" && typeof renderExtensionesHub === "function") renderExtensionesHub();
+  if (window.NovyraExtensions && typeof window.NovyraExtensions.applyDOMVisibility === "function") {
+    window.NovyraExtensions.applyDOMVisibility();
+  }
 }
 
 function toggleDrawer() {
@@ -361,10 +365,13 @@ function renderNoviAiNudge() {
     </div>
     <div class="novi-nudge-body">${mensaje}</div>
     <div class="novi-nudge-actions">
-      <button class="novi-btn-action" onclick="abrirSimuladorCompra()">${isEn ? "Purchase Simulator" : "Simulador de Compra"}</button>
-      <button class="novi-btn-action" onclick="irA('ia')" style="background:rgba(255,255,255,0.05);color:var(--text2);">💬 ${isEn ? "NOVI AI Advisor" : "Asesor NOVI AI"}</button>
+      <button class="novi-btn-action" data-extension="ext_simulator" onclick="abrirSimuladorCompra()">${isEn ? "Purchase Simulator" : "Simulador de Compra"}</button>
+      <button class="novi-btn-action" onclick="irA('ia')" style="background:rgba(255,255,255,0.05);color:var(--text2);">${isEn ? "NOVI AI Advisor" : "Asesor NOVI AI"}</button>
     </div>
   `;
+  if (window.NovyraExtensions && typeof window.NovyraExtensions.applyDOMVisibility === "function") {
+    window.NovyraExtensions.applyDOMVisibility();
+  }
 }
 
 function cerrarNudgeCard() {
@@ -373,6 +380,9 @@ function cerrarNudgeCard() {
 }
 
 function abrirSimuladorCompra() {
+  if (typeof window.activarExtensionAutomaticamente === "function") {
+    window.activarExtensionAutomaticamente("ext_simulator");
+  }
   const modal = document.getElementById("modalSimuladorCompra");
   if (!modal) return;
   modal.style.display = "flex";

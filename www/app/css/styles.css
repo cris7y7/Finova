@@ -7115,7 +7115,7 @@ body.light .gemini-input-pill {
 /* Botones de acción estándar en formularios y listas: 44px uniformes */
 .form-actions button,
 .modal-actions button,
-.seccion button:not(.btn-sm):not(.mini-tab):not(.header-icon-btn):not(.nlp-btn-mic):not(.tut-close):not(.foto-cerrar) {
+.seccion button:not(.btn-sm):not(.mini-tab):not(.header-icon-btn):not(.nlp-btn-mic):not(.tut-close):not(.foto-cerrar):not(.gemini-send-btn):not(.gemini-pill-btn):not(.gemini-pers-chip):not(.gemini-btn-predictivo):not(.gemini-quick-chip):not(.gemini-drawer-tab):not(.gemini-drawer-close):not(.ext-toggle-btn):not(.ext-preset-chip) {
   min-height: 44px;
   border-radius: var(--radius-sm);
   display: inline-flex;
@@ -7123,7 +7123,6 @@ body.light .gemini-input-pill {
   justify-content: center;
   gap: 8px;
 }
-
 
 /* ── MODO TECLADO ABIERTO NOVI AI (FULL SCREEN CHAT) ── */
 body.keyboard-open .bottom-nav {
@@ -7134,7 +7133,548 @@ body.keyboard-open .gemini-quick-chips {
 }
 body.view-ia-activa.keyboard-open .container {
   padding-bottom: 8px !important;
+  height: 100dvh !important;
 }
 body.view-ia-activa.keyboard-open .gemini-input-pill {
   margin-bottom: 4px !important;
+}
+#btnEnviarChatIA.gemini-send-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+#btnEnviarChatIA.gemini-send-btn svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: #ffffff !important;
+  stroke-width: 2.3 !important;
+  fill: none !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   NOVYRA EXTENSION HUB — MARKETPLACE ESTILO VS CODE / LINEAR / OBSIDIAN
+═════════════════════════════════════════════════════════════════════════ */
+.ext-hidden {
+  display: none !important;
+}
+
+@keyframes extRevealAnim {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ext-reveal-anim {
+  animation: extRevealAnim 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Botón destacado en SideDrawer y Configuración */
+.drawer-item-hub-featured {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 11px 13px !important;
+  margin-bottom: 10px;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(17, 23, 34, 0.92)) !important;
+  border: 1px solid rgba(16, 185, 129, 0.38) !important;
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-item-hub-featured:hover {
+  border-color: #10b981 !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(22, 32, 50, 0.95)) !important;
+  transform: translateY(-1px);
+}
+
+.drawer-item-hub-featured.activo {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 6px 18px rgba(16, 185, 129, 0.18);
+}
+
+.drawer-hub-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.drawer-hub-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #10b981;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.drawer-ext-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.85);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Contenedor principal del Hub */
+.ext-hub-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ext-hub-header {
+  background: #0b0f17;
+  border: 1px solid #182030;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.ext-hub-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ext-hub-hero-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #111722;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #10b981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ext-hub-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ext-hub-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.ext-hub-active-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #064e3b;
+  color: #34d399;
+  border: 1px solid #10b981;
+}
+
+.ext-hub-subtitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8b9bb4;
+}
+
+/* Controles: Buscador + Presets 1-Tap */
+.ext-hub-controls {
+  background: #0b0f17;
+  border: 1px solid #182030;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ext-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ext-search-icon {
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.ext-search-input {
+  width: 100%;
+  margin: 0 !important;
+  padding: 10px 12px 10px 36px !important;
+  border-radius: 10px !important;
+  background: #111722 !important;
+  border: 1px solid #1e293b !important;
+  color: #f8fafc !important;
+  font-size: 13px !important;
+  outline: none;
+  transition: border-color 0.18s ease;
+}
+
+.ext-search-input:focus {
+  border-color: #10b981 !important;
+}
+
+.ext-presets-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8b9bb4;
+  margin-top: 2px;
+}
+
+.ext-presets-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.ext-presets-row::-webkit-scrollbar {
+  display: none;
+}
+
+.ext-preset-chip {
+  width: auto !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: #111722 !important;
+  border: 1px solid #1e293b !important;
+  color: #cbd5e1 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.ext-preset-chip:hover {
+  border-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+.ext-preset-chip.activo {
+  background: #064e3b !important;
+  border-color: #10b981 !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.22);
+}
+
+.ext-preset-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-minimal { background: #38bdf8; }
+.dot-standard { background: #10b981; }
+.dot-pro { background: #a855f7; }
+
+/* Tarjetas de Extensión estilo VS Code / Raycast */
+.ext-marketplace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ext-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #0b0f17;
+  border: 1px solid #182030;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.ext-card.instalada {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.ext-card:hover {
+  border-color: #26334d;
+  transform: translateY(-1px);
+}
+
+.ext-card-icon-box {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  background: #111722;
+  border: 1px solid #1e293b;
+  color: #10b981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ext-card.inactiva .ext-card-icon-box {
+  color: #8b9bb4;
+}
+
+.ext-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ext-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ext-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.ext-card-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ext-tech-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #111722;
+  color: #94a3b8;
+  border: 1px solid #1e293b;
+}
+
+.ext-cat-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.ext-cat-badge.cat-finanzas {
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.ext-cat-badge.cat-productividad {
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.ext-cat-badge.cat-inteligencia {
+  background: rgba(168, 85, 247, 0.1);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+}
+
+.ext-card-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8b9bb4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ext-card-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ext-toggle-btn {
+  width: auto !important;
+  min-width: 96px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none !important;
+}
+
+.ext-toggle-btn.activar {
+  background: #162032 !important;
+  border: 1px solid #26354d !important;
+  color: #cbd5e1 !important;
+}
+
+.ext-toggle-btn.activar:hover {
+  background: #1e2b42 !important;
+  border-color: #3b5278 !important;
+  color: #ffffff !important;
+}
+
+.ext-toggle-btn.instalado {
+  background: #064e3b !important;
+  border: 1px solid #10b981 !important;
+  color: #ecfdf5 !important;
+}
+
+.ext-toggle-btn.instalado:hover {
+  background: #065f46 !important;
+}
+
+.ext-empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  background: #0b0f17;
+  border: 1px dashed #182030;
+  border-radius: 14px;
+  color: #8b9bb4;
+  font-size: 13px;
+}
+
+/* ── SOPORTE MODO CLARO (body.claro) PARA EXTENSION HUB ── */
+body.claro .drawer-item-hub-featured {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), #f8fafc) !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+body.claro .drawer-ext-badge {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #10b981;
+}
+
+body.claro .ext-hub-header,
+body.claro .ext-hub-controls,
+body.claro .ext-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+body.claro .ext-card.instalada {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+body.claro .ext-hub-title,
+body.claro .ext-card-title {
+  color: #0f172a;
+}
+
+body.claro .ext-hub-subtitle,
+body.claro .ext-card-desc,
+body.claro .ext-presets-label {
+  color: #475569;
+}
+
+body.claro .ext-hub-hero-icon,
+body.claro .ext-card-icon-box {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+body.claro .ext-search-input {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+body.claro .ext-preset-chip {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+body.claro .ext-preset-chip.activo {
+  background: #064e3b !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+body.claro .ext-tech-badge {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+body.claro .ext-toggle-btn.activar {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+body.claro .ext-toggle-btn.instalado {
+  background: #064e3b !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+body.claro .ext-empty-state {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #64748b;
 }

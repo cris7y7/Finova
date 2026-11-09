@@ -899,6 +899,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
 
     // 5. CREAR_META
     else if (accion === "CREAR_META") {
+      if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_goals");
       const objetivo = Math.round(Number(param1) || 0);
       const nombre = param2 || "Nueva Meta";
       if (objetivo <= 0) return;
@@ -929,6 +930,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
 
     // 6. ABONAR_META
     else if (accion === "ABONAR_META") {
+      if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_goals");
       const monto = Math.round(Number(param1) || 0);
       const nombreMeta = (param2 || "").toLowerCase();
       if (monto <= 0) return;
@@ -960,6 +962,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
 
     // 7. CREAR_DEUDA
     else if (accion === "CREAR_DEUDA") {
+      if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
       const monto = Math.round(Number(param1) || 0);
       const acreedor = param2 || "Tercero";
       const tipo = param3 || "debo";
@@ -991,6 +994,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
 
     // 8. ABONAR_DEUDA
     else if (accion === "ABONAR_DEUDA") {
+      if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
       const monto = Math.round(Number(param1) || 0);
       const acreedor = (param2 || "").toLowerCase();
       if (monto <= 0) return;
@@ -1168,6 +1172,7 @@ function detectarIntencionesAccionUsuario(texto) {
   // 5. Crear meta
   const mCrearMeta = t.match(/(?:crea|agrega|nueva)\s+(?:una\s+)?meta\s+(?:de\s+ahorro\s+)?(?:para\s+)?(.+?)\s+(?:de|por)\s+(.+)/i);
   if (mCrearMeta) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_goals");
     const nomMeta = mCrearMeta[1].replace(/^(comprar|viajar a|ahorrar para)\s+/i, "").trim();
     const objMonto = parseMontoGOD(mCrearMeta[2]);
     if (objMonto > 0) return "[ACTION:CREAR_META|" + objMonto + "|" + (nomMeta || "Meta de Ahorro") + "]";
@@ -1176,6 +1181,7 @@ function detectarIntencionesAccionUsuario(texto) {
   // 6. Abonar meta
   const mAbonarMeta = t.match(/(?:abona|abono|ahorra|guarda)\s+(.+?)\s+(?:a|en)\s+(?:mi\s+)?meta(?:\s+de\s+(.+))?/i);
   if (mAbonarMeta) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_goals");
     const monto = parseMontoGOD(mAbonarMeta[1]);
     const nomMeta = mAbonarMeta[2] ? mAbonarMeta[2].trim() : "";
     if (monto > 0) return "[ACTION:ABONAR_META|" + monto + "|" + nomMeta + "]";
@@ -1184,12 +1190,14 @@ function detectarIntencionesAccionUsuario(texto) {
   // 7. Crear deuda
   const mDebo = t.match(/(?:le\s+debo)\s+(.+?)\s+a\s+([a-záéíóúñ\s]+)/i);
   if (mDebo) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
     const monto = parseMontoGOD(mDebo[1]);
     const acreedor = mDebo[2].trim();
     if (monto > 0) return "[ACTION:CREAR_DEUDA|" + monto + "|" + acreedor + "|debo]";
   }
   const mMeDeben = t.match(/([a-záéíóúñ\s]+)\s+me\s+debe\s+(.+)/i);
   if (mMeDeben) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
     const acreedor = mMeDeben[1].trim();
     const monto = parseMontoGOD(mMeDeben[2]);
     if (monto > 0) return "[ACTION:CREAR_DEUDA|" + monto + "|" + acreedor + "|medeban]";
@@ -1198,6 +1206,7 @@ function detectarIntencionesAccionUsuario(texto) {
   // 8. Abonar deuda
   const mAbonarDeuda = t.match(/(?:pagu[eé]|abon[eé]|pagar|abonar)\s+(.+?)\s+(?:de\s+|a\s+)(?:la\s+deuda\s+de\s+)?([a-záéíóúñ\s]+)/i);
   if (mAbonarDeuda) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
     const monto = parseMontoGOD(mAbonarDeuda[1]);
     const acreedor = mAbonarDeuda[2].trim();
     if (monto > 0) return "[ACTION:ABONAR_DEUDA|" + monto + "|" + acreedor + "]";
@@ -1241,6 +1250,7 @@ function detectarIntencionesAccionUsuario(texto) {
   // 12. Simulación profunda de compra
   const mSim = t.match(/(?:me\s+alcanza|puedo\s+comprar|simula\s+compra)\s+(?:para\s+comprar\s+)?(.+?)\s+(?:de|por)\s+(.+)/i);
   if (mSim) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_simulator");
     const articulo = mSim[1].trim();
     const monto = parseMontoGOD(mSim[2]);
     if (monto > 0) return "[ACTION:SIMULACION|" + monto + "|" + articulo + "]";
@@ -1487,6 +1497,7 @@ function procesarRespuestaIAConAcciones(textoRaw) {
   const regexMeta = /\[ACTION:CREAR_META\|([^\|]+)\|([^\|\]]+)\]/gi;
   let mMet;
   while ((mMet = regexMeta.exec(textoRaw)) !== null) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_goals");
     const objMonto = mMet[1];
     const nomMeta = mMet[2];
     accionesHtml += `
@@ -1503,6 +1514,7 @@ function procesarRespuestaIAConAcciones(textoRaw) {
   const regexAboMeta = /\[ACTION:ABONAR_META\|([^\|]+)\|([^\|\]]*)\]/gi;
   let mAboMet;
   while ((mAboMet = regexAboMeta.exec(textoRaw)) !== null) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_goals");
     const monto = mAboMet[1];
     const nomMeta = mAboMet[2];
     accionesHtml += `
@@ -1519,6 +1531,7 @@ function procesarRespuestaIAConAcciones(textoRaw) {
   const regexDeuda = /\[ACTION:CREAR_DEUDA\|([^\|]+)\|([^\|]+)\|([^\|\]]+)\]/gi;
   let mDeud;
   while ((mDeud = regexDeuda.exec(textoRaw)) !== null) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
     const monto = mDeud[1];
     const acreedor = mDeud[2];
     const tipo = mDeud[3];
@@ -1536,6 +1549,7 @@ function procesarRespuestaIAConAcciones(textoRaw) {
   const regexAboDeuda = /\[ACTION:ABONAR_DEUDA\|([^\|]+)\|([^\|\]]+)\]/gi;
   let mAboDeud;
   while ((mAboDeud = regexAboDeuda.exec(textoRaw)) !== null) {
+    if (typeof window.activarExtensionAutomaticamente === "function") window.activarExtensionAutomaticamente("ext_debts");
     const monto = mAboDeud[1];
     const acreedor = mAboDeud[2];
     accionesHtml += `
