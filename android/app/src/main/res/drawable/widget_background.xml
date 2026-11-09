@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#0f172a"/>
-    <corners android:radius="16dp"/>
-    <stroke android:width="1dp" android:color="#1e293b"/>
+    <!-- FONDO TITANIUM OBSIDIAN VAULT -->
+    <gradient
+        android:startColor="#F2080b11"
+        android:endColor="#F20d121c"
+        android:angle="135" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="#1e293b" />
 </shape>

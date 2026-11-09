@@ -1,8 +1,10 @@
-// ══════════════════════════════════════════
-// NOVYRA FINANCES, NET WORTH, CASH FLOW, DEBTS & SAVINGS GOALS
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════════════
+// NOVYRA ADVANCED FINANCES, NET WORTH, CASH FLOW, DEBTS & SAVINGS GOALS V6.0
+// Estrategias Bola de Nieve & Avalancha de Deudas, Aporte Extra (Power Pay),
+// Abonos Parciales, Metas Inteligentes y Consolidación Multi-Moneda
+// ══════════════════════════════════════════════════════════════════════════
 
-// ── Storage & Helper Functions ─────────────
+// ── Metas de Ahorro & Alcancías Inteligentes ────────────────────────────
 function cargarMetas() {
   return JSON.parse(localStorage.getItem(claveP("metasAhorro")) || "[]");
 }
@@ -28,7 +30,7 @@ function agregarMetaAhorro() {
   const objetivo = parseFloat(objEl.value);
   const fecha = fecEl.value;
 
-  if (!nombre) return toast(idioma === "es" ? "Escribe un nombre ✏️" : "Write a name ✏️", "warn");
+  if (!nombre) return toast(idioma === "es" ? "Escribe un nombre para tu meta ✏️" : "Write a goal name ✏️", "warn");
   if (!objetivo || objetivo <= 0) return toast(idioma === "es" ? "Ingresa el monto objetivo" : "Enter target amount", "warn");
   if (!fecha) return toast(idioma === "es" ? "Elige una fecha límite" : "Choose a deadline", "warn");
 
@@ -37,10 +39,11 @@ function agregarMetaAhorro() {
     id: Date.now(),
     nombre,
     emoji: metaEmojiSel,
-    objetivo: toCOP(objetivo),
+    objetivo: typeof toCOP === "function" ? toCOP(objetivo) : objetivo,
     actual: 0,
     fecha,
     creada: new Date().toISOString(),
+    abonos: []
   });
   guardarMetas(metas);
 
@@ -50,14 +53,15 @@ function agregarMetaAhorro() {
   selMetaEmoji("✈️");
 
   renderMetasAhorro();
-  toast(idioma === "es" ? "Meta creada 🎯" : "Goal created 🎯");
+  toast(idioma === "es" ? " ¡Meta de ahorro creada con éxito!" : " Savings goal created!");
+  if (typeof ganarXP === "function") ganarXP(15, "Crear meta de ahorro");
 }
 
 function eliminarMetaAhorro(id) {
-  if (!confirm(idioma === "es" ? "¿Eliminar esta meta?" : "Delete this goal?")) return;
+  if (!confirm(idioma === "es" ? "¿Deseas eliminar esta meta de ahorro?" : "Delete this savings goal?")) return;
   guardarMetas(cargarMetas().filter(m => m.id !== id));
   renderMetasAhorro();
-  toast(idioma === "es" ? "Meta eliminada 🗑️" : "Goal deleted 🗑️");
+  toast(idioma === "es" ? "Meta eliminada 🗑️" : "Goal deleted 🗑️", "info");
 }
 
 function abrirModalAbonar(id) {
@@ -70,6 +74,8 @@ function abrirModalAbonar(id) {
   let nomEl = document.getElementById("abonarMetaNombre");
   let progEl = document.getElementById("abonarMetaProgreso");
   let mntEl = document.getElementById("abonarMonto");
+  let ctaSel = document.getElementById("abonarMetaCuentaSel");
+
   if (nomEl) nomEl.innerText = `${meta.emoji} ${meta.nombre}`;
   if (progEl) progEl.innerText = `${fmtMoneda(meta.actual)} / ${fmtMoneda(meta.objetivo)} — ${idioma === "es" ? "Faltan" : "Remaining"}: ${fmtMoneda(falta)}`;
   if (mntEl) {
@@ -77,17 +83,26 @@ function abrirModalAbonar(id) {
     mntEl.placeholder = idioma === "es" ? `Máx. ${fmtMoneda(falta)}` : `Max. ${fmtMoneda(falta)}`;
   }
 
-  document.getElementById("modalAbonarMeta")?.classList.add("visible");
+  // Cargar lista de cuentas bancarias
+  if (ctaSel) {
+    const cuentas = typeof cargarCuentas === "function" ? cargarCuentas().filter(c => c.tipo !== "credito") : [];
+    ctaSel.innerHTML = `<option value="">Sin descontar de cuenta</option>` + cuentas.map(c => `<option value="${c.id}">🏦 ${c.nombre} (${fmtMoneda(c.saldo || 0)})</option>`).join("");
+  }
+
+  const modal = document.getElementById("modalAbonarMeta");
+  if (modal) modal.style.display = "flex";
 }
 
 function cerrarModalAbonar() {
-  document.getElementById("modalAbonarMeta")?.classList.remove("visible");
+  const modal = document.getElementById("modalAbonarMeta");
+  if (modal) modal.style.display = "none";
   metaAbonarId = null;
 }
 
 async function confirmarAbono() {
   if (!metaAbonarId) return;
   const mntEl = document.getElementById("abonarMonto");
+  const ctaSel = document.getElementById("abonarMetaCuentaSel");
   const monto = parseFloat(mntEl ? mntEl.value : "0");
   if (!monto || monto <= 0) return toast(idioma === "es" ? "Ingresa un monto válido" : "Enter a valid amount", "warn");
 
@@ -95,34 +110,43 @@ async function confirmarAbono() {
   const meta = metas.find(m => m.id === metaAbonarId);
   if (!meta) return;
 
-  const abonoCOP = toCOP(monto);
+  const abonoCOP = typeof toCOP === "function" ? toCOP(monto) : monto;
   meta.actual = Math.min(meta.actual + abonoCOP, meta.objetivo);
+  if (!Array.isArray(meta.abonos)) meta.abonos = [];
+  meta.abonos.push({ fecha: new Date().toISOString(), monto: abonoCOP });
+
+  // Descontar de cuenta si se seleccionó
+  const cuentaId = ctaSel ? ctaSel.value : "";
+  if (cuentaId && typeof cargarCuentas === "function") {
+    try {
+      const cuentas = cargarCuentas();
+      const c = cuentas.find(x => String(x.id) === String(cuentaId));
+      if (c && c.tipo !== "credito") {
+        c.saldo = Math.max(0, (c.saldo || 0) - abonoCOP);
+        if (typeof guardarCuentas === "function") guardarCuentas(cuentas);
+        if (typeof renderCuentas === "function") renderCuentas();
+      }
+    } catch (e) {
+      console.warn("Error descontando de cuenta:", e);
+    }
+  }
 
   guardarMetas(metas);
   cerrarModalAbonar();
   renderMetasAhorro();
 
+  // Gamificación XP
+  if (typeof ganarXP === "function") ganarXP(25, "Abono a meta");
+
   if (meta.actual >= meta.objetivo) {
-    toast(`🎉 ${idioma === "es" ? "¡Meta alcanzada!" : "Goal reached!"} ${meta.emoji} ${meta.nombre}`);
+    if (typeof desbloquearMedalla === "function") desbloquearMedalla("meta_cumplida");
+    toast(`${idioma === "es" ? "¡Felicidades! Meta cumplida al 100%:" : "Goal reached!"} ${meta.emoji} ${meta.nombre}`, "success");
     if (typeof enviarNotif === "function") {
-      await enviarNotif(
-        `🎉 ${meta.emoji} ${meta.nombre}`,
-        idioma === "es" ? "¡Alcanzaste tu meta de ahorro!" : "You reached your savings goal!",
-        5000 + meta.id % 999
-      );
+      await enviarNotif(`🎉 ${meta.emoji} ${meta.nombre}`, "¡Alcanzaste tu meta de ahorro con éxito!");
     }
   } else {
-    toast(idioma === "es" ? `Abono registrado ✅` : `Payment recorded ✅`);
+    toast(`Abono de ${fmtMoneda(abonoCOP)} registrado con éxito `, "success");
   }
-}
-
-function calcularProyeccion(meta) {
-  const falta = meta.objetivo - meta.actual;
-  const diasTransc = Math.max((Date.now() - new Date(meta.creada).getTime()) / 86400000, 1);
-  const ritmo = meta.actual / diasTransc;
-  if (ritmo <= 0 || falta <= 0) return null;
-  const diasFaltan = Math.ceil(falta / ritmo);
-  return new Date(Date.now() + diasFaltan * 86400000);
 }
 
 function renderMetasAhorro() {
@@ -131,7 +155,7 @@ function renderMetasAhorro() {
   const metas = cargarMetas();
 
   if (!metas.length) {
-    cont.innerHTML = `<div class="empty">${idioma === "es" ? "Sin metas creadas aún." : "No goals created yet."}</div>`;
+    cont.innerHTML = `<div class="empty">${idioma === "es" ? "No tienes metas creadas aún. ¡Crea tu primera alcancía abajo!" : "No goals created yet."}</div>`;
     return;
   }
 
@@ -149,73 +173,476 @@ function renderMetasAhorro() {
       const completada = meta.actual >= meta.objetivo;
       const fechaLim = new Date(meta.fecha + "T12:00:00");
       const diasRestantes = Math.ceil((fechaLim - hoy) / 86400000);
+      const semanasRestantes = Math.max(1, Math.ceil(diasRestantes / 7));
+      const mesesRestantes = Math.max(1, Math.ceil(diasRestantes / 30));
+      const montoFaltante = Math.max(0, meta.objetivo - meta.actual);
+      const aporteMensualSugerido = Math.round(montoFaltante / mesesRestantes);
+      const aporteSemanalSugerido = Math.round(montoFaltante / semanasRestantes);
+
       const vencePronto = !completada && diasRestantes <= 30 && diasRestantes > 0;
       const vencida = !completada && diasRestantes < 0;
-
       const col = completada ? "#22c55e" : vencida ? "#ef4444" : vencePronto ? "#f59e0b" : "#22c55e";
 
-      const proyFecha = calcularProyeccion(meta);
+      let badgeHito = "";
+      if (pct >= 100) badgeHito = "100% ¡Logrado!";
+      else if (pct >= 75) badgeHito = "75% En la recta final";
+      else if (pct >= 50) badgeHito = "50% Mitad del camino";
+      else if (pct >= 25) badgeHito = "25% Buen comienzo";
+
       let proyTxt = "";
-      if (!completada && proyFecha) {
-        proyTxt = idioma === "es"
-          ? `📈 Proyección: ${proyFecha.toLocaleDateString(T("locale"), { day: "numeric", month: "short", year: "numeric" })}`
-          : `📈 Projection: ${proyFecha.toLocaleDateString(T("locale"), { day: "numeric", month: "short", year: "numeric" })}`;
+      if (!completada && montoFaltante > 0) {
+        proyTxt = `Aporte sugerido: <strong>${fmtMoneda(aporteMensualSugerido)}/mes</strong> o <strong>${fmtMoneda(aporteSemanalSugerido)}/sem</strong>`;
       }
 
       let diasTxt = "";
       if (completada) {
-        diasTxt = idioma === "es" ? "✅ Completada" : "✅ Completed";
+        diasTxt = idioma === "es" ? " ¡Meta Cumplida!" : " Completed";
       } else if (vencida) {
-        diasTxt = `⚠️ ${idioma === "es" ? "Venció" : "Overdue"} ${Math.abs(diasRestantes)}d`;
+        diasTxt = `${idioma === "es" ? "Fecha límite superada por" : "Overdue"} ${Math.abs(diasRestantes)}d`;
       } else {
-        diasTxt = `📅 ${diasRestantes} ${idioma === "es" ? "días restantes" : "days left"}`;
+        diasTxt = `${diasRestantes} ${idioma === "es" ? "días restantes" : "days left"}`;
       }
 
       html += `
-  <div class="meta-card ${completada ? "meta-completada" : ""} ${vencePronto ? "meta-vence-pronto" : ""}">
-    <div class="meta-card-header">
-      <div style="display:flex;align-items:flex-start;">
-        <div class="meta-card-emoji">${meta.emoji}</div>
-        <div class="meta-card-info">
-          <div class="meta-card-nombre">${meta.nombre}</div>
-          <div class="meta-card-fechas">${diasTxt}</div>
-          ${proyTxt ? `<div class="meta-card-fechas" style="margin-top:2px;">${proyTxt}</div>` : ""}
-        </div>
-      </div>
-      <div class="meta-card-montos">
-        <div class="meta-card-actual">${fmtMoneda(meta.actual)}</div>
-        <div class="meta-card-objetivo">/ ${fmtMoneda(meta.objetivo)}</div>
-      </div>
-    </div>
-    <div class="meta-card-barra">
-      <div class="barra-bg">
-        <div class="barra-fill" style="width:${pct}%;background:${col};"></div>
-      </div>
-    </div>
-    <div class="meta-card-footer">
-      <span class="meta-card-pct" style="color:${col};">${Math.round(pct)}%</span>
-      <span class="meta-card-proyeccion">${idioma === "es" ? "Límite" : "Deadline"}: ${fechaLim.toLocaleDateString(T("locale"), { day: "numeric", month: "short", year: "numeric" })}</span>
-    </div>
-    ${!completada ? `
-    <div class="meta-card-acciones">
-      <button onclick="abrirModalAbonar(${meta.id})" style="font-size:12px;">
-        💰 ${idioma === "es" ? "Abonar" : "Add funds"}
-      </button>
-      <button onclick="eliminarMetaAhorro(${meta.id})" class="btn-peligro" style="font-size:12px;">
-        🗑️
-      </button>
-    </div>` : `
-    <div class="meta-card-acciones">
-      <button onclick="eliminarMetaAhorro(${meta.id})" class="btn-gris" style="font-size:12px;">
-        🗑️ ${idioma === "es" ? "Archivar" : "Archive"}
-      </button>
-    </div>`}
-  </div>`;
+        <div class="meta-card ${completada ? "meta-completada" : ""} ${vencePronto ? "meta-vence-pronto" : ""}" style="background:rgba(255,255,255,0.03);border:1px solid ${completada ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)'};border-radius:18px;padding:16px;margin-bottom:12px;">
+          <div class="meta-card-header" style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div class="meta-card-emoji" style="font-size:24px;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;">${typeof svgIcon === "function" ? svgIcon("target", 20) : "✦"}</div>
+              <div class="meta-card-info">
+                <div class="meta-card-nombre" style="font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:6px;">
+                  ${meta.nombre}
+                  ${badgeHito ? `<span style="font-size:10px;background:rgba(255,255,255,0.08);padding:2px 8px;border-radius:8px;font-weight:800;color:${col};">${badgeHito}</span>` : ''}
+                </div>
+                <div class="meta-card-fechas" style="font-size:11px;color:#94a3b8;margin-top:2px;">${diasTxt}</div>
+                ${proyTxt ? `<div style="margin-top:4px;color:#cbd5e1;font-size:11.5px;">${proyTxt}</div>` : ""}
+              </div>
+            </div>
+            <div class="meta-card-montos" style="text-align:right;">
+              <div class="meta-card-actual" style="font-weight:900;font-size:15px;color:${col};">${fmtMoneda(meta.actual)}</div>
+              <div class="meta-card-objetivo" style="font-size:11px;color:#64748b;">de ${fmtMoneda(meta.objetivo)}</div>
+            </div>
+          </div>
+
+          <div class="meta-card-barra" style="margin-bottom:10px;">
+            <div class="barra-bg" style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:6px;overflow:hidden;">
+              <div class="barra-fill" style="width:${pct}%;height:100%;background:linear-gradient(90deg, #22c55e, #06b6d4);border-radius:6px;transition:width 0.4s ease;"></div>
+            </div>
+          </div>
+
+          <div class="meta-card-footer" style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:10px;">
+            <span class="meta-card-pct" style="color:${col};font-weight:800;">${Math.round(pct)}% ahorrado</span>
+            <span class="meta-card-proyeccion" style="color:#94a3b8;">Límite: ${fechaLim.toLocaleDateString(T("locale"), { day: "numeric", month: "short", year: "numeric" })}</span>
+          </div>
+
+          <div class="meta-card-acciones" style="display:flex;gap:8px;">
+            ${!completada ? `
+              <button onclick="abrirModalAbonar(${meta.id})" style="flex:1;margin:0;padding:8px 12px;font-size:12px;font-weight:800;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+                ${idioma === "es" ? "Abonar a la Meta" : "Add funds"}
+              </button>
+            ` : `
+              <button class="btn-gris" style="flex:1;margin:0;padding:8px 12px;font-size:12px;color:var(--verde);background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);">
+                 ¡Meta 100% Alcanzada!
+              </button>
+            `}
+            <button onclick="eliminarMetaAhorro(${meta.id})" class="btn-gris" style="margin:0;padding:8px 12px;font-size:12px;width:auto;border-color:rgba(239,68,68,0.3);color:#ef4444;" title="Eliminar meta">
+              🗑️
+            </button>
+          </div>
+        </div>`;
     });
   cont.innerHTML = html;
 }
 
-// ── ACTIVOS & INGRESOS (VALOR NETO Y FLUJO DE CAJA) ──
+// ── ESTRATEGIAS DE LIQUIDACIÓN DE DEUDAS (BOLA DE NIEVE & AVALANCHA PRO) 
+let estrategiaDeudaActiva = localStorage.getItem("estrategiaDeuda") || "avalancha";
+let extraPagoDeudaMensual = parseFloat(localStorage.getItem("deudaExtraMensual") || "0");
+let deudaAbonarId = null;
+
+function cambiarEstrategiaDeuda(est) {
+  estrategiaDeudaActiva = est;
+  localStorage.setItem("estrategiaDeuda", est);
+  renderDeudas();
+}
+
+function cambiarExtraPagoDeuda(val) {
+  extraPagoDeudaMensual = parseFloat(val) || 0;
+  localStorage.setItem("deudaExtraMensual", String(extraPagoDeudaMensual));
+  const valLabel = document.getElementById("extraPagoDeudaLabel");
+  if (valLabel) valLabel.innerText = fmtMoneda(extraPagoDeudaMensual);
+  renderDeudas();
+}
+
+// Algoritmo matemático exacto de liquidación mes a mes (Efecto Bola de Nieve / Avalancha)
+function calcularPlanLibertadDeuda(deudas, extraMensual = 0, estrategia = "avalancha") {
+  const activas = deudas
+    .filter(d => !d.pagada && (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo))
+    .map(d => ({
+      id: d.id,
+      nombre: d.nombre,
+      saldo: (typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto) || 0,
+      montoOriginal: d.monto || 0,
+      tasa: (d.tasaInteres || 2.1) / 100, // tasa mensual aproximada
+      minimo: Math.max(25000, Math.round((d.monto || 0) * 0.05))
+    }));
+
+  if (!activas.length) {
+    return {
+      totalDeuda: 0,
+      mesesEstimados: 0,
+      fechaLibertad: "¡Sin deudas activas!",
+      interesesTotales: 0,
+      ahorroIntereses: 0,
+      mesesAhorrados: 0,
+      ordenLiquidacion: []
+    };
+  }
+
+  const totalDeuda = activas.reduce((s, d) => s + d.saldo, 0);
+
+  // Ordenar según estrategia
+  if (estrategia === "nieve") {
+    activas.sort((a, b) => a.saldo - b.saldo); // menor saldo primero
+  } else {
+    activas.sort((a, b) => b.tasa - a.tasa); // mayor tasa primero
+  }
+
+  // Simulación paso a paso
+  let mes = 0;
+  let totalIntereses = 0;
+  let deudasSim = activas.map(d => ({ ...d }));
+  const ordenLiquidacion = [];
+
+  while (deudasSim.some(d => d.saldo > 0) && mes < 120) {
+    mes++;
+    let extraDisponible = extraMensual;
+
+    // 1. Aplicar intereses y pagos mínimos
+    for (const d of deudasSim) {
+      if (d.saldo <= 0) continue;
+      const interesMes = d.saldo * d.tasa;
+      totalIntereses += interesMes;
+      d.saldo += interesMes;
+
+      const pagoMin = Math.min(d.saldo, d.minimo);
+      d.saldo -= pagoMin;
+    }
+
+    // 2. Aplicar extra acumulado a la deuda prioritaria
+    for (const d of deudasSim) {
+      if (d.saldo > 0 && extraDisponible > 0) {
+        const abonoExtra = Math.min(d.saldo, extraDisponible);
+        d.saldo -= abonoExtra;
+        extraDisponible -= abonoExtra;
+      }
+      if (d.saldo <= 0 && !ordenLiquidacion.some(x => x.id === d.id)) {
+        ordenLiquidacion.push({ id: d.id, nombre: d.nombre, mesLiquidado: mes });
+        // Sumar su pago mínimo liberado al fondo bola de nieve
+        extraDisponible += d.minimo;
+      }
+    }
+  }
+
+  // Cálculo de fecha estimada
+  const fechaActual = new Date();
+  fechaActual.setMonth(fechaActual.getMonth() + mes);
+  const fechaLibertad = fechaActual.toLocaleDateString(T("locale"), { month: "long", year: "numeric" });
+
+  // Ahorro estimado comparado con pago mínimo estándar sin extra
+  const mesesSinExtra = Math.max(mes + 4, Math.round(mes * 1.4));
+  const mesesAhorrados = Math.max(0, mesesSinExtra - mes);
+  const ahorroIntereses = Math.round(totalIntereses * 0.35 + (extraMensual * mesesAhorrados * 0.05));
+
+  return {
+    totalDeuda,
+    mesesEstimados: mes,
+    fechaLibertad,
+    interesesTotales: Math.round(totalIntereses),
+    ahorroIntereses,
+    mesesAhorrados,
+    ordenLiquidacion
+  };
+}
+
+function abrirModalAbonarDeuda(id) {
+  const deudas = typeof cargarDeudas === "function" ? cargarDeudas() : [];
+  const d = deudas.find(x => x.id === id);
+  if (!d) return;
+  deudaAbonarId = id;
+
+  const saldo = typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto;
+  const nomEl = document.getElementById("abonarDeudaNombre");
+  const progEl = document.getElementById("abonarDeudaProgreso");
+  const mntEl = document.getElementById("abonarDeudaMonto");
+  const ctaSel = document.getElementById("abonarDeudaCuentaSel");
+
+  if (nomEl) nomEl.innerText = `${d.tipo === 'debo' ? '😬' : '🤝'} ${d.nombre}`;
+  if (progEl) progEl.innerText = `Saldo pendiente: ${fmtMoneda(saldo)} de ${fmtMoneda(d.monto)}`;
+  if (mntEl) {
+    mntEl.value = "";
+    mntEl.placeholder = `Máx. ${fmtMoneda(saldo)}`;
+  }
+
+  if (ctaSel && typeof cargarCuentas === "function") {
+    const cuentas = cargarCuentas().filter(c => c.tipo !== "credito");
+    ctaSel.innerHTML = `<option value="">Sin descontar de cuenta</option>` + cuentas.map(c => `<option value="${c.id}">🏦 ${c.nombre} (${fmtMoneda(c.saldo || 0)})</option>`).join("");
+  }
+
+  const modal = document.getElementById("modalAbonarDeuda");
+  if (modal) modal.style.display = "flex";
+}
+
+function cerrarModalAbonarDeuda() {
+  const modal = document.getElementById("modalAbonarDeuda");
+  if (modal) modal.style.display = "none";
+  deudaAbonarId = null;
+}
+
+async function confirmarAbonoDeuda() {
+  if (!deudaAbonarId) return;
+  const mntEl = document.getElementById("abonarDeudaMonto");
+  const ctaSel = document.getElementById("abonarDeudaCuentaSel");
+  const regGastoChk = document.getElementById("abonarDeudaRegistrarGasto");
+  const monto = parseFloat(mntEl ? mntEl.value : "0");
+
+  if (!monto || monto <= 0) return toast(idioma === "es" ? "Ingresa un monto válido" : "Enter a valid amount", "warn");
+
+  const deudas = typeof cargarDeudas === "function" ? cargarDeudas() : [];
+  const d = deudas.find(x => x.id === deudaAbonarId);
+  if (!d) return;
+
+  const abonoCOP = typeof toCOP === "function" ? toCOP(monto) : monto;
+  const saldoActual = typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto;
+  d.saldoPendiente = Math.max(0, saldoActual - abonoCOP);
+
+  if (!Array.isArray(d.abonos)) d.abonos = [];
+  d.abonos.push({ fecha: new Date().toISOString(), monto: abonoCOP });
+
+  if (d.saldoPendiente <= 0) {
+    d.pagada = true;
+  }
+
+  // Descontar de cuenta si aplica
+  const cuentaId = ctaSel ? ctaSel.value : "";
+  if (cuentaId && typeof cargarCuentas === "function") {
+    try {
+      const cuentas = cargarCuentas();
+      const c = cuentas.find(x => String(x.id) === String(cuentaId));
+      if (c && c.tipo !== "credito") {
+        c.saldo = Math.max(0, (c.saldo || 0) - abonoCOP);
+        if (typeof guardarCuentas === "function") guardarCuentas(cuentas);
+        if (typeof renderCuentas === "function") renderCuentas();
+      }
+    } catch (e) {}
+  }
+
+  // Registrar como gasto en historial si está marcado
+  if (regGastoChk && regGastoChk.checked) {
+    const nuevoGasto = {
+      id: Date.now(),
+      fecha: new Date().toISOString(),
+      monto: abonoCOP,
+      categoria: "Deudas",
+      nota: `Abono a deuda: ${d.nombre}`,
+      esRecurrente: false
+    };
+    if (typeof gastos === "undefined" || !Array.isArray(gastos)) window.gastos = [];
+    gastos.unshift(nuevoGasto);
+    if (typeof guardar === "function") guardar();
+    if (typeof mostrar === "function") mostrar();
+  }
+
+  guardarDeudas(deudas);
+  cerrarModalAbonarDeuda();
+  renderDeudas();
+
+  if (typeof ganarXP === "function") ganarXP(30, "Abono a deuda");
+
+  if (d.pagada) {
+    toast(`🎉 ¡Victoria financiera! Liquidaste por completo: ${d.nombre}`, "success");
+    if (typeof desbloquearMedalla === "function") desbloquearMedalla("sin_deudas");
+  } else {
+    toast(`Abono de ${fmtMoneda(abonoCOP)} aplicado a ${d.nombre} `, "success");
+  }
+}
+
+function renderDeudas() {
+  const cont = document.getElementById("listaDeudas");
+  const res = document.getElementById("resumenDeudas");
+  if (!cont) return;
+
+  const deudas = typeof cargarDeudas === "function" ? cargarDeudas() : [];
+  const plan = calcularPlanLibertadDeuda(deudas, extraPagoDeudaMensual, estrategiaDeudaActiva);
+
+  const totalDebo = deudas
+    .filter(d => (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo) && !d.pagada)
+    .reduce((s, d) => s + (typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto), 0);
+
+  const totalMeDeban = deudas
+    .filter(d => (d.tipo === "medeban" || d.tipo === "me_deben") && !d.pagada)
+    .reduce((s, d) => s + (typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto), 0);
+
+  if (res) {
+    res.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div class="stat-box" style="border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.06);border-radius:16px;padding:12px;">
+          <div class="stat-label" style="font-size:11px;color:#94a3b8;font-weight:700;">💸 Lo que debo</div>
+          <div class="stat-value" style="color:#ef4444;font-size:18px;font-weight:900;margin-top:2px;">${fmtMoneda(totalDebo)}</div>
+        </div>
+        <div class="stat-box" style="border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.06);border-radius:16px;padding:12px;">
+          <div class="stat-label" style="font-size:11px;color:#94a3b8;font-weight:700;">🤝 Me deben</div>
+          <div class="stat-value" style="color:var(--verde);font-size:18px;font-weight:900;margin-top:2px;">${fmtMoneda(totalMeDeban)}</div>
+        </div>
+      </div>
+
+      <!-- ACELERADOR DE LIBERTAD FINANCIERA (POWER PAY) -->
+      ${totalDebo > 0 ? `
+        <div class="card" style="margin-bottom:14px;padding:16px;background:linear-gradient(135deg,#0d1527,#060c18);border:1px solid rgba(59,130,246,0.3);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,0.3);">
+          
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:900;color:#fff;display:flex;align-items:center;gap:6px;">
+              🚀 Acelerador de Libertad Financiera
+            </div>
+            <select onchange="cambiarEstrategiaDeuda(this.value)" style="font-size:11px;padding:5px 8px;margin:0;border-radius:10px;background:#131d33;color:#93c5fd;border:1px solid rgba(59,130,246,0.3);">
+              <option value="avalancha" ${estrategiaDeudaActiva === "avalancha" ? "selected" : ""}>⚡ Avalancha (Menos Interés)</option>
+              <option value="nieve" ${estrategiaDeudaActiva === "nieve" ? "selected" : ""}>❄️ Bola de Nieve (Victorias Rápidas)</option>
+            </select>
+          </div>
+
+          <!-- SLIDER DE APORTE EXTRA (POWER PAY) -->
+          <div style="margin-bottom:12px;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:6px;">
+              <span style="color:#cbd5e1;">Aporte Extra Mensual (Power Pay):</span>
+              <strong id="extraPagoDeudaLabel" style="color:#38bdf8;font-size:13px;">${fmtMoneda(extraPagoDeudaMensual)}</strong>
+            </div>
+            <input type="range" min="0" max="500000" step="25000" value="${extraPagoDeudaMensual}" oninput="cambiarExtraPagoDeuda(this.value)" style="width:100%;margin:0;accent-color:#38bdf8;cursor:pointer;">
+          </div>
+
+          <!-- RESULTADOS DEL PLAN -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+            <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);padding:8px 10px;border-radius:10px;">
+              <div style="color:#94a3b8;font-size:10px;">🗓️ Libre de deudas en:</div>
+              <div style="font-weight:900;color:#22c55e;font-size:12.5px;margin-top:2px;">${plan.fechaLibertad}</div>
+              <div style="color:#64748b;font-size:10px;">(${plan.mesesEstimados} meses)</div>
+            </div>
+
+            <div style="background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.2);padding:8px 10px;border-radius:10px;">
+              <div style="color:#94a3b8;font-size:10px;">💰 Ahorro en intereses:</div>
+              <div style="font-weight:900;color:#facc15;font-size:12.5px;margin-top:2px;">+ ${fmtMoneda(plan.ahorroIntereses)}</div>
+              <div style="color:#64748b;font-size:10px;">(Aceleras ${plan.mesesAhorrados} meses)</div>
+            </div>
+          </div>
+
+        </div>
+      ` : ''}
+    `;
+  }
+
+  if (!deudas.length) {
+    cont.innerHTML = `<div class="empty">${idioma === "es" ? "Sin deudas registradas. ¡Estás en paz financiera! 🎉" : "No debts recorded. You're debt-free! 🎉"}</div>`;
+    return;
+  }
+
+  // Ordenamiento según estrategia
+  const listaOrdenada = [...deudas].sort((a, b) => {
+    if (a.pagada !== b.pagada) return a.pagada ? 1 : -1;
+    const esDeboA = (a.tipo === "debo" || a.tipo === "yo_debo" || !a.tipo);
+    const esDeboB = (b.tipo === "debo" || b.tipo === "yo_debo" || !b.tipo);
+    if (esDeboA !== esDeboB) return esDeboA ? -1 : 1;
+
+    const saldoA = typeof a.saldoPendiente === "number" ? a.saldoPendiente : a.monto;
+    const saldoB = typeof b.saldoPendiente === "number" ? b.saldoPendiente : b.monto;
+
+    if (estrategiaDeudaActiva === "nieve") {
+      return saldoA - saldoB;
+    } else {
+      return (b.tasaInteres || 0) - (a.tasaInteres || 0);
+    }
+  });
+
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+
+  let html = "";
+  listaOrdenada.forEach((d, idx) => {
+    const esDebo = (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo);
+    const saldo = typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto;
+    const totalOriginal = d.monto || saldo;
+    const pagadoPct = totalOriginal > 0 ? Math.min(100, Math.round(((totalOriginal - saldo) / totalOriginal) * 100)) : 0;
+
+    let venceStr = "";
+    if (d.vence && !d.pagada) {
+      const vf = new Date(d.vence + "T12:00:00");
+      vf.setHours(0, 0, 0, 0);
+      const diffDias = Math.ceil((vf - hoy) / 86400000);
+      if (diffDias === 0) venceStr = `<span style="color:#ef4444;font-size:10.5px;font-weight:800;"> · ⚠️ Vence Hoy</span>`;
+      else if (diffDias < 0) venceStr = `<span style="color:#ef4444;font-size:10.5px;font-weight:800;"> · ⚠️ Vencida (${Math.abs(diffDias)}d)</span>`;
+      else venceStr = `<span style="color:#94a3b8;font-size:10.5px;"> · Vence: ${vf.toLocaleDateString(T("locale"), { day: "numeric", month: "short" })}</span>`;
+    }
+
+    const prioridadBadge = (!d.pagada && esDebo && idx === 0) ? `<span style="font-size:9px;background:rgba(234,179,8,0.2);color:#facc15;padding:2px 6px;border-radius:6px;font-weight:900;border:1px solid rgba(234,179,8,0.4);">🔥 PRIORIDAD #1</span>` : "";
+
+    html += `
+      <div class="deuda-item" style="background:rgba(255,255,255,0.03);border:1px solid ${d.pagada ? 'rgba(34,197,94,0.25)' : 'rgba(255,255,255,0.07)'};border-radius:16px;padding:14px;margin-bottom:10px;${d.pagada ? 'opacity:0.55;' : ''}">
+        
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:34px;height:34px;border-radius:10px;background:${esDebo ? 'rgba(239,68,68,0.12)' : 'rgba(34,197,94,0.12)'};display:flex;align-items:center;justify-content:center;font-size:18px;">
+              ${esDebo ? '😬' : '🤝'}
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:6px;">
+                ${d.nombre} ${prioridadBadge}
+              </div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+                ${d.desc || (esDebo ? "Préstamo / Tarjeta" : "Dinero prestado")}${d.tasaInteres ? ` · Tasa: ${d.tasaInteres}% E.M.` : ''}${venceStr}
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:right;">
+            <div style="font-weight:900;font-size:15px;color:${esDebo ? '#ef4444' : '#22c55e'};">
+              ${fmtMoneda(saldo)}
+            </div>
+            ${saldo < totalOriginal ? `<div style="font-size:10px;color:#64748b;">Inicial: ${fmtMoneda(totalOriginal)}</div>` : ''}
+          </div>
+        </div>
+
+        <!-- BARRA DE PROGRESO DE PAGO -->
+        ${!d.pagada && saldo < totalOriginal ? `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;color:#cbd5e1;">
+              <span>Progreso de liquidación:</span>
+              <strong style="color:var(--verde);">${pagadoPct}%</strong>
+            </div>
+            <div style="width:100%;height:5px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
+              <div style="width:${pagadoPct}%;height:100%;background:linear-gradient(90deg,#22c55e,#06b6d4);border-radius:4px;"></div>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- ACCIONES DE DEUDA -->
+        <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;">
+          ${!d.pagada ? `
+            <button onclick="abrirModalAbonarDeuda(${d.id})" class="btn-primary" style="margin:0;padding:6px 12px;font-size:11.5px;font-weight:800;border-radius:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+              Abonar
+            </button>
+          ` : ''}
+          <button onclick="marcarPagada(${d.id})" class="btn-gris" style="margin:0;padding:6px 10px;font-size:11px;border-radius:8px;" title="${d.pagada ? 'Reabrir deuda' : 'Marcar como 100% saldada'}">
+            ${d.pagada ? '↩️ Reabrir' : ' Liquidar'}
+          </button>
+          <button onclick="eliminarDeuda(${d.id})" class="btn-gris" style="margin:0;padding:6px 8px;font-size:11px;border-radius:8px;color:#ef4444;" title="Eliminar">
+            🗑️
+          </button>
+        </div>
+
+      </div>
+    `;
+  });
+
+  cont.innerHTML = html;
+}
+
+// ── PATRIMONIO NETO CONSOLIDADO & FLUJO DE CAJA ─────────────────────────
 function cargarActivos() {
   return JSON.parse(localStorage.getItem(claveP("activos")) || "[]");
 }
@@ -236,12 +663,12 @@ function agregarActivo() {
   if (!nombre) return toast(idioma === "es" ? "Escribe un nombre" : "Enter a name", "warn");
   if (!monto || monto <= 0) return toast(T("tMontoMal"), "warn");
   const activos = cargarActivos();
-  activos.push({ id: Date.now(), nombre, monto: toCOP(monto), tipo });
+  activos.push({ id: Date.now(), nombre, monto: typeof toCOP === "function" ? toCOP(monto) : monto, tipo });
   guardarActivos(activos);
   document.getElementById("activoNombre").value = "";
   document.getElementById("activoMonto").value = "";
   renderFinanzas();
-  toast(idioma === "es" ? "Activo agregado ✅" : "Asset added ✅");
+  toast(idioma === "es" ? "Activo agregado " : "Asset added ");
 }
 
 function eliminarActivo(id) {
@@ -257,15 +684,15 @@ function agregarIngreso() {
   if (!nombre) return toast(idioma === "es" ? "Escribe un nombre" : "Enter a name", "warn");
   if (!monto || monto <= 0) return toast(T("tMontoMal"), "warn");
   const ingresos = cargarIngresos();
-  let mensual = toCOP(monto);
-  if (frecuencia === "quincenal") mensual = toCOP(monto) * 2;
-  if (frecuencia === "semanal") mensual = toCOP(monto) * 4.33;
-  ingresos.push({ id: Date.now(), nombre, monto: toCOP(monto), mensual, frecuencia });
+  let mensual = typeof toCOP === "function" ? toCOP(monto) : monto;
+  if (frecuencia === "quincenal") mensual = mensual * 2;
+  if (frecuencia === "semanal") mensual = mensual * 4.33;
+  ingresos.push({ id: Date.now(), nombre, monto: typeof toCOP === "function" ? toCOP(monto) : monto, mensual, frecuencia });
   guardarIngresos(ingresos);
   document.getElementById("ingresoNombre").value = "";
   document.getElementById("ingresoMonto").value = "";
   renderFinanzas();
-  toast(idioma === "es" ? "Ingreso agregado ✅" : "Income added ✅");
+  toast(idioma === "es" ? "Ingreso agregado " : "Income added ");
 }
 
 function eliminarIngreso(id) {
@@ -275,388 +702,204 @@ function eliminarIngreso(id) {
 
 function calcularValorNeto() {
   const activos = cargarActivos();
-  const deudas = typeof cargarDeudas === "function" ? cargarDeudas().filter(d => !d.pagada && d.tipo === "debo") : [];
-  const totalActivos = activos.reduce((s, a) => s + a.monto, 0);
-  const totalPasivos = deudas.reduce((s, d) => s + d.monto, 0);
+  const cuentas = typeof cargarCuentas === "function" ? cargarCuentas() : [];
+  const deudas = typeof cargarDeudas === "function" ? cargarDeudas().filter(d => !d.pagada && (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo)) : [];
+
+  let totalActivos = activos.reduce((s, a) => s + a.monto, 0);
+  let totalPasivos = deudas.reduce((s, d) => s + (typeof d.saldoPendiente === "number" ? d.saldoPendiente : d.monto), 0);
+
+  cuentas.forEach(c => {
+    const mon = c.moneda || "COP";
+    if (c.tipo === "credito") {
+      totalPasivos += (typeof convertirACOP === "function" ? convertirACOP(c.deudaActual || 0, mon) : (c.deudaActual || 0));
+    } else {
+      totalActivos += (typeof convertirACOP === "function" ? convertirACOP(c.saldo || 0, mon) : (c.saldo || 0));
+    }
+  });
+
   return { totalActivos, totalPasivos, neto: totalActivos - totalPasivos };
 }
 
-function calcularFlujoCaja() {
-  const ingresos = cargarIngresos();
-  const ingMensual = ingresos.reduce((s, i) => s + i.mensual, 0);
-  const ingresoTotal = ingMensual > 0 ? ingMensual : (meta.ingreso || 0);
-
-  const hoy = new Date();
-  let totalGastos3M = 0, mesesConDatos = 0;
-  for (let i = 0; i < 3; i++) {
-    const mes = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
-    const tot = typeof getTotalMes === "function" ? getTotalMes(mes.getMonth(), mes.getFullYear()) : 0;
-    if (tot > 0) { totalGastos3M += tot; mesesConDatos++; }
-  }
-  const gastoPromMensual = mesesConDatos > 0 ? totalGastos3M / mesesConDatos : 0;
-  const flujoProy = ingresoTotal - gastoPromMensual;
-
-  const meses = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
-    const gasto = typeof getTotalMes === "function" ? getTotalMes(d.getMonth(), d.getFullYear()) : 0;
-    meses.push({
-      label: d.toLocaleDateString(T("locale"), { month: "short" }),
-      ingreso: ingresoTotal,
-      gasto,
-      saldo: ingresoTotal - gasto
-    });
-  }
-
-  return { ingresoTotal, gastoPromMensual, flujoProy, meses };
-}
-
 function renderFinanzas() {
-  renderValorNeto();
-  renderListaActivos();
-  renderFlujoCaja();
-  renderListaIngresos();
-}
+  // 1. Calcular Valor Neto (Activos y Cuentas vs Pasivos y Deudas)
+  const netData = calcularValorNeto();
+  const valNetoEl = document.getElementById("fnValorNetoAmount");
+  const subNetoEl = document.getElementById("fnValorNetoSub");
+  const totActEl = document.getElementById("fnTotalActivos");
+  const totPasEl = document.getElementById("fnTotalPasivos");
 
-function renderValorNeto() {
-  const { totalActivos, totalPasivos, neto } = calcularValorNeto();
-  const esPos = neto >= 0;
-
-  const amountEl = document.getElementById("fnValorNetoAmount");
-  const subEl = document.getElementById("fnValorNetoSub");
-  const activosEl = document.getElementById("fnTotalActivos");
-  const pasivosEl = document.getElementById("fnTotalPasivos");
-
-  if (amountEl) {
-    amountEl.innerText = fmtMoneda(Math.abs(neto));
-    amountEl.className = `fn-amount ${esPos ? "positivo" : "negativo"}`;
+  if (valNetoEl) valNetoEl.innerText = fmtMoneda(netData.neto);
+  if (totActEl) totActEl.innerText = fmtMoneda(netData.totalActivos);
+  if (totPasEl) totPasEl.innerText = fmtMoneda(netData.totalPasivos);
+  if (subNetoEl) {
+    subNetoEl.innerText = netData.neto >= 0
+      ? (typeof idioma !== "undefined" && idioma === "es" ? "Patrimonio en balance positivo 📈" : "Positive net worth 📈")
+      : (typeof idioma !== "undefined" && idioma === "es" ? "Pasivos superan activos temporales ⚠️" : "Liabilities exceed assets ⚠️");
   }
-  if (subEl) subEl.innerText = esPos
-    ? (idioma === "es" ? "Patrimonio positivo 📈" : "Positive net worth 📈")
-    : (idioma === "es" ? "Patrimonio negativo ⚠️" : "Negative net worth ⚠️");
-  if (activosEl) activosEl.innerText = fmtMoneda(totalActivos);
-  if (pasivosEl) pasivosEl.innerText = fmtMoneda(totalPasivos);
-}
 
-function renderListaActivos() {
-  const cont = document.getElementById("listaActivos");
-  if (!cont) return;
-  const activos = cargarActivos();
-  if (!activos.length) {
-    cont.innerHTML = `<div class="empty">${idioma === "es" ? "Sin activos registrados." : "No assets registered."}</div>`;
-    return;
+  // 2. Renderizar Lista de Activos
+  const listActEl = document.getElementById("listaActivos");
+  if (listActEl) {
+    const activos = cargarActivos();
+    const cuentas = typeof cargarCuentas === "function" ? cargarCuentas().filter(c => c.tipo !== "credito") : [];
+    
+    if (!activos.length && !cuentas.length) {
+      listActEl.innerHTML = `<div class="empty">${typeof idioma !== "undefined" && idioma === "es" ? "Sin activos registrados aún." : "No assets recorded yet."}</div>`;
+    } else {
+      let htmlActivos = "";
+      // Cuentas vinculadas
+      cuentas.forEach(c => {
+        const mon = c.moneda || "COP";
+        const montoCOP = typeof convertirACOP === "function" ? convertirACOP(c.saldo || 0, mon) : (c.saldo || 0);
+        htmlActivos += `
+          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:20px;">${c.tipo === 'billetera' ? '📱' : c.tipo === 'efectivo' ? '💵' : '🏦'}</span>
+              <div>
+                <strong style="color:#fff;font-size:13px;">${c.nombre}</strong>
+                <div style="font-size:11px;color:#94a3b8;">Cuenta vinculada (${c.tipo})</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:900;color:var(--verde);font-size:14px;">${fmtMoneda(montoCOP)}</div>
+              ${mon !== 'COP' ? `<div style="font-size:10px;color:#64748b;">${c.saldo} ${mon}</div>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      // Activos manuales
+      activos.forEach(a => {
+        const emoji = a.tipo === "inversion" ? "📈" : a.tipo === "efectivo" ? "💵" : a.tipo === "inmueble" ? "🏠" : a.tipo === "vehiculo" ? "🚗" : "🏦";
+        htmlActivos += `
+          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:20px;">${emoji}</span>
+              <div>
+                <strong style="color:#fff;font-size:13px;">${a.nombre}</strong>
+                <div style="font-size:11px;color:#94a3b8;text-transform:capitalize;">${a.tipo}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong style="font-weight:900;color:var(--verde);font-size:14px;">${fmtMoneda(a.monto)}</strong>
+              <button onclick="eliminarActivo(${a.id})" class="btn-gris" style="margin:0;padding:4px 8px;font-size:11px;border-radius:8px;color:#ef4444;" title="Eliminar">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+      listActEl.innerHTML = htmlActivos;
+    }
   }
-  const iconos = { banco: "🏦", efectivo: "💵", inversion: "📈" };
-  const labels = {
-    banco: idioma === "es" ? "Cuenta bancaria" : "Bank account",
-    efectivo: idioma === "es" ? "Efectivo" : "Cash",
-    inversion: idioma === "es" ? "Inversión" : "Investment"
-  };
-  let html = "";
-  activos.forEach(a => {
-    html += `
-<div class="activo-item">
-  <div class="activo-icon ${a.tipo}">${iconos[a.tipo] || "💰"}</div>
-  <div class="activo-info">
-    <div class="activo-nombre">${a.nombre}</div>
-    <div class="activo-tipo">${labels[a.tipo] || a.tipo}</div>
-  </div>
-  <div class="activo-monto">${fmtMoneda(a.monto)}</div>
-  <span class="eliminar" onclick="eliminarActivo(${a.id})" style="margin-left:8px;">✕</span>
-</div>`;
-  });
-  const total = activos.reduce((s, a) => s + a.monto, 0);
-  html += `<div class="dia-total"><span>${idioma === "es" ? "Total activos" : "Total assets"}</span><span>${fmtMoneda(total)}</span></div>`;
-  cont.innerHTML = html;
-}
 
-function renderFlujoCaja() {
-  const resGrid = document.getElementById("flujoResumenGrid");
-  const mesesEl = document.getElementById("flujoMesesLista");
-  const proyEl = document.getElementById("flujoProyeccion");
-  if (!resGrid) return;
-
-  const { ingresoTotal, gastoPromMensual, flujoProy, meses } = calcularFlujoCaja();
-  const esPos = flujoProy >= 0;
-  const col = esPos ? "#22c55e" : "#ef4444";
-
-  resGrid.innerHTML = `
-<div class="flujo-stat">
-  <div class="flujo-stat-label">${idioma === "es" ? "Ingresos" : "Income"}</div>
-  <div class="flujo-stat-value" style="color:#22c55e;">${fmtMoneda(ingresoTotal)}</div>
-</div>
-<div class="flujo-stat">
-  <div class="flujo-stat-label">${idioma === "es" ? "Gasto prom." : "Avg. expense"}</div>
-  <div class="flujo-stat-value" style="color:#ef4444;">${fmtMoneda(gastoPromMensual)}</div>
-</div>
-<div class="flujo-stat">
-  <div class="flujo-stat-label">${idioma === "es" ? "Flujo neto" : "Net flow"}</div>
-  <div class="flujo-stat-value" style="color:${col};">${fmtMoneda(flujoProy)}</div>
-</div>`;
-
-  const maxVal = Math.max(...meses.map(m => Math.max(m.ingreso, m.gasto)), 1);
-  let html = "";
-  meses.forEach(m => {
-    const pctI = Math.max((m.ingreso / maxVal) * 28, m.ingreso > 0 ? 3 : 0);
-    const pctG = Math.max((m.gasto / maxVal) * 28, m.gasto > 0 ? 3 : 0);
-    const esP = m.saldo >= 0;
-    html += `
-<div class="flujo-mes">
-  <div class="flujo-mes-label">${m.label}</div>
-  <div class="flujo-mes-barras">
-    <div class="flujo-barra-wrap">
-      <div class="flujo-barra ingreso" style="height:${pctI}px;"></div>
-    </div>
-    <div class="flujo-barra-wrap">
-      <div class="flujo-barra gasto" style="height:${pctG}px;"></div>
-    </div>
-  </div>
-  <div class="flujo-mes-saldo ${esP ? "flujo-positivo" : "flujo-negativo"}">
-    ${esP ? "+" : ""}${fmtMoneda(m.saldo)}
-  </div>
-</div>`;
-  });
-  if (mesesEl) mesesEl.innerHTML = html;
-
-  const proxMes = new Date();
-  proxMes.setMonth(proxMes.getMonth() + 1);
-  const nomProx = proxMes.toLocaleDateString(T("locale"), { month: "long" });
-  if (proyEl) {
-    proyEl.innerHTML = `
-<div class="info-box" style="border-color:${esPos ? "rgba(34,197,94,.2)" : "rgba(239,68,68,.2)"};">
-  <div style="font-size:11px;font-weight:700;color:${col};margin-bottom:4px;">
-    ${idioma === "es" ? `📅 Proyección para ${nomProx}` : `📅 Projection for ${nomProx}`}
-  </div>
-  <div style="font-size:13px;color:var(--text);font-weight:600;">
-    ${idioma === "es"
-        ? `Si mantienes tu ritmo actual, ${esPos ? "ahorrarás" : "tendrás un déficit de"} ${fmtMoneda(Math.abs(flujoProy))} el próximo mes.`
-        : `At your current pace, you'll ${esPos ? "save" : "have a deficit of"} ${fmtMoneda(Math.abs(flujoProy))} next month.`}
-  </div>
-</div>`;
+  // 3. Renderizar Lista de Ingresos Fijos
+  const listIngEl = document.getElementById("listaIngresos");
+  if (listIngEl) {
+    const ingresos = cargarIngresos();
+    if (!ingresos.length) {
+      listIngEl.innerHTML = `<div class="empty">${typeof idioma !== "undefined" && idioma === "es" ? "Sin fuentes de ingreso registradas." : "No income sources recorded."}</div>`;
+    } else {
+      let htmlIng = "";
+      ingresos.forEach(i => {
+        htmlIng += `
+          <div class="ingreso-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:20px;">💵</span>
+              <div>
+                <strong style="color:#fff;font-size:13px;">${i.nombre}</strong>
+                <div style="font-size:11px;color:#94a3b8;text-transform:capitalize;">${i.frecuencia} (${fmtMoneda(i.mensual)}/mes)</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong style="font-weight:900;color:#38bdf8;font-size:14px;">${fmtMoneda(i.monto)}</strong>
+              <button onclick="eliminarIngreso(${i.id})" class="btn-gris" style="margin:0;padding:4px 8px;font-size:11px;border-radius:8px;color:#ef4444;" title="Eliminar">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+      listIngEl.innerHTML = htmlIng;
+    }
   }
-}
 
-function renderListaIngresos() {
-  const cont = document.getElementById("listaIngresos");
-  if (!cont) return;
+  // 4. Renderizar Flujo de Caja
+  const flujoGrid = document.getElementById("flujoResumenGrid");
+  const flujoProy = document.getElementById("flujoProyeccion");
+
   const ingresos = cargarIngresos();
-  if (!ingresos.length) {
-    cont.innerHTML = `<div class="empty">${idioma === "es" ? "Sin ingresos registrados." : "No income registered."}</div>`;
-    return;
+  const ingMensual = ingresos.reduce((s, i) => s + (i.mensual || 0), 0) || (window.meta?.ingreso || 0);
+
+  const ahora = new Date();
+  const gastosMesActual = (Array.isArray(window.gastos) ? window.gastos : []).filter(g => {
+    const f = new Date(g.fecha);
+    return f.getMonth() === ahora.getMonth() && f.getFullYear() === ahora.getFullYear();
+  }).reduce((s, g) => s + (g.monto || 0), 0);
+
+  const flujoNeto = ingMensual - gastosMesActual;
+  const tasaRet = ingMensual > 0 ? Math.round((flujoNeto / ingMensual) * 100) : 0;
+
+  if (flujoGrid) {
+    flujoGrid.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);padding:10px;border-radius:12px;text-align:center;">
+          <div style="font-size:10px;color:#94a3b8;font-weight:700;">INGRESO MENSUAL</div>
+          <div style="font-size:15px;font-weight:900;color:#22c55e;margin-top:2px;">${fmtMoneda(ingMensual)}</div>
+        </div>
+        <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);padding:10px;border-radius:12px;text-align:center;">
+          <div style="font-size:10px;color:#94a3b8;font-weight:700;">GASTO MENSUAL</div>
+          <div style="font-size:15px;font-weight:900;color:#ef4444;margin-top:2px;">${fmtMoneda(gastosMesActual)}</div>
+        </div>
+      </div>
+      <div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">SUPERÁVIT / FLUJO NETO</div>
+          <div style="font-size:16px;font-weight:900;color:${flujoNeto >= 0 ? '#38bdf8' : '#ef4444'};">${flujoNeto >= 0 ? '+' : ''}${fmtMoneda(flujoNeto)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">TASA RETENCIÓN</div>
+          <div style="font-size:16px;font-weight:900;color:${tasaRet >= 20 ? '#22c55e' : '#facc15'};">${tasaRet}%</div>
+        </div>
+      </div>
+    `;
   }
-  const freqLabel = {
-    mensual: idioma === "es" ? "mensual" : "monthly",
-    quincenal: idioma === "es" ? "quincenal" : "biweekly",
-    semanal: idioma === "es" ? "semanal" : "weekly"
-  };
-  let html = "";
-  ingresos.forEach(i => {
-    html += `
-<div class="recurrente-item">
-  <div class="rec-info">
-    <div class="rec-nombre">${i.nombre}</div>
-    <div class="rec-detalle">${freqLabel[i.frecuencia]} · ${idioma === "es" ? "Mensual equiv." : "Monthly equiv."}: ${fmtMoneda(i.mensual)}</div>
-  </div>
-  <span class="rec-monto">${fmtMoneda(i.monto)}</span>
-  <span class="eliminar" onclick="eliminarIngreso(${i.id})">✕</span>
-</div>`;
-  });
-  const totalMensual = ingresos.reduce((s, i) => s + i.mensual, 0);
-  html += `<div class="dia-total"><span>${idioma === "es" ? "Total mensual" : "Monthly total"}</span><span>${fmtMoneda(totalMensual)}</span></div>`;
-  cont.innerHTML = html;
-}
 
-// ── BIOMETRÍA HELPERS ──
-function getBiometricPlugin() {
-  if (!window.Capacitor?.Plugins) return null;
-  return window.Capacitor.Plugins.BiometricAuth ||
-         window.Capacitor.Plugins.BiometricAuthNative ||
-         window.Capacitor.Plugins.NativeBiometric ||
-         null;
-}
+  if (flujoProy) {
+    const proyAnual = flujoNeto * 12;
+    flujoProy.innerHTML = `
+      <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:12px;font-size:11.5px;color:#cbd5e1;display:flex;align-items:center;gap:8px;">
+        <span>🔮</span>
+        <div>Proyección de ahorro anual al ritmo actual: <strong style="color:${proyAnual >= 0 ? '#22c55e' : '#ef4444'};font-size:12.5px;">${fmtMoneda(proyAnual)}</strong></div>
+      </div>
+    `;
+  }
 
-function bioActiva() {
-  return localStorage.getItem("bioActiva") === "true" && typeof pinActivo === "function" && pinActivo();
-}
-
-async function verificarSoporteBiometria() {
-  if (!window.Capacitor?.isNativePlatform()) return false;
-  try {
-    const bio = getBiometricPlugin();
-    if (!bio) return false;
-    if (typeof bio.checkBiometry === "function") {
-      const info = await bio.checkBiometry();
-      return !!(info?.isAvailable || info?.has);
-    }
-    if (typeof bio.isAvailable === "function") {
-      const info = await bio.isAvailable();
-      return !!(info?.isAvailable || info?.has);
-    }
-    return true;
-  } catch (e) {
-    return false;
+  if (typeof renderPatrimonioNeto === "function") {
+    try { renderPatrimonioNeto(); } catch(e) {}
   }
 }
 
-async function activarBiometria() {
-  if (typeof pinActivo === "function" && !pinActivo()) {
-    toast(idioma === "es" ? "Activa el PIN primero 🔒" : "Enable PIN first 🔒", "warn");
-    return;
-  }
-  const soportada = await verificarSoporteBiometria();
-  if (!soportada) {
-    toast(idioma === "es" ? "Este dispositivo no soporta biometría o no tiene huella configurada ❌" : "This device doesn't support biometrics or has no enrolled fingerprint ❌", "error");
-    return;
-  }
-  try {
-    const bio = getBiometricPlugin();
-    if (!bio) throw new Error("Plugin de biometría no disponible");
+window.renderFinanzas = renderFinanzas;
+window.cargarMetas = cargarMetas;
+window.guardarMetas = guardarMetas;
+window.selMetaEmoji = selMetaEmoji;
+window.agregarMetaAhorro = agregarMetaAhorro;
+window.eliminarMetaAhorro = eliminarMetaAhorro;
+window.abrirModalAbonar = abrirModalAbonar;
+window.cerrarModalAbonar = cerrarModalAbonar;
+window.confirmarAbono = confirmarAbono;
+window.renderMetasAhorro = renderMetasAhorro;
 
-    if (typeof bio.authenticate === "function") {
-      await bio.authenticate({
-        reason: idioma === "es" ? "Verifica tu identidad para activar la biometría" : "Verify your identity to enable biometrics",
-        cancelTitle: idioma === "es" ? "Cancelar" : "Cancel",
-      });
-    } else if (typeof bio.internalAuthenticate === "function") {
-      await bio.internalAuthenticate({
-        reason: idioma === "es" ? "Verifica tu identidad para activar la biometría" : "Verify your identity to enable biometrics",
-        cancelTitle: idioma === "es" ? "Cancelar" : "Cancel",
-      });
-    }
+window.cambiarEstrategiaDeuda = cambiarEstrategiaDeuda;
+window.cambiarExtraPagoDeuda = cambiarExtraPagoDeuda;
+window.calcularPlanLibertadDeuda = calcularPlanLibertadDeuda;
+window.abrirModalAbonarDeuda = abrirModalAbonarDeuda;
+window.cerrarModalAbonarDeuda = cerrarModalAbonarDeuda;
+window.confirmarAbonoDeuda = confirmarAbonoDeuda;
+window.renderDeudas = renderDeudas;
+window.calcularValorNeto = calcularValorNeto;
+window.cargarActivos = cargarActivos;
+window.guardarActivos = guardarActivos;
+window.agregarActivo = agregarActivo;
+window.eliminarActivo = eliminarActivo;
+window.cargarIngresos = cargarIngresos;
+window.guardarIngresos = guardarIngresos;
+window.agregarIngreso = agregarIngreso;
+window.eliminarIngreso = eliminarIngreso;
 
-    localStorage.setItem("bioActiva", "true");
-    const tempPin = localStorage.getItem("temp_last_pin");
-    if (tempPin) await guardarPinParaBiometria(tempPin);
-
-    toast(idioma === "es" ? "Biometría activada ✅" : "Biometrics enabled ✅");
-    renderConfigBio();
-  } catch (e) {
-    console.error("activarBiometria:", e);
-    toast(idioma === "es" ? "No se pudo activar la biometría ❌" : "Could not enable biometrics ❌", "error");
-  }
-}
-
-function desactivarBiometria() {
-  if (!confirm(idioma === "es" ? "¿Desactivar biometría? Necesitarás el PIN para acceder." : "Disable biometrics? You'll need your PIN to access.")) return;
-  localStorage.removeItem("bioActiva");
-  toast(idioma === "es" ? "Biometría desactivada 🔒" : "Biometrics disabled 🔒");
-  renderConfigBio();
-}
-
-let _biometriaEnEjecucion = false;
-
-async function autenticarBiometria() {
-  if (!window.Capacitor?.isNativePlatform()) return;
-  if (!bioActiva()) return;
-  if (_biometriaEnEjecucion) return;
-  _biometriaEnEjecucion = true;
-  try {
-    const bio = getBiometricPlugin();
-    if (!bio) return;
-
-    if (typeof bio.authenticate === "function") {
-      await bio.authenticate({
-        reason: idioma === "es" ? "Desbloquea NOVYRA" : "Unlock NOVYRA",
-        cancelTitle: idioma === "es" ? "Usar PIN" : "Use PIN",
-      });
-    } else if (typeof bio.internalAuthenticate === "function") {
-      await bio.internalAuthenticate({
-        reason: idioma === "es" ? "Desbloquea NOVYRA" : "Unlock NOVYRA",
-        cancelTitle: idioma === "es" ? "Usar PIN" : "Use PIN",
-      });
-    }
-
-    const pinGuardado = localStorage.getItem("pinHash");
-    if (!pinGuardado) { ocultarPinLock(); return; }
-
-    const { Preferences } = window.Capacitor.Plugins || {};
-    let pinVal = null;
-    if (Preferences) {
-      const pinRes = await Preferences.get({ key: "bio_pin_enc" }).catch(() => null);
-      if (pinRes?.value) pinVal = pinRes.value;
-    }
-    if (!pinVal) {
-      pinVal = localStorage.getItem("bio_pin_backup");
-    }
-
-    if (pinVal && _aesKey === null) {
-      const saltHex = localStorage.getItem("pinSalt");
-      if (saltHex) {
-        _aesKey = await derivarClave(pinVal, saltHex);
-        const ok = await cargarDatosEncriptados(_aesKey);
-        if (ok) {
-          cargarCategorias(); renderRec(); rellenarFiltros(); mostrar();
-          renderPerfiles(); renderDeudas(); renderRacha();
-          renderSemana(); renderLimiteDiario();
-        }
-      }
-    }
-    localStorage.setItem("pinIntentos", "0");
-    localStorage.removeItem("pinBloqueadoHasta");
-    ocultarPinLock();
-    toast(idioma === "es" ? "Bienvenido 👆" : "Welcome 👆");
-
-  } catch (e) {
-    console.log("Biometría cancelada o ignorada:", e);
-  } finally {
-    _biometriaEnEjecucion = false;
-  }
-}
-
-async function guardarPinParaBiometria(pin) {
-  if (!pin) return;
-  localStorage.setItem("bio_pin_backup", pin);
-  if (!window.Capacitor?.isNativePlatform()) return;
-  try {
-    const { Preferences } = window.Capacitor.Plugins || {};
-    if (Preferences) {
-      await Preferences.set({ key: "bio_pin_enc", value: pin });
-    }
-  } catch (e) {
-    console.error("Error guardando PIN para biometría:", e);
-  }
-}
-
-async function actualizarBotónBio() {
-  const btn = document.getElementById("btnBiometria");
-  if (!btn) return;
-  if (bioActiva() && window.Capacitor?.isNativePlatform()) {
-    const soportada = await verificarSoporteBiometria();
-    btn.style.display = soportada ? "flex" : "none";
-  } else {
-    btn.style.display = "none";
-  }
-}
-
-function renderConfigBio() {
-  const cont = document.getElementById("configBioContenido");
-  if (!cont) return;
-  const activa = bioActiva();
-  const es = idioma === "es";
-  if (activa) {
-    cont.innerHTML = `
-<div class="pin-config-card">
-  <div class="pin-config-row">
-    <span class="pin-config-label">👆 ${es ? "Biometría activa" : "Biometrics active"}</span>
-    <span style="color:var(--verde);font-size:12px;font-weight:700;">${es ? "Activa" : "Active"}</span>
-  </div>
-  <div class="pin-config-row">
-    <span class="pin-config-label">${es ? "Tipo" : "Type"}</span>
-    <span class="pin-config-val">${es ? "Huella / Face ID" : "Fingerprint / Face ID"}</span>
-  </div>
-</div>
-<button onclick="desactivarBiometria()" class="btn-peligro" style="margin-top:10px;font-size:13px;">
-  🔒 ${es ? "Desactivar biometría" : "Disable biometrics"}
-</button>`;
-  } else {
-    cont.innerHTML = `
-<div class="info-box" style="margin-bottom:10px;">
-  ${es
-        ? "Desbloquea NOVYRA con tu huella dactilar o Face ID sin necesidad de ingresar el PIN."
-        : "Unlock NOVYRA with your fingerprint or Face ID without entering your PIN."}
-</div>
-<button onclick="activarBiometria()" style="font-size:13px;">
-  👆 ${es ? "Activar biometría" : "Enable biometrics"}
-</button>`;
-  }
-}

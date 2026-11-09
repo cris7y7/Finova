@@ -59,53 +59,7 @@ export default async function handler(req, res) {
 
     // 1. Si es Visión / OCR (foto de factura)
     if (esVision) {
-      // 1.A. Usar OpenRouter si OPENROUTER_API_KEY está presente
-      if (OPENROUTER_API_KEY) {
-        try {
-          const openRouterModels = [
-            "openrouter/free",
-            "google/gemini-2.0-flash-exp:free",
-            "meta-llama/llama-3.2-11b-vision-instruct:free",
-            "qwen/qwen-2-vl-7b-instruct:free"
-          ];
-
-          let lastOrErr = "";
-
-          for (const orModel of openRouterModels) {
-            const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-                "HTTP-Referer": req.headers.referer || "https://novyra.vercel.app",
-                "X-Title": "NOVYRA App"
-              },
-              body: JSON.stringify({
-                model: orModel,
-                messages: body.messages,
-                max_tokens: 1500,
-                temperature: 0.2
-              })
-            });
-
-            const orData = await orRes.json();
-            if (orRes.ok) {
-              return res.status(200).json(orData);
-            } else {
-              lastOrErr = orData.error?.message || `HTTP ${orRes.status}`;
-              console.warn(`OpenRouter ${orModel} error (${orRes.status}):`, lastOrErr);
-            }
-          }
-
-          if (lastOrErr) {
-            return res.status(400).json({ error: `OpenRouter Error: ${lastOrErr}` });
-          }
-        } catch(errOR) {
-          return res.status(500).json({ error: `Error en OpenRouter: ${errOR.message}` });
-        }
-      }
-
-      // 1.B. Fallback a Gemini API si hay Gemini Keys
+      // 1.A. Probar con Gemini API directo si hay Gemini Keys (Más preciso y rápido)
       if (geminiKeys.length > 0) {
         try {
           const userMsg = body.messages.find(m => m.role === "user");
@@ -121,63 +75,137 @@ export default async function handler(req, res) {
 
           if (base64Url && promptText) {
             const mimeType = base64Url.split(";")[0].split(":")[1] || "image/jpeg";
-            const base64Data = base64Url.split(",")[1];
+            const base64Data = base64Url.includes(",") ? base64Url.split(",")[1] : base64Url;
 
-            let lastErrText = "";
-            let isQuotaErr = false;
-
-            const modelsToTry = workingModelCache
-              ? [workingModelCache]
-              : ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-flash-8b"];
+            const modelsToTry = ["gemini-2.0-flash", "gemini-2.0-flash-lite-preview-02-05", "gemini-1.5-flash", "gemini-1.5-flash-8b"];
 
             for (const key of geminiKeys) {
               for (const model of modelsToTry) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-                const geminiRes = await fetch(url, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    contents: [{
-                      parts: [
-                        { inline_data: { mime_type: mimeType, data: base64Data } },
-                        { text: promptText }
-                      ]
-                    }]
-                  })
-                });
+                try {
+                  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                  const geminiRes = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      contents: [{
+                        parts: [
+                          { inline_data: { mime_type: mimeType, data: base64Data } },
+                          { text: promptText }
+                        ]
+                      }]
+                    })
+                  });
 
-                const geminiData = await geminiRes.json();
-
-                if (geminiRes.ok) {
-                  const textOut = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                  if (textOut) {
-                    workingModelCache = model;
-                    return res.status(200).json({
-                      choices: [{ message: { content: textOut } }]
-                    });
+                  if (geminiRes.ok) {
+                    const geminiData = await geminiRes.json();
+                    const textOut = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                    if (textOut && !textOut.toLowerCase().includes("safety") && !textOut.toLowerCase().includes("unsafe")) {
+                      return res.status(200).json({
+                        choices: [{ message: { content: textOut } }]
+                      });
+                    }
                   }
-                } else {
-                  lastErrText = geminiData.error?.message || `HTTP ${geminiRes.status}`;
-                  if (geminiRes.status === 429 || lastErrText.toLowerCase().includes("quota") || lastErrText.toLowerCase().includes("exceeded")) {
-                    isQuotaErr = true;
-                    break;
-                  }
+                } catch (eMod) {
+                  console.warn(`Error probando ${model}:`, eMod.message);
                 }
               }
             }
-
-            if (isQuotaErr) {
-              return res.status(429).json({
-                error: "⏳ Límite de cuota alcanzado en Gemini. Agrega OPENROUTER_API_KEY o una 2da Gemini Key en Vercel."
-              });
-            }
-
-            return res.status(400).json({ error: `Gemini Error: ${lastErrText}` });
           }
-        } catch(errGemini) {
-          return res.status(500).json({ error: `Error conectando con Gemini: ${errGemini.message}` });
+        } catch (errGemini) {
+          console.warn("Gemini Direct API error:", errGemini.message);
         }
       }
+
+      // 1.B. Groq Vision
+      if (GROQ_API_KEY) {
+        const groqModels = ["llama-3.2-90b-vision-preview", "llama-3.2-11b-vision-preview"];
+        for (const gMod of groqModels) {
+          try {
+            const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${GROQ_API_KEY}`
+              },
+              body: JSON.stringify({
+                model: gMod,
+                messages: body.messages,
+                max_tokens: 1500,
+                temperature: 0.1
+              })
+            });
+
+            if (groqRes.ok) {
+              const groqData = await groqRes.json();
+              const textOut = groqData.choices?.[0]?.message?.content || "";
+              if (textOut && !textOut.toLowerCase().includes("safety") && !textOut.toLowerCase().includes("unsafe")) {
+                return res.status(200).json(groqData);
+              }
+            }
+          } catch (errGroq) {
+            console.warn(`Groq Vision ${gMod} error:`, errGroq.message);
+          }
+        }
+      }
+
+      // 1.C. OpenRouter fallback con modelos de Vision reales
+      if (OPENROUTER_API_KEY) {
+        try {
+          const openRouterModels = [
+            "google/gemini-2.0-flash-exp:free",
+            "google/gemini-2.0-flash-001",
+            "google/gemini-2.0-flash-lite-preview-02-05:free",
+            "google/gemini-flash-1.5-exp:free",
+            "qwen/qwen-2.5-vl-72b-instruct:free",
+            "mistralai/pixtral-12b:free",
+            "meta-llama/llama-3.2-11b-vision-instruct:free",
+            "openrouter/auto"
+          ];
+
+          let lastOrErr = "";
+
+          for (const orModel of openRouterModels) {
+            try {
+              const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+                  "HTTP-Referer": req.headers.referer || "https://novyra.vercel.app",
+                  "X-Title": "NOVYRA App"
+                },
+                body: JSON.stringify({
+                  model: orModel,
+                  messages: body.messages,
+                  max_tokens: 1500,
+                  temperature: 0.1
+                })
+              });
+
+              const orData = await orRes.json();
+              if (orRes.ok) {
+                const textContent = orData.choices?.[0]?.message?.content || "";
+                if (textContent && !textContent.toLowerCase().includes("safety unsafe") && !textContent.toLowerCase().includes("user safety")) {
+                  return res.status(200).json(orData);
+                }
+              } else {
+                lastOrErr = orData.error?.message || `HTTP ${orRes.status}`;
+              }
+            } catch (eOrSingle) {
+              console.warn(`Error probando modelo OR ${orModel}:`, eOrSingle.message);
+            }
+          }
+
+          if (lastOrErr) {
+            return res.status(400).json({ error: `OpenRouter Error: ${lastOrErr}` });
+          }
+        } catch(errOR) {
+          return res.status(500).json({ error: `Error en OpenRouter: ${errOR.message}` });
+        }
+      }
+
+      return res.status(500).json({ error: "No hay proveedor de visión disponible." });
+    }
 
       return res.status(400).json({ error: "El servicio de OCR requiere configurar la variable OPENROUTER_API_KEY o GEMINI_API_KEY." });
     }

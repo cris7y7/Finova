@@ -53,7 +53,7 @@ export function renderDashboard(container) {
     <div class="card-box" style="margin-top:20px;">
       <div class="flex-between">
         <h3>⚡ Gastos Recientes</h3>
-        <span class="link-btn" onclick="window.router.navigate('historial')">Ver Todos →</span>
+        <span class="link-btn" onclick="irA('historial')">Ver Todos →</span>
       </div>
       <div class="recent-list" id="recentExpensesList">
         ${state.gastos.length === 0 ? `<p class="empty-hint">${t("sinGastos")}</p>` : ''}

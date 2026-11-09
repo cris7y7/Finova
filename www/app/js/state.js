@@ -3,17 +3,68 @@
 // ══════════════════════════════════════════
 
 let gastos = [], categorias = [], presupuesto = {}, recurrentes = [], meta = { ahorro: 0, ingreso: 0 };
+
+// Exposición reactiva en window para total interoperabilidad con NOVI AI, Predictor y Servicios
+try {
+  Object.defineProperty(window, "gastos", {
+    get: () => gastos,
+    set: (v) => { gastos = Array.isArray(v) ? v : []; },
+    configurable: true,
+    enumerable: true
+  });
+  Object.defineProperty(window, "presupuesto", {
+    get: () => presupuesto,
+    set: (v) => { presupuesto = v; },
+    configurable: true,
+    enumerable: true
+  });
+  Object.defineProperty(window, "categorias", {
+    get: () => categorias,
+    set: (v) => { categorias = v; },
+    configurable: true,
+    enumerable: true
+  });
+  Object.defineProperty(window, "meta", {
+    get: () => meta,
+    set: (v) => { meta = v; },
+    configurable: true,
+    enumerable: true
+  });
+  Object.defineProperty(window, "recurrentes", {
+    get: () => recurrentes,
+    set: (v) => { recurrentes = v; },
+    configurable: true,
+    enumerable: true
+  });
+} catch (e) {
+  window.gastos = gastos;
+  window.presupuesto = presupuesto;
+  window.categorias = categorias;
+  window.meta = meta;
+  window.recurrentes = recurrentes;
+}
+
 let recordatoriosCal = {};
 let idioma = localStorage.getItem("idioma") || "es";
 let moneda = localStorage.getItem("moneda") || "COP";
 let tema = localStorage.getItem("tema") || "dark";
-let tasas = JSON.parse(localStorage.getItem("tasas") || '{"USD":0.00025,"MXN":0.0043}');
+let tasas = JSON.parse(localStorage.getItem("tasas") || '{"USD":0.00025,"EUR":0.00023,"MXN":0.0043,"CLP":0.24,"ARS":0.26,"PEN":0.00094,"BRL":0.0014,"GBP":0.00020}');
 let ordenHistorial = "fecha";
 let editandoId = null, chart = null, chart6 = null, fechaActual = new Date(), startX = 0;
 let LocalNotifications = null, notifDisponibles = false;
 let tutorialPaso = 0, diaSeleccionado = null, etiquetaSel = "", fotoTempBase64 = null;
 
-const MINFO = { COP: { sym: "$", loc: "es-CO", dec: 0 }, USD: { sym: "US$", loc: "en-US", dec: 2 }, MXN: { sym: "MX$", loc: "es-MX", dec: 0 } };
+const MINFO = {
+  COP: { sym: "$", loc: "es-CO", dec: 0 },
+  USD: { sym: "US$", loc: "en-US", dec: 2 },
+  EUR: { sym: "€", loc: "de-DE", dec: 2 },
+  MXN: { sym: "MX$", loc: "es-MX", dec: 2 },
+  CLP: { sym: "CLP$", loc: "es-CL", dec: 0 },
+  ARS: { sym: "ARS$", loc: "es-AR", dec: 2 },
+  PEN: { sym: "S/", loc: "es-PE", dec: 2 },
+  BRL: { sym: "R$", loc: "pt-BR", dec: 2 },
+  GBP: { sym: "£", loc: "en-GB", dec: 2 }
+};
 const COLORS = ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444", "#a855f7", "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#14b8a6"];
 
 function guardarTodoElEstado() {
@@ -79,9 +130,16 @@ function actualizarIconoIncognito() {
 function toggleModoIncognito() {
   modoIncognito = !modoIncognito;
   localStorage.setItem("modoIncognito", String(modoIncognito));
+  if (window.Android && typeof window.Android.activarPantallaPrivacidad === "function") {
+    window.Android.activarPantallaPrivacidad(modoIncognito);
+  }
   actualizarIconoIncognito();
-  mostrar();
-  toast(modoIncognito ? (idioma === "es" ? "Modo Incógnito activado" : "Privacy mode on") : (idioma === "es" ? "Saldos visibles" : "Balances visible"));
+  if (typeof mostrar === "function") mostrar();
+  if (typeof renderCuentas === "function") renderCuentas();
+  if (typeof renderFinanzas === "function") renderFinanzas();
+  if (typeof renderConfigPin === "function") renderConfigPin();
+  if (typeof renderConfigBio === "function") renderConfigBio();
+  toast(modoIncognito ? (idioma === "es" ? "🙈 Modo Incógnito activado (Pantalla Segura)" : "Privacy mode on") : (idioma === "es" ? "👁️ Saldos visibles" : "Balances visible"));
 }
 
 document.addEventListener("DOMContentLoaded", actualizarIconoIncognito);
@@ -130,7 +188,7 @@ function aplicarPaleta(p) {
   Object.values(PALETAS).forEach(pal => {
     if (pal.clase) document.body.classList.remove(pal.clase);
   });
-  if (PALETAS[p]?.clase) document.body.classList.add(PALETAS[p].clase);
+  if (PALETAS[p] && PALETAS[p].clase) document.body.classList.add(PALETAS[p].clase);
   renderConfigPaleta();
 }
 
@@ -154,7 +212,7 @@ ${Object.entries(PALETAS).map(([key, pal]) => `
 `).join('')}
 </div>
 <div style="font-size:11px;color:var(--hint);margin-top:8px;">
-${PALETAS[paleta]?.nombre || 'Verde'}
+${(PALETAS[paleta] && PALETAS[paleta].nombre) || 'Verde'}
 </div>
 `;
 }
@@ -166,7 +224,8 @@ function obGoTo(paso) {
     if (ob) ob.style.display = "none";
   } else {
     document.querySelectorAll(".ob-step").forEach(s => s.classList.remove("activo"));
-    document.getElementById("ob-" + paso)?.classList.add("activo");
+    const obEl = document.getElementById("ob-" + paso);
+    if (obEl) obEl.classList.add("activo");
   }
 }
 
@@ -184,11 +243,13 @@ function obSelMoneda(m) {
 function aplicarTema() {
   let esC = tema === "light";
   document.body.classList.toggle("light", esC);
+  document.body.classList.toggle("claro", esC);
   let track = document.getElementById("temaTrack"), icono = document.getElementById("temaIcono"), label = document.getElementById("temaLabel");
   if (track) track.classList.toggle("on", esC);
   if (icono) icono.innerText = esC ? "☀️" : "🌙";
   if (label && typeof T === "function") label.innerText = esC ? T("temaClaro") : T("temaOscuro");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", esC ? "#f1f5f9" : "#020617");
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", esC ? "#f1f5f9" : "#020617");
   if (typeof aplicarPaleta === "function" && typeof paleta !== "undefined") {
     aplicarPaleta(paleta);
   }
@@ -255,7 +316,7 @@ ${htmlRows}
 ${note}`;
 }
 
-const T = (k, ...a) => { let v = TR[idioma][k]; return typeof v === "function" ? v(...a) : (v ?? k); };
+const T = (k, ...a) => { let v = TR[idioma][k]; return typeof v === "function" ? v(...a) : (v !== undefined && v !== null ? v : k); };
 
 function aplicarIdioma() {
   const M = {
@@ -338,6 +399,139 @@ function aplicarIdioma() {
     "L-footer-android": "footerDescargar",
     "L-footer-terms": "footerTerminos",
     "L-footer-privacy": "footerPrivacidad",
+    "L-btnCompartir": "btnCompartir",
+    "L-btnQuickNLP": "btnQuickNLP",
+    "L-tagsLabel": "tagsLabel",
+    "L-tagVacaciones": "tagVacaciones",
+    "L-tagTrabajo": "tagTrabajo",
+    "L-tagHogar": "tagHogar",
+    "L-tagPareja": "tagPareja",
+    "L-tagSalud": "tagSalud",
+    "L-tagProyecto": "tagProyecto",
+    "L-h-semana-tab": "tabSemana",
+    "L-tabLimite": "tabLimite",
+    "L-tabRacha": "tabRacha",
+    "L-tabMeta": "tabMeta",
+    "L-h-registro-btn": "hRegistroBtn",
+    "L-simTitulo": "simTitulo",
+    "L-simSub": "simSub",
+    "L-simDesc": "simDesc",
+    "L-simMontoLabel": "simMontoLabel",
+    "L-simConceptoLabel": "simConceptoLabel",
+    "L-simBtnEvaluar": "simBtnEvaluar",
+    "L-btnTogglePres": "btnTogglePres",
+    "L-btnToggleRec": "btnToggleRec",
+    "L-btnToggleDeuda": "btnToggleDeuda",
+    "L-btnTogglePerfil": "btnTogglePerfil",
+    "L-btnToggleMeta": "btnToggleMeta",
+    "L-btnToggleActivo": "btnToggleActivo",
+    "L-btnToggleIngreso": "btnToggleIngreso",
+    "L-reportesCardTitulo": "reportesCardTitulo",
+    "L-reportesCardSub": "reportesCardSub",
+    "L-btnVerInformePDF": "btnVerInformePDF",
+    "L-btnExcelCSV": "btnExcelCSV",
+    "L-btnAbrirPortafolio": "btnAbrirPortafolio",
+    "L-fn-tipoInmueble": "fnTipoInmueble",
+    "L-fn-tipoVehiculo": "fnTipoVehiculo",
+    "L-cuentasHeaderTitulo": "cuentasHeaderTitulo",
+    "L-cuentasSelloTitulo": "cuentasSelloTitulo",
+    "L-cuentasSelloDesc": "cuentasSelloDesc",
+    "L-tcVacioTitulo": "tcVacioTitulo",
+    "L-tcVacioDesc": "tcVacioDesc",
+    "L-tcVacioBtn": "tcVacioBtn",
+    "L-btnNuevaCuenta": "btnNuevaCuenta",
+    "L-btnNuevaTC": "btnNuevaTC",
+    "L-btnTransferirCuentas": "btnTransferirCuentas",
+    "L-mncTitulo": "mncTitulo",
+    "L-mncSelloTitulo": "mncSelloTitulo",
+    "L-mncSelloDesc": "mncSelloDesc",
+    "L-mncPresetsLabel": "mncPresetsLabel",
+    "L-mncNombreLabel": "mncNombreLabel",
+    "L-mncTipoLabel": "mncTipoLabel",
+    "L-mncMonedaLabel": "mncMonedaLabel",
+    "L-mncSaldoLabel": "mncSaldoLabel",
+    "L-mncUltimos4Label": "mncUltimos4Label",
+    "L-btnGuardarCuenta": "btnGuardarCuenta",
+    "L-transfTitulo": "transfTitulo",
+    "L-transfOrigenLabel": "transfOrigenLabel",
+    "L-transfDestinoLabel": "transfDestinoLabel",
+    "L-transfMontoLabel": "transfMontoLabel",
+    "L-btnRealizarTransf": "btnRealizarTransf",
+    "L-notifHistorialTitulo": "notifHistorialTitulo",
+    "L-notifHistorialSub": "notifHistorialSub",
+    "L-notifHistorialBtnPrueba": "notifHistorialBtnPrueba",
+    "L-ocrTitulo": "ocrTitulo",
+    "L-ocrComercioLabel": "ocrComercioLabel",
+    "L-ocrMontoLabel": "ocrMontoLabel",
+    "L-ocrFechaLabel": "ocrFechaLabel",
+    "L-ocrCatLabel": "ocrCatLabel",
+    "L-ocrMetodoLabel": "ocrMetodoLabel",
+    "L-ocrItemsTitulo": "ocrItemsTitulo",
+    "L-ocrBtnCancelar": "ocrBtnCancelar",
+    "L-ocrBtnConfirmar": "ocrBtnConfirmar",
+    "L-abonarMontoLabel": "abonarMontoLabel",
+    "L-abonarCuentaLabel": "abonarCuentaLabel",
+    "L-abonarMetaBtnCancelar": "abonarMetaBtnCancelar",
+    "L-abonarMetaBtnConfirmar": "abonarMetaBtnConfirmar",
+    "L-abonarDeudaMontoLabel": "abonarDeudaMontoLabel",
+    "L-abonarDeudaCuentaLabel": "abonarDeudaCuentaLabel",
+    "L-abonarDeudaCheckLabel": "abonarDeudaCheckLabel",
+    "L-abonarDeudaBtnCancelar": "abonarDeudaBtnCancelar",
+    "L-abonarDeudaBtnConfirmar": "abonarDeudaBtnConfirmar",
+    "L-tcOnboardingTitulo": "tcOnboardingTitulo",
+    "L-tcOnboardingSub": "tcOnboardingSub",
+    "L-tcOnboardingSelloTitulo": "tcOnboardingSelloTitulo",
+    "L-tcOnboardingSelloDesc": "tcOnboardingSelloDesc",
+    "L-tcPresetsLabel": "tcPresetsLabel",
+    "L-btnMagicVoiceTCTxt": "btnMagicVoiceTCTxt",
+    "L-tcNombreLabel": "tcNombreLabel",
+    "L-tcUltimos4Label": "tcUltimos4Label",
+    "L-tcCupoLabel": "tcCupoLabel",
+    "L-tcCorteLabel": "tcCorteLabel",
+    "L-tcColorLabel": "tcColorLabel",
+    "L-tcBtnCancelar": "tcBtnCancelar",
+    "L-tcBtnGuardar": "tcBtnGuardar",
+    "L-gastoCuentaLabel": "gastoCuentaLabel",
+    "L-gastoCuotasLabel": "gastoCuotasLabel",
+    "L-grpApariencia": "grpApariencia",
+    "L-grpColorAcento": "grpColorAcento",
+    "L-grpCuentaPerfiles": "grpCuentaPerfiles",
+    "L-grpIdiomaMoneda": "grpIdiomaMoneda",
+    "L-grpNotificaciones": "grpNotificaciones",
+    "L-grpAutomatizacion": "grpAutomatizacion",
+    "L-cfgDetectorTitulo": "cfgDetectorTitulo",
+    "L-cfgDetectorDesc": "cfgDetectorDesc",
+    "L-cfgAutoRegTitulo": "cfgAutoRegTitulo",
+    "L-cfgAutoRegSub": "cfgAutoRegSub",
+    "L-btnPermisosAndroid": "btnPermisosAndroid",
+    "L-btnBandejaNotifs": "btnBandejaNotifs",
+    "L-btnBateriaExclusion": "btnBateriaExclusion",
+    "L-grpSeguridad": "grpSeguridad",
+    "L-cfgPinTitulo": "cfgPinTitulo",
+    "L-grpDatos": "grpDatos",
+    "L-cfgMigrarTitulo": "cfgMigrarTitulo",
+    "L-cfgMigrarDesc": "cfgMigrarDesc",
+    "L-btnMigracionUniversal": "btnMigracionUniversal",
+    "L-restaurarJsonLabel": "restaurarJsonLabel",
+    "L-grpAyuda": "grpAyuda",
+    "L-grpPeligro": "grpPeligro",
+    "DL-cuentas": "dlCuentas",
+    "DL-compartido": "dlCompartido",
+    "DL-suscripciones": "dlSuscripciones",
+    "DL-notifs": "dlNotifs",
+    "DL-patrimonio": "dlPatrimonio",
+    "L-footerDescargarApk": "footerDescargarApk",
+    "L-footerTerminos": "footerTerminos",
+    "L-footerPrivacidad": "footerPrivacidad",
+    "pinTitulo": "pinTitulo",
+    "pinSub": "pinSub",
+    "btnBioLabel": "btnBioLabel",
+    "btnPinOlvide": "btnPinOlvide",
+    "L-pinRecupTitulo": "pinRecupTitulo",
+    "L-pinRecupDesc": "pinRecupDesc",
+    "L-btnValidarRecuperacion": "btnValidarRecuperacion",
+    "L-btnVolverTecladoPin": "btnVolverTecladoPin",
+    "L-btnRestablecerFabricaPin": "btnRestablecerFabricaPin",
   };
   if (typeof renderDriveEstado === "function") renderDriveEstado();
 
@@ -351,7 +545,8 @@ function aplicarIdioma() {
   if (typeof lucide !== "undefined") lucide.createIcons();
 
   const bioTitleEl = document.getElementById("bioTitle");
-  if (bioTitleEl) bioTitleEl.innerText = idioma === "es" ? "👆 Biometría" : "👆 Biometrics";
+  if (bioTitleEl) bioTitleEl.innerHTML = `<i data-lucide="fingerprint" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#c084fc;"></i>${idioma === "es" ? "👆 Biometría (Huella / Face ID)" : "👆 Biometrics"}`;
+  if (typeof renderConfigPin === "function") renderConfigPin();
   if (typeof renderConfigBio === "function") renderConfigBio();
 
   const on_rs = document.getElementById("opt-resumen-on");
@@ -369,17 +564,36 @@ function aplicarIdioma() {
     "deudaNombre": "deudaNombrePH", "deudaMonto": "deudaMontoPH", "deudaDesc": "deudaDescPH",
     "recDiaTitulo": "recGuardadoFail",
     "metaNombre": "pNuevaCat",
-    "metaObjetivo": "pMonto", "activoNombre": "pNuevaCat",
-    "activoMonto": "pMonto",
-    "ingresoNombre": "pRecNom",
-    "ingresoMonto": "pMonto",
+    "metaObjetivo": "pMonto", "activoNombre": "pActivoNom",
+    "activoMonto": "pActivoMonto",
+    "ingresoNombre": "pIngresoNom",
+    "ingresoMonto": "pIngresoMonto",
+    "inputQuickNLP": "pQuickNLP",
+    "simMonto": "pSimMonto",
+    "simConcepto": "pSimConc",
+    "cuentaNombre": "pCuentaNom",
+    "cuentaSaldo": "pCuentaSaldo",
+    "cuentaUltimos4": "pCuentaU4",
+    "tcNombre": "pTcNom",
+    "tcUltimos4": "pCuentaU4",
+    "tcCupoVisual": "pCuentaSaldo",
+    "transfMonto": "pTransfMonto",
+    "abonarMonto": "pAbonarMonto",
+    "abonarDeudaMonto": "pAbonarDeudaMonto",
+    "deudaTasaInteres": "pDeudaTasa"
   };
   for (let id in PH) { let el = document.getElementById(id); if (el) el.placeholder = T(PH[id]); }
 
   let csvd = document.getElementById("L-csvDesc"); if (csvd) csvd.innerText = T("csvDesc");
 
-  ["es", "en"].forEach(l => document.getElementById("opt-" + l)?.classList.toggle("sel", idioma === l));
-  ["COP", "USD", "MXN"].forEach(c => document.getElementById("opt-" + c)?.classList.toggle("sel", moneda === c));
+  ["es", "en"].forEach(function(l) {
+    const el = document.getElementById("opt-" + l);
+    if (el) el.classList.toggle("sel", idioma === l);
+  });
+  ["COP", "USD", "MXN"].forEach(function(c) {
+    const el = document.getElementById("opt-" + c);
+    if (el) el.classList.toggle("sel", moneda === c);
+  });
   document.documentElement.lang = idioma;
 
   let gv = document.getElementById("grafVacio"); if (gv) gv.innerText = T("grafVacio");
@@ -389,7 +603,8 @@ function aplicarIdioma() {
   let on24 = document.getElementById("opt-24h-on"), off24 = document.getElementById("opt-24h-off");
   if (on24) on24.innerText = T("recuerdo24hOn"); if (off24) off24.innerText = T("recuerdo24hOff");
   let r24 = localStorage.getItem("recuerdo24h") === "true";
-  on24?.classList.toggle("sel", r24); off24?.classList.toggle("sel", !r24);
+  if (on24) on24.classList.toggle("sel", r24);
+  if (off24) off24.classList.toggle("sel", !r24);
 
   let sym = document.getElementById("monedaSym"); if (sym) sym.innerText = MINFO[moneda].sym;
 
@@ -400,5 +615,42 @@ function aplicarIdioma() {
   if (typeof actualizarEstadoNotif === "function") actualizarEstadoNotif();
   if (typeof actualizarEstadoRecuerdos === "function") actualizarEstadoRecuerdos();
 }
-function cambiarIdioma(l) { idioma = l; localStorage.setItem("idioma", l); aplicarIdioma(); rellenarFiltros(); mostrar(); renderTasas(false); toast(T("tIdiomaOk")); }
-function cambiarMoneda(c) { moneda = c; localStorage.setItem("moneda", c); aplicarIdioma(); mostrar(); renderTasas(false); toast(T("tMonedaOk", c)); }
+
+function cambiarIdioma(l) {
+  idioma = l;
+  localStorage.setItem("idioma", l);
+  aplicarIdioma();
+  rellenarFiltros();
+  mostrar();
+  renderTasas(false);
+
+  // Refrescar todos los módulos dinámicos inmediatamente
+  if (typeof renderCuentas === "function") renderCuentas();
+  if (typeof renderPresupuesto === "function") renderPresupuesto();
+  if (typeof renderRec === "function") renderRec();
+  if (typeof renderPerfiles === "function") renderPerfiles();
+  if (typeof renderDeudas === "function") renderDeudas();
+  if (typeof renderMetas === "function") renderMetas();
+  if (typeof renderTendencias === "function") renderTendencias();
+  if (typeof renderFinanzas === "function") renderFinanzas();
+  if (typeof renderWidgetNivel === "function") renderWidgetNivel();
+  if (window.renderGastosCompartidos) window.renderGastosCompartidos();
+  if (window.renderRadarSuscripciones) window.renderRadarSuscripciones();
+  if (window.renderPatrimonioNeto) window.renderPatrimonioNeto();
+  if (window.renderFinancialPredictor) window.renderFinancialPredictor();
+  if (typeof renderNoviAI === "function") renderNoviAI();
+  if (typeof renderHistorialNotifs === "function") renderHistorialNotifs();
+
+  toast(T("tIdiomaOk"));
+}
+
+function cambiarMoneda(c) {
+  moneda = c;
+  localStorage.setItem("moneda", c);
+  aplicarIdioma();
+  mostrar();
+  renderTasas(false);
+  if (typeof renderCuentas === "function") renderCuentas();
+  if (typeof renderFinanzas === "function") renderFinanzas();
+  toast(T("tMonedaOk", c));
+}

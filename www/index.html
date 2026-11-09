@@ -4,943 +4,964 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOVYRA — Toma el control de tu dinero</title>
+  <title>NOVYRA — El Sistema Financiero Inteligente & Privado</title>
+  <meta name="description"
+    content="Controla tus finanzas personales con inteligencia artificial, sincronización automática de notificaciones bancarias (Nequi, Bancolombia, Nu), escáner OCR y privacidad local 100% gratuita.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
+    :root {
+      --bg: #03070d;
+      --bg-surface: #070d17;
+      --card: #0b1322;
+      --card-alt: #0e192c;
+      --card-glass: rgba(11, 19, 34, 0.72);
+      --card-glass-hover: rgba(14, 25, 44, 0.85);
+      
+      --verde-primary: #22c55e;
+      --verde-light: #4ade80;
+      --verde-glow: rgba(34, 197, 94, 0.25);
+      --verde-glow-strong: rgba(34, 197, 94, 0.45);
+      --emerald-dark: #064e3b;
+      --cyan-accent: #06b6d4;
+      --amber-accent: #f59e0b;
+      --purple-accent: #a855f7;
+
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #475569;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(255, 255, 255, 0.16);
+      --border-green: rgba(34, 197, 94, 0.3);
+      --border-green-subtle: rgba(34, 197, 94, 0.15);
+
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
 
-    :root {
-      --verde: #22c55e;
-      --verde2: #16a34a;
-      --verde-glow: rgba(34, 197, 94, 0.25);
-      --teal: #0e9e8e;
-      --bg: #000000;
-      --card: #0c0d12;
-      --card2: #12141d;
-      --card-glass: rgba(12, 13, 18, 0.75);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-green: rgba(30, 168, 78, 0.2);
-      --text: #f1f5f9;
-      --text2: #cbd5e1;
-      --text3: #4e5d78;
-      --syne: 'Syne', sans-serif;
-      --inter: 'Inter', sans-serif;
-    }
-
     html {
       scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       background: var(--bg);
-      color: var(--text);
-      font-family: var(--inter);
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    /* ── AMBIENT GLOWS & BACKGROUND GRID ── */
+    .ambient-glow-1 {
+      position: absolute;
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1000px;
+      height: 600px;
+      background: radial-gradient(ellipse 60% 40% at 50% 30%, rgba(34, 197, 94, 0.18) 0%, rgba(6, 182, 212, 0.08) 50%, transparent 80%);
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-2 {
+      position: absolute;
+      top: 1400px;
+      right: -200px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.09) 0%, transparent 70%);
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-3 {
+      position: absolute;
+      top: 2600px;
+      left: -200px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, transparent 70%);
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 30%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── TYPOGRAPHY UTILS ── */
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 20%, #a7f3d0 60%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gradient-green {
+      background: linear-gradient(135deg, #4ade80, #22c55e, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid var(--border-green-subtle);
+      border-radius: 100px;
+      color: var(--verde-light);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.2px;
+      margin-bottom: 18px;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: clamp(16px, 2vw, 19px);
+      max-width: 640px;
+      line-height: 1.7;
+      margin: 0 auto;
     }
 
     /* ── NAV ── */
     nav {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 1160px;
       z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 40px;
-      background: rgba(8, 8, 8, 0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-      transition: all .3s;
+      padding: 12px 24px;
+      background: rgba(7, 13, 23, 0.75);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      transition: all 0.3s ease;
     }
 
-    .nav-logo {
-      font-family: var(--syne);
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      background: linear-gradient(90deg, #1ea84e, #2db85a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.4);
+    }
+
+    .nav-logo-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: #022c16;
+      stroke-width: 2.4;
+    }
+
+    .nav-logo-text {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 28px;
       list-style: none;
     }
 
     .nav-links a {
-      color: var(--text2);
+      color: var(--text-muted);
       text-decoration: none;
       font-size: 14px;
-      font-weight: 500;
-      transition: color .2s;
+      font-weight: 600;
+      transition: color 0.2s;
     }
 
     .nav-links a:hover {
-      color: var(--verde);
+      color: var(--text);
     }
 
-    .nav-cta {
-      background: linear-gradient(135deg, #1ea84e, #178a40);
-      color: white;
-      padding: 10px 24px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all .2s;
-      box-shadow: 0 2px 12px rgba(30, 168, 78, .2);
-    }
-
-    .nav-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 20px rgba(30, 168, 78, .35);
-    }
-
-    /* ── HERO ── */
-    .hero {
-      min-height: 100vh;
+    .nav-actions {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 140px 24px 80px;
-      position: relative;
-      overflow: hidden;
+      gap: 12px;
     }
 
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 65% 45% at 50% -10%, rgba(30, 168, 78, 0.15) 0%, transparent 70%),
-        radial-gradient(ellipse 45% 35% at 80% 80%, rgba(14, 158, 142, 0.08) 0%, transparent 60%);
-      pointer-events: none;
+    .btn-nav-ghost {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 12px;
+      transition: background 0.2s;
     }
 
-    .hero::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
-      pointer-events: none;
+    .btn-nav-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
     }
 
-    .hero-badge {
+    .btn-nav-primary {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(30, 168, 78, 0.08);
-      border: 1px solid rgba(30, 168, 78, 0.25);
-      color: #2db85a;
-      padding: 6px 18px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 28px;
-      position: relative;
-      z-index: 1;
-      animation: fadeUp .6s ease both;
-    }
-
-    .hero-badge::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #1ea84e;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 1;
-        transform: scale(1)
-      }
-
-      50% {
-        opacity: .5;
-        transform: scale(1.4)
-      }
-    }
-
-    .hero-title {
-      font-family: var(--syne);
-      font-size: clamp(48px, 7.5vw, 88px);
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c16;
+      padding: 9px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
       font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -2px;
-      margin-bottom: 24px;
-      position: relative;
-      z-index: 1;
-      animation: fadeUp .6s ease .1s both;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+      transition: all 0.25s ease;
     }
 
-    .hero-title .green {
-      background: linear-gradient(135deg, #1ea84e, #2db85a, #0e9e8e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .btn-nav-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(34, 197, 94, 0.5);
     }
 
-    .hero-sub {
-      font-size: 18px;
-      color: var(--text2);
-      line-height: 1.7;
-      max-width: 580px;
-      margin: 0 auto 40px;
-      font-weight: 400;
-      position: relative;
-      z-index: 1;
-      animation: fadeUp .6s ease .2s both;
-    }
-
-    .hero-btns {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      justify-content: center;
-      position: relative;
-      z-index: 1;
-      animation: fadeUp .6s ease .3s both;
-    }
-
-    .btn-primary {
+    /* ── BUTTONS ── */
+    .btn-hero-primary {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: linear-gradient(135deg, #1ea84e, #178a40);
-      color: white;
-      padding: 15px 34px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all .25s ease;
-      box-shadow: 0 4px 24px rgba(30, 168, 78, .3);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(30, 168, 78, .45);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 15px 34px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all .25s ease;
-      backdrop-filter: blur(10px);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-2px);
-    }
-
-    .hero-stats {
-      display: flex;
-      gap: 48px;
-      flex-wrap: wrap;
       justify-content: center;
-      margin-top: 64px;
-      position: relative;
-      z-index: 1;
-      animation: fadeUp .6s ease .4s both;
-    }
-
-    .hero-stat {
-      text-align: center;
-    }
-
-    .hero-stat-num {
-      font-family: var(--syne);
-      font-size: 32px;
+      gap: 10px;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #022c16;
+      padding: 16px 36px;
+      border-radius: 16px;
+      font-size: 15.5px;
       font-weight: 800;
-      color: var(--verde);
-    }
-
-    .hero-stat-label {
-      font-size: 13px;
-      color: var(--text3);
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    /* ── HERO MOCKUP PREVIEW ── */
-    .hero-mockup-container {
-      margin-top: 60px;
-      position: relative;
-      z-index: 1;
-      max-width: 900px;
-      width: 100%;
-      animation: fadeUp .8s ease .4s both;
-    }
-
-    .hero-mockup-card {
-      background: var(--card);
-      border: 1px solid var(--border-green);
-      border-radius: 28px;
-      padding: 20px;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 40px rgba(30, 168, 78, 0.12);
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
       overflow: hidden;
     }
 
-    .hero-mockup-header {
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px rgba(34, 197, 94, 0.55);
+    }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 16px 32px;
+      border-radius: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border-highlight);
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* ── HERO SECTION ── */
+    .hero {
+      position: relative;
+      padding: 170px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .hero-badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 18px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--verde-light);
+      margin-bottom: 28px;
+      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.15);
+      animation: heroBadgePulse 3s infinite ease-in-out;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--verde-primary);
+      box-shadow: 0 0 10px var(--verde-primary);
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    @keyframes heroBadgePulse {
+      0%, 100% { border-color: rgba(34, 197, 94, 0.25); }
+      50% { border-color: rgba(34, 197, 94, 0.5); }
+    }
+
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(42px, 7.5vw, 84px);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -2px;
+      max-width: 980px;
+      margin-bottom: 24px;
+    }
+
+    .hero-p {
+      font-size: clamp(17px, 2.2vw, 21px);
+      color: var(--text-muted);
+      max-width: 680px;
+      line-height: 1.6;
+      margin: 0 auto 40px;
+      font-weight: 400;
+    }
+
+    .hero-cta-group {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .hero-mockup-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .hero-mockup-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.15);
-    }
-
-    .hero-mockup-grid {
-      display: grid;
-      grid-template-columns: 280px 1fr;
+      justify-content: center;
       gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .hero-trust-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hero-trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-trust-item i {
+      color: var(--verde-primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ── LIVE INTERACTIVE HERO MOCKUP ── */
+    .mockup-wrapper {
+      width: 100%;
+      max-width: 1080px;
+      margin: 40px auto 0;
+      position: relative;
+    }
+
+    .mockup-floating-badge {
+      position: absolute;
+      z-index: 10;
+      background: rgba(11, 19, 34, 0.85);
+      border: 1px solid var(--border-green);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+      padding: 12px 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(34, 197, 94, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .mockup-floating-badge.left {
+      top: 60px;
+      left: -30px;
+      animation-delay: 0s;
+    }
+
+    .mockup-floating-badge.right {
+      bottom: 80px;
+      right: -30px;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .mockup-frame {
+      background: linear-gradient(180deg, #111e33 0%, #080f1a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow: 
+        0 40px 100px -20px rgba(0, 0, 0, 0.9),
+        0 0 60px rgba(34, 197, 94, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mockup-inner-screen {
+      background: #060b13;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
       text-align: left;
     }
 
-    @media (max-width: 768px) {
-      .hero-mockup-grid {
+    @media (max-width: 900px) {
+      .mockup-inner-screen {
         grid-template-columns: 1fr;
+      }
+      .mockup-floating-badge {
+        display: none;
       }
     }
 
-    .mockup-preview-box {
-      background: #11131b;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+    /* ── BANK LOGOS STRIP ── */
+    .bank-strip {
+      padding: 50px 24px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 13, 23, 0.4);
+      position: relative;
+      z-index: 1;
     }
 
-    /* ── SCREENSHOTS & SHOWCASE ── */
-    .screenshots {
-      padding: 100px 24px;
+    .bank-strip-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 24px;
+    }
+
+    .bank-logos-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      flex-wrap: wrap;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .bank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .bank-badge:hover {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: var(--border-green);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .bank-badge span.icon {
+      font-size: 18px;
+    }
+
+    /* ── BENTO GRID SECTION ── */
+    .bento-section {
+      padding: 120px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bento-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+
+    .bento-card {
+      background: var(--card-glass);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .screenshots-title {
-      text-align: center;
-      font-family: var(--syne);
-      font-size: clamp(28px, 4vw, 44px);
+    .bento-card:hover {
+      border-color: var(--border-green);
+      transform: translateY(-4px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(34, 197, 94, 0.12);
+    }
+
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    }
+
+    /* Col spans */
+    .col-span-8 { grid-column: span 8; }
+    .col-span-4 { grid-column: span 4; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-12 { grid-column: span 12; }
+
+    @media (max-width: 960px) {
+      .col-span-8, .col-span-4, .col-span-6 {
+        grid-column: span 12;
+      }
+    }
+
+    .bento-icon-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--verde-light);
+      margin-bottom: 24px;
+    }
+
+    .bento-card-title {
+      font-family: var(--font-display);
+      font-size: 24px;
       font-weight: 800;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .bento-card-desc {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    /* ── INTERACTIVE NLP SIMULATOR ── */
+    .nlp-simulator-card {
+      background: #060b13;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .nlp-input-row {
+      display: flex;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .screenshots-sub {
-      text-align: center;
-      color: var(--text2);
-      font-size: 16px;
-      margin-bottom: 60px;
-    }
-
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      max-width: 1150px;
-      margin: 0 auto;
-    }
-
-    .showcase-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 24px;
-      position: relative;
-      overflow: hidden;
-      transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .showcase-card:hover {
-      border-color: var(--border-green);
-      transform: translateY(-6px);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(30, 168, 78, 0.1);
-    }
-
-    .showcase-img-wrap {
-      width: 100%;
-      height: 280px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #080808;
-      margin-bottom: 20px;
-      position: relative;
-    }
-
-    .showcase-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top;
-      display: block;
-      transition: transform .4s ease;
-    }
-
-    .showcase-card:hover .showcase-img-wrap img {
-      transform: scale(1.03);
-    }
-
-    .showcase-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--verde);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-
-    .showcase-title {
-      font-family: var(--syne);
-      font-size: 19px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .showcase-desc {
-      font-size: 13.5px;
-      color: var(--text2);
-      line-height: 1.6;
-    }
-
-    /* ── FEATURES ── */
-    .features {
-      padding: 100px 24px;
-      max-width: 1150px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--verde);
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-label::before {
-      content: '';
-      width: 24px;
-      height: 1px;
-      background: var(--verde);
-    }
-
-    .section-title {
-      font-family: var(--syne);
-      font-size: clamp(28px, 4vw, 48px);
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-
-    .section-sub {
-      color: var(--text2);
-      font-size: 16px;
-      line-height: 1.7;
-      max-width: 520px;
-      margin-bottom: 60px;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-    }
-
-    .feature-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 30px;
-      transition: all .3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .feature-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(30, 168, 78, 0.4), transparent);
-      opacity: 0;
-      transition: opacity .3s;
-    }
-
-    .feature-card:hover {
-      border-color: rgba(30, 168, 78, 0.25);
-      transform: translateY(-4px);
-    }
-
-    .feature-card:hover::before {
-      opacity: 1;
-    }
-
-    .feature-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: rgba(30, 168, 78, 0.09);
-      border: 1px solid rgba(30, 168, 78, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      font-size: 22px;
-    }
-
-    .feature-title {
-      font-family: var(--syne);
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    .feature-desc {
-      font-size: 14px;
-      color: var(--text2);
-      line-height: 1.6;
-    }
-
-    /* ── HIGHLIGHT (SEGURIDAD) ── */
-    .highlight {
-      padding: 100px 24px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .highlight-inner {
-      max-width: 1150px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 80px;
-      align-items: center;
-    }
-
-    @media(max-width:768px) {
-      .highlight-inner {
-        grid-template-columns: 1fr;
-        gap: 40px;
-      }
-
-      .highlight-img {
-        order: -1;
-      }
-    }
-
-    .highlight-list {
-      list-style: none;
-      margin-top: 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .highlight-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      font-size: 14.5px;
-      color: var(--text2);
-      line-height: 1.6;
-    }
-
-    .highlight-list li::before {
-      content: '';
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(30, 168, 78, 0.12);
-      border: 1px solid rgba(30, 168, 78, 0.35);
-      flex-shrink: 0;
-      margin-top: 2px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%231ea84e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: 10px;
-    }
-
-    .highlight-img {
-      position: relative;
-      display: flex;
-      justify-content: center;
-    }
-
-    .highlight-img img {
-      width: 260px;
-      border-radius: 32px;
-      border: 1px solid var(--border-green);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, .8), 0 0 30px rgba(30, 168, 78, 0.15);
-    }
-
-    /* ── AI SECTION ── */
-    .ai-section {
-      padding: 100px 24px;
-      max-width: 1150px;
-      margin: 0 auto;
-    }
-
-    .ai-card {
-      background: linear-gradient(135deg, #0a1a0f, #050d15);
-      border: 1px solid rgba(30, 168, 78, 0.2);
-      border-radius: 32px;
-      padding: 60px 48px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 60px;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-    }
-
-    @media(max-width:768px) {
-      .ai-card {
-        grid-template-columns: 1fr;
-        gap: 40px;
-        padding: 40px 28px;
-      }
-    }
-
-    .ai-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(30, 168, 78, 0.1);
-      border: 1px solid rgba(30, 168, 78, 0.25);
-      color: #2db85a;
-      padding: 5px 14px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 20px;
-    }
-
-    .ai-title {
-      font-family: var(--syne);
-      font-size: clamp(26px, 3.5vw, 42px);
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-
-    .ai-desc {
-      font-size: 15px;
-      color: var(--text2);
-      line-height: 1.7;
-      margin-bottom: 32px;
-    }
-
-    .ai-chat-preview {
-      background: rgba(8, 8, 8, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      backdrop-filter: blur(10px);
-    }
-
-    .ai-msg {
+    .nlp-input-field {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-highlight);
+      border-radius: 12px;
       padding: 12px 16px;
-      border-radius: 14px;
+      color: #fff;
+      font-size: 14px;
+      font-family: var(--font-main);
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .nlp-input-field:focus {
+      border-color: var(--verde-primary);
+    }
+
+    .nlp-chips-preset {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nlp-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nlp-chip:hover {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--border-green);
+      color: var(--verde-light);
+    }
+
+    .nlp-result-box {
+      margin-top: 14px;
+      background: rgba(34, 197, 94, 0.06);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      border-radius: 12px;
+      padding: 14px;
       font-size: 13px;
-      line-height: 1.6;
-      max-width: 90%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeIn 0.3s ease;
     }
 
-    .ai-msg.user {
-      background: rgba(30, 168, 78, 0.12);
-      border: 1px solid rgba(30, 168, 78, 0.25);
-      color: var(--text);
-      align-self: flex-end;
-      margin-left: auto;
-    }
-
-    .ai-msg.bot {
-      background: #161616;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--text2);
-      align-self: flex-start;
-    }
-
-    .ai-msg-header {
-      font-size: 11px;
-      color: var(--verde);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    /* ── PRICING ── */
-    .pricing {
+    /* ── INTERACTIVE CALCULATOR (ROI AHORRO) ── */
+    .calculator-section {
       padding: 100px 24px;
-      text-align: center;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
 
-    .pricing-card {
-      display: inline-block;
-      background: var(--card);
-      border: 1px solid rgba(30, 168, 78, 0.25);
+    .calc-card {
+      background: linear-gradient(135deg, #091322 0%, #060b13 100%);
+      border: 1px solid var(--border-green);
       border-radius: 32px;
-      padding: 52px;
-      max-width: 440px;
-      width: 100%;
-      position: relative;
-      overflow: hidden;
+      padding: 56px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
     }
 
-    .pricing-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #1ea84e, #0e9e8e);
+    @media (max-width: 860px) {
+      .calc-card {
+        grid-template-columns: 1fr;
+        padding: 36px 24px;
+      }
     }
 
-    .pricing-badge {
-      display: inline-block;
-      background: rgba(30, 168, 78, 0.1);
-      border: 1px solid rgba(30, 168, 78, 0.25);
-      color: #2db85a;
-      padding: 6px 16px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 24px;
+    .slider-container {
+      margin: 28px 0;
     }
 
-    .pricing-price {
-      font-family: var(--syne);
-      font-size: 64px;
-      font-weight: 800;
-      color: var(--verde);
-      line-height: 1;
-      margin-bottom: 8px;
+    .custom-range {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
     }
 
-    .pricing-period {
-      font-size: 14px;
-      color: var(--text3);
-      margin-bottom: 36px;
-    }
-
-    .pricing-features {
-      list-style: none;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 40px;
-    }
-
-    .pricing-features li {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14.5px;
-      color: var(--text2);
-    }
-
-    .pricing-features li::before {
-      content: '✓';
-      width: 22px;
-      height: 22px;
+    .custom-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: rgba(30, 168, 78, 0.12);
-      border: 1px solid rgba(30, 168, 78, 0.35);
-      color: #1ea84e;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      background: var(--verde-primary);
+      box-shadow: 0 0 16px var(--verde-primary);
+      cursor: pointer;
     }
 
-    /* ── CTA ── */
-    .cta {
-      padding: 100px 24px;
+    .calc-result-display {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 24px;
+      padding: 36px;
       text-align: center;
+    }
+
+    .calc-saved-number {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4vw, 54px);
+      font-weight: 900;
+      color: var(--verde-light);
+      line-height: 1;
+      margin: 12px 0;
+    }
+
+    /* ── COMPARISON TABLE ── */
+    .compare-section {
+      padding: 100px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 40px;
+      background: var(--card-glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 18px 24px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-table th {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .compare-table th.highlight, .compare-table td.highlight {
+      background: rgba(34, 197, 94, 0.06);
+      color: #fff;
+    }
+
+    .check-yes {
+      color: var(--verde-primary);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .check-no {
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    /* ── FAQ ACCORDION ── */
+    .faq-section {
+      padding: 100px 24px;
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .faq-item {
+      background: var(--card-glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .faq-item:hover {
+      border-color: var(--border-highlight);
+    }
+
+    .faq-question {
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      user-select: none;
+    }
+
+    .faq-answer {
+      padding: 0 26px 22px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      line-height: 1.7;
+      display: none;
+    }
+
+    .faq-item.active {
+      border-color: var(--border-green);
+      background: rgba(14, 25, 44, 0.7);
+    }
+
+    .faq-item.active .faq-answer {
+      display: block;
+    }
+
+    .faq-icon {
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+      color: var(--verde-primary);
+    }
+
+    /* ── FINAL CTA BANNER ── */
+    .final-cta {
+      padding: 120px 24px;
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .final-cta-card {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: radial-gradient(ellipse 100% 120% at 50% 0%, rgba(34, 197, 94, 0.18) 0%, #060c16 80%);
+      border: 1px solid var(--border-green);
+      border-radius: 36px;
+      padding: 72px 40px;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.8), 0 0 60px rgba(34, 197, 94, 0.18);
       position: relative;
       overflow: hidden;
-    }
-
-    .cta::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(30, 168, 78, 0.08), transparent 70%);
-      pointer-events: none;
-    }
-
-    .cta-title {
-      font-family: var(--syne);
-      font-size: clamp(32px, 5vw, 64px);
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 20px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .cta-sub {
-      font-size: 17px;
-      color: var(--text2);
-      margin-bottom: 40px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .cta-btns {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      justify-content: center;
-      position: relative;
-      z-index: 1;
     }
 
     /* ── FOOTER ── */
     footer {
       border-top: 1px solid var(--border);
-      padding: 44px 24px;
+      padding: 60px 24px 40px;
+      max-width: 1160px;
+      margin: 0 auto;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-top {
+      display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 40px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 20px;
-      max-width: 1150px;
-      margin: 0 auto;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      color: var(--text-subtle);
+      font-size: 13px;
     }
 
-    .footer-logo {
-      font-family: var(--syne);
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      background: linear-gradient(90deg, #1ea84e, #2db85a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 28px;
-      flex-wrap: wrap;
-    }
-
-    .footer-links a {
-      font-size: 13.5px;
-      color: var(--text3);
-      text-decoration: none;
-      transition: color .2s;
-    }
-
-    .footer-links a:hover {
-      color: var(--verde);
-    }
-
-    .footer-copy {
-      font-size: 13.5px;
-      color: var(--text3);
-    }
-
-    /* ── SCROLL ANIMATIONS ── */
-    .reveal {
+    /* ── ANIMATIONS ── */
+    .fade-in-up {
       opacity: 0;
-      transform: translateY(32px);
-      transition: opacity .7s ease, transform .7s ease;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .reveal.visible {
+    .fade-in-up.visible {
       opacity: 1;
-      transform: none;
+      transform: translateY(0);
     }
 
-    /* ── MOBILE RESPONSIVE ── */
-    @media(max-width:640px) {
-      nav {
-        padding: 14px 20px;
-      }
-
+    @media (max-width: 768px) {
       .nav-links {
         display: none;
       }
-
-      .hero-stats {
-        gap: 24px;
+      .hero {
+        padding: 130px 16px 60px;
       }
-
-      .features-grid {
-        grid-template-columns: 1fr;
-      }
-
-      footer {
-        flex-direction: column;
-        text-align: center;
+      .final-cta-card {
+        padding: 48px 20px;
       }
     }
   </style>
@@ -948,467 +969,573 @@
 
 <body>
 
-  <!-- NAV -->
-  <nav>
-    <div class="nav-logo">NOVYRA</div>
+  <!-- AMBIENT BACKGROUND GLOWS -->
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+  <div class="ambient-glow-3"></div>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- FLOATING NAVIGATION -->
+  <nav id="navbar">
+    <a href="#" class="nav-brand">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+        </svg>
+      </div>
+      <span class="nav-logo-text">NOVYRA</span>
+    </a>
     <ul class="nav-links">
-      <li><a href="#modulo-showcase">Capturas & Módulos</a></li>
-      <li><a href="#features">Funciones</a></li>
-      <li><a href="#ai">NOVI AI</a></li>
-      <li><a href="#pricing">Precio</a></li>
+      <li><a href="#radar-bancario">Radar Bancario</a></li>
+      <li><a href="#funciones">Funciones</a></li>
+      <li><a href="#calculadora">Calculadora</a></li>
+      <li><a href="#comparativa">Comparativa</a></li>
+      <li><a href="#faq">Preguntas</a></li>
     </ul>
-    <a href="./app/index.html" class="nav-cta">Abrir App →</a>
+    <div class="nav-actions">
+      <a href="./app/index.html" class="btn-nav-ghost">Web App</a>
+      <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-nav-primary">
+        <i data-lucide="download" style="width:15px;height:15px;"></i>
+        <span>Descargar APK</span>
+      </a>
+    </div>
   </nav>
 
-  <!-- HERO -->
+  <!-- HERO SECTION -->
   <section class="hero">
-    <div class="hero-badge">✦ NOVYRA v0.1 — Asistente Financiero Inteligente</div>
-    <h1 class="hero-title">
-      Toma el control<br>absoluto de tu <span class="green">dinero</span>
+    <div class="hero-badge-live">
+      <span class="live-dot"></span>
+      <span>NOVYRA v3.2 • El Sistema Financiero de Nueva Generación</span>
+    </div>
+
+    <h1 class="hero-h1">
+      El control total de tu dinero.<br>
+      <span class="gradient-green">Sin esfuerzo. 100% Privado.</span>
     </h1>
-    <p class="hero-sub">
-      La app de finanzas personales que evoluciona contigo. Manejo multi-perfil, asistente con IA, límites de presupuesto diarios y privacidad AES-256 local. 100% Gratis para siempre.
+
+    <p class="hero-p">
+      Captura automáticamente tus compras de <strong>Nequi, Bancolombia, Nu y Daviplata</strong> en segundo plano. Escanea facturas con OCR, dicta gastos por voz con IA y ahorra sin pagar suscripciones.
     </p>
-    <div class="hero-btns">
-      <a href="/downloads/NOVYRA-v3.0.apk" class="btn-primary">
-        <i data-lucide="download" style="width:18px;height:18px;"></i> Descargar para Android
+
+    <div class="hero-cta-group">
+      <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-hero-primary">
+        <i data-lucide="download" style="width:20px;height:20px;"></i>
+        <span>Descargar Gratis para Android</span>
       </a>
-      <a href="./app/index.html" class="btn-secondary">
-        Usar en Web →
+      <a href="./app/index.html" class="btn-hero-secondary">
+        <i data-lucide="globe" style="width:18px;height:18px;"></i>
+        <span>Abrir Versión Web Instantánea →</span>
       </a>
     </div>
 
-    <!-- HERO STATS -->
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div class="hero-stat-num">100%</div>
-        <div class="hero-stat-label">Gratis sin suscripciones</div>
+    <div class="hero-trust-badges">
+      <div class="hero-trust-item">
+        <i data-lucide="shield-check"></i>
+        <span>Cifrado Militar AES-256</span>
       </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">AES-256</div>
-        <div class="hero-stat-label">Cifrado de datos local</div>
+      <div class="hero-trust-item">
+        <i data-lucide="wifi-off"></i>
+        <span>100% Offline-First</span>
       </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">Multi-Perfil</div>
-        <div class="hero-stat-label">Finanzas independientes</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">NOVI AI</div>
-        <div class="hero-stat-label">Asesor financiero IA</div>
+      <div class="hero-trust-item">
+        <i data-lucide="sparkles"></i>
+        <span>0 Anuncios • Para Siempre Gratis</span>
       </div>
     </div>
 
-    <!-- MOCKUP PREVIEW -->
-    <div class="hero-mockup-container">
-      <div class="hero-mockup-card">
-        <div class="hero-mockup-header">
-          <div class="hero-mockup-dots">
-            <div class="hero-mockup-dot"></div>
-            <div class="hero-mockup-dot"></div>
-            <div class="hero-mockup-dot"></div>
-          </div>
-          <div style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:1px;">NOVYRA DASHBOARD</div>
-          <div></div>
-        </div>
-        <div class="hero-mockup-grid">
-          <!-- Side Drawer Preview -->
-          <div class="mockup-preview-box" style="background:#0b0d13;border-color:var(--border-green);">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-              <div style="width:36px;height:36px;border-radius:10px;background:rgba(30,168,78,0.15);display:flex;align-items:center;justify-content:center;color:var(--verde);font-weight:700;">👤</div>
-              <div>
-                <div style="font-size:13px;font-weight:700;">Perfil Personal</div>
-                <div style="font-size:11px;color:var(--verde);">Activo · 12 gastos</div>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text2);">
-              <div style="padding:8px 12px;background:rgba(30,168,78,0.1);border-radius:8px;color:var(--verde);font-weight:600;">🏠 Inicio</div>
-              <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px;">📋 Historial de gastos</div>
-              <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px;">📊 Presupuesto por categoría</div>
-              <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px;">👥 Perfiles y Cuentas</div>
-            </div>
-          </div>
-
-          <!-- Main Screen Preview -->
-          <div class="mockup-preview-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-              <div>
-                <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Resumen del día</span>
-                <div style="font-size:22px;font-weight:800;color:var(--text);">$ 45.000 COP</div>
-              </div>
-              <div style="padding:6px 12px;background:rgba(30,168,78,0.12);border:1px solid rgba(30,168,78,0.3);border-radius:20px;font-size:11px;color:var(--verde);font-weight:700;">
-                ✅ Dentro del límite
-              </div>
-            </div>
-            <div style="display:flex;gap:10px;margin-bottom:14px;">
-              <div style="flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:10px;">
-                <div style="font-size:11px;color:var(--text3);">🍔 Comida</div>
-                <div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;">$ 28.000</div>
-              </div>
-              <div style="flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:10px;">
-                <div style="font-size:11px;color:var(--text3);">🚗 Transporte</div>
-                <div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;">$ 17.000</div>
-              </div>
-            </div>
-            <div style="background:rgba(30,168,78,0.08);border:1px solid rgba(30,168,78,0.2);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;">
-              <span style="font-size:18px;">🤖</span>
-              <div style="font-size:12px;color:var(--text2);"><strong>NOVI AI:</strong> ¡Excelente control hoy! Llevas 5 días consecutivos cumpliendo tu meta.</div>
-            </div>
-          </div>
+    <!-- LIVE HERO MOCKUP -->
+    <div class="mockup-wrapper fade-in-up">
+      <!-- Floating Badge 1 -->
+      <div class="mockup-floating-badge left">
+        <div style="font-size:22px;">⚡</div>
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Detector Bancario</div>
+          <div style="font-size:13.5px;font-weight:800;color:#fff;">Nequi: -$45.000 (Almuerzo)</div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- CAPTURAS REALES & SHOWCASE MÓDULOS -->
-  <section class="screenshots reveal" id="modulo-showcase">
-    <div class="section-label" style="justify-content:center;">Conoce la Interfaz v0.1</div>
-    <h2 class="screenshots-title">Diseño moderno, fluido e intuitivo</h2>
-    <p class="screenshots-sub">Cada pantalla pensada para darte control absoluto en segundos</p>
-
-    <div class="showcase-grid">
-      <!-- Módulo 1: Inicio -->
-      <div class="showcase-card">
-        <div class="showcase-img-wrap">
-          <div style="padding:16px;background:#090b10;height:100%;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--border-green);border-radius:12px;text-align:left;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <div style="width:26px;height:26px;border-radius:8px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;">☰</div>
-                <span style="font-family:var(--syne);font-weight:800;font-size:14px;color:var(--verde);letter-spacing:1px;">NOVYRA</span>
-              </div>
-              <span style="font-size:10px;padding:3px 8px;background:rgba(30,168,78,0.12);color:var(--verde);border-radius:10px;font-weight:700;">Personal</span>
-            </div>
-            <div style="background:#11131c;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;">
-              <span style="font-size:11px;color:var(--text3);font-weight:700;">💸 Registrar Gasto</span>
-              <div style="font-size:24px;font-weight:800;color:var(--text);margin:4px 0;">$ 35.000</div>
-              <div style="display:flex;gap:6px;justify-content:center;margin-top:6px;">
-                <span style="font-size:10px;padding:4px 8px;background:rgba(30,168,78,0.15);color:var(--verde);border-radius:8px;font-weight:600;">🍔 Comida</span>
-                <span style="font-size:10px;padding:4px 8px;background:rgba(255,255,255,0.04);color:var(--text2);border-radius:8px;">✅ Necesario</span>
-              </div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text3);border-top:1px solid var(--border);padding-top:8px;">
-              <span>Límite diario</span>
-              <strong style="color:var(--verde);">70% Disponible</strong>
-            </div>
-          </div>
+      <!-- Floating Badge 2 -->
+      <div class="mockup-floating-badge right">
+        <div style="font-size:22px;">📈</div>
+        <div>
+          <div style="font-size:11px;color:var(--verde-light);font-weight:700;text-transform:uppercase;">Meta de Ahorro</div>
+          <div style="font-size:13.5px;font-weight:800;color:#fff;">+28% Cumplido este mes</div>
         </div>
-        <div class="showcase-badge">🏠 Inicio & Registro</div>
-        <h3 class="showcase-title">Registro inteligente</h3>
-        <p class="showcase-desc">Agrega montos, categorías rápidas con emojis, fotos de recibos, etiquetas y observa tu límite diario en tiempo real.</p>
       </div>
 
-      <!-- Módulo 2: Perfiles -->
-      <div class="showcase-card">
-        <div class="showcase-img-wrap">
-          <div style="padding:16px;background:#0b0d13;height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;border:1px solid var(--border-green);border-radius:12px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:rgba(30,168,78,0.12);border:1px solid rgba(30,168,78,0.3);border-radius:10px;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:18px;">👤</span>
-                <div>
-                  <div style="font-size:12px;font-weight:700;">Personal</div>
-                  <div style="font-size:10px;color:var(--verde);">Activo · 18 gastos</div>
+      <div class="mockup-frame">
+        <div class="mockup-inner-screen">
+          
+          <!-- Left Column: Quick Profile & Subscriptions -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <!-- Profile Box -->
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:36px;height:36px;border-radius:10px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;">👤</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;">Cristian Gil</div>
+                    <div style="font-size:11px;color:var(--verde-light);">Perfil Personal Activo</div>
+                  </div>
                 </div>
+                <span style="font-size:11px;padding:3px 8px;background:rgba(34,197,94,0.15);color:var(--verde-light);border-radius:8px;font-weight:700;">Nivel 4 🏆</span>
               </div>
-              <span style="font-size:11px;color:var(--verde);font-weight:700;">✓</span>
+              <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
+                <span>Presupuesto 50/30/20</span>
+                <strong style="color:#fff;">68% en meta</strong>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:18px;">💼</span>
-                <div>
-                  <div style="font-size:12px;font-weight:700;">Trabajo & Negocios</div>
-                  <div style="font-size:10px;color:var(--text3);">8 gastos</div>
+
+            <!-- Radar Suscripciones Mini Widget -->
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">📡 Radar Suscripciones</span>
+                <span style="font-size:11px;color:var(--cyan-accent);font-weight:700;">3 activas</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:8px;">
+                  <span>🟢 Spotify Premium</span>
+                  <strong style="color:var(--verde-light);">$16.600</strong>
                 </div>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:18px;">🏡</span>
-                <div>
-                  <div style="font-size:12px;font-weight:700;">Hogar</div>
-                  <div style="font-size:10px;color:var(--text3);">5 gastos</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:8px;">
+                  <span>🟣 Netflix 4K</span>
+                  <strong style="color:var(--verde-light);">$44.900</strong>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <div class="showcase-badge">👥 Perfiles & Cuentas</div>
-        <h3 class="showcase-title">Manejo Multi-Perfil</h3>
-        <p class="showcase-desc">Separa por completo tus finanzas personales, laborales o de hogar. Cambia de perfil al instante con aislamiento total de datos.</p>
-      </div>
 
-      <!-- Módulo 3: NOVI AI -->
-      <div class="showcase-card">
-        <div class="showcase-img-wrap">
-          <div style="padding:16px;background:#050d15;height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;border:1px solid rgba(30,168,78,0.3);border-radius:12px;">
-            <div style="background:rgba(30,168,78,0.15);border:1px solid rgba(30,168,78,0.3);padding:8px 12px;border-radius:10px;font-size:11px;align-self:flex-end;color:var(--text);">
-              ¿Cómo va mi capacidad de ahorro?
-            </div>
-            <div style="background:#161616;border:1px solid rgba(255,255,255,0.08);padding:10px 12px;border-radius:10px;font-size:11px;color:var(--text2);line-height:1.5;">
-              <strong style="color:var(--verde);">🤖 NOVI AI:</strong> Basado en tus ingresos de <strong>$2.500.000</strong> y gastos actuales, tu ahorro estimado es de <strong>$1.400.000</strong>. 🎯
-            </div>
-          </div>
-        </div>
-        <div class="showcase-badge">🤖 Asistente Inteligente</div>
-        <h3 class="showcase-title">NOVI AI Asistente</h3>
-        <p class="showcase-desc">Genera reportes financieros automáticos, análisis predictivo a 6 meses y responde dudas sobre tus finanzas en tiempo real.</p>
-      </div>
-
-      <!-- Módulo 4: Presupuestos & Tendencias -->
-      <div class="showcase-card">
-        <div class="showcase-img-wrap">
-          <div style="padding:16px;background:#0c0e16;height:100%;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--border);border-radius:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:11px;font-weight:700;color:var(--text2);">📊 Presupuestos del mes</span>
-              <span style="font-size:10px;color:var(--verde);background:rgba(30,168,78,0.1);padding:3px 8px;border-radius:8px;font-weight:700;">Bajo Control</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
-                  <span>🍔 Comida</span>
-                  <strong>$260K / $400K</strong>
-                </div>
-                <div style="width:100%;height:6px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;">
-                  <div style="width:65%;height:100%;background:var(--verde);border-radius:4px;"></div>
-                </div>
+          <!-- Right Column: Main Dashboard & Novi AI -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <!-- Stats Row -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Gastos Hoy</div>
+                <div style="font-size:20px;font-weight:900;color:#fff;margin-top:4px;">$ 45.000</div>
               </div>
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
-                  <span>🚗 Transporte</span>
-                  <strong>$120K / $300K</strong>
-                </div>
-                <div style="width:100%;height:6px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;">
-                  <div style="width:40%;height:100%;background:var(--teal);border-radius:4px;"></div>
-                </div>
+              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Límite Diario</div>
+                <div style="font-size:20px;font-weight:900;color:var(--verde-light);margin-top:4px;">$ 120.000</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Racha Activa</div>
+                <div style="font-size:20px;font-weight:900;color:var(--amber-accent);margin-top:4px;">🔥 14 días</div>
               </div>
             </div>
-            <div style="font-size:10px;color:var(--text3);text-align:center;">📉 Proyección mensual: -12% vs mes anterior</div>
-          </div>
-        </div>
-        <div class="showcase-badge">📊 Análisis & Presupuestos</div>
-        <h3 class="showcase-title">Análisis visual profundo</h3>
-        <p class="showcase-desc">Gráficas interactivas por categoría, presupuestos con alertas al 90% y 100%, y comparativa respecto al mes anterior.</p>
-      </div>
 
-      <!-- Módulo 5: Finanzas & Activos -->
-      <div class="showcase-card">
-        <div class="showcase-img-wrap">
-          <div style="padding:16px;background:#0a120c;height:100%;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--border-green);border-radius:12px;">
-            <div style="text-align:center;">
-              <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Patrimonio Neto</span>
-              <div style="font-size:22px;font-weight:800;color:var(--verde);margin-top:2px;">$ 14.500.000</div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px;font-size:11px;">
-              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;">
-                <span>🏦 Cuentas Bancarias</span>
-                <strong>$ 8.200.000</strong>
-              </div>
-              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;">
-                <span>💵 Efectivo Disponible</span>
-                <strong>$ 1.300.000</strong>
-              </div>
-              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;">
-                <span>📈 Inversiones</span>
-                <strong>$ 5.000.000</strong>
+            <!-- Novi AI Copilot Prompt -->
+            <div style="background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(6,182,212,0.05));border:1px solid rgba(34,197,94,0.3);border-radius:16px;padding:16px;display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:36px;height:36px;border-radius:10px;background:rgba(34,197,94,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🧠</div>
+              <div style="font-size:12.5px;color:var(--text);line-height:1.5;">
+                <strong style="color:var(--verde-light);">NOVI AI Co-Pilot:</strong> "Vas un <strong>18% por debajo</strong> de tu presupuesto mensual. Si mantienes este ritmo, acumularás <strong>$450.000 COP extra</strong> para tu fondo de emergencia."
               </div>
             </div>
-          </div>
-        </div>
-        <div class="showcase-badge">💰 Finanzas & Flujo de Caja</div>
-        <h3 class="showcase-title">Patrimonio y Activos</h3>
-        <p class="showcase-desc">Controla tus cuentas bancarias, efectivo disponible, inversiones y calcula tu flujo de caja neto en un solo panel.</p>
-      </div>
 
-      <!-- Módulo 6: Calendario -->
-      <div class="showcase-card">
-        <div class="showcase-img-wrap">
-          <div style="padding:16px;background:#0d0e14;height:100%;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--border);border-radius:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
-              <span>📅 Agosto 2026</span>
-              <span style="color:var(--verde);font-size:10px;">5 Recordatorios</span>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10px;color:var(--text2);">
-              <span style="color:var(--text3);">L</span><span style="color:var(--text3);">M</span><span style="color:var(--text3);">M</span><span style="color:var(--text3);">J</span><span style="color:var(--text3);">V</span><span style="color:var(--text3);">S</span><span style="color:var(--text3);">D</span>
-              <span>1</span><span>2</span><span>3</span><span>4</span><span style="background:rgba(30,168,78,0.2);color:var(--verde);border-radius:4px;font-weight:700;">5</span><span>6</span><span>7</span>
-              <span>8</span><span>9</span><span>10</span><span>11</span><span style="background:rgba(245,158,11,0.2);color:#f59e0b;border-radius:4px;font-weight:700;">12</span><span>13</span><span>14</span>
-              <span style="background:rgba(30,168,78,0.2);color:var(--verde);border-radius:4px;">15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span>
-            </div>
-            <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);padding:6px 10px;border-radius:8px;font-size:10px;color:#f59e0b;display:flex;align-items:center;gap:6px;">
-              <span>🔔</span> <span><strong>12 Ago:</strong> Pago de Servicios Públicos</span>
+            <!-- Quick Action Interactive Preview -->
+            <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:12px 16px;font-size:12px;color:var(--text-muted);">
+              <span>⚡ Dictado por voz: <em>"Cena 35k ayer"</em></span>
+              <span style="color:var(--verde-light);font-weight:700;">Auto-categorizado en Comida ✓</span>
             </div>
           </div>
-        </div>
-        <div class="showcase-badge">📅 Calendario & Recordatorios</div>
-        <h3 class="showcase-title">Calendario financiero</h3>
-        <p class="showcase-desc">Visualiza en qué días gastaste más y programa recordatorios de facturas o fechas de cobro directamente en el calendario.</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- FEATURES GRID -->
-  <section class="features" id="features">
-    <div class="reveal">
-      <div class="section-label">Funcionalidades Principales</div>
-      <h2 class="section-title">Todo lo que necesitas,<br>sin pagar un peso</h2>
-      <p class="section-sub">Mientras otras aplicaciones requieren suscripciones mensuales, NOVYRA te ofrece la suite financiera más completa sin costo.</p>
-    </div>
-    <div class="features-grid reveal">
-      <div class="feature-card">
-        <div class="feature-icon">💸</div>
-        <div class="feature-title">Registro ultra-rápido</div>
-        <div class="feature-desc">Ingresa gastos en segundos con calculadora integrada, auto-categorización por IA, fotos del recibo y etiquetas.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">👥</div>
-        <div class="feature-title">Cuentas multi-perfil</div>
-        <div class="feature-desc">Crea y alterna entre perfiles independientes (Personal, Trabajo, Hogar) con datos y metas de ahorro aisladas.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🤖</div>
-        <div class="feature-title">NOVI AI Assistant</div>
-        <div class="feature-desc">Recibe reportes financieros automáticos, consejos personalizados y proyecciones de gasto impulsadas por IA.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">📊</div>
-        <div class="feature-title">Presupuestos dinámicos</div>
-        <div class="feature-desc">Establece techos de gasto por categoría e ingreso. NOVYRA te enviará notificaciones al 90% y 100%.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔥</div>
-        <div class="feature-title">Límite diario & Racha</div>
-        <div class="feature-desc">Calcula tu tope de gasto por día y mantén rachas activas de registro para fomentar la disciplina financiera.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🔒</div>
-        <div class="feature-title">Seguridad biométrica + AES</div>
-        <div class="feature-desc">Protege tus finanzas con PIN de 4 dígitos, cifrado local AES-256 y autenticación por huella digital o Face ID.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">☁️</div>
-        <div class="feature-title">Respaldo Google Drive</div>
-        <div class="feature-desc">Realiza copias de seguridad automáticas en tu propio Google Drive para nunca perder tu historial financiero.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">💱</div>
-        <div class="feature-title">Multi-moneda en vivo</div>
-        <div class="feature-desc">Soporte nativo para COP, USD y MXN con conversión automática y tasas de cambio en tiempo real.</div>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">📈</div>
-        <div class="feature-title">Patrimonio & Activos</div>
-        <div class="feature-desc">Monitorea tus cuentas bancarias, efectivo, inversiones y flujo de caja neto en un panel unificado.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HIGHLIGHT: PRIVACIDAD -->
-  <section class="highlight reveal">
-    <div class="highlight-inner">
-      <div class="highlight-content">
-        <div class="section-label">Privacidad Garantizada</div>
-        <h2 class="section-title">Tus datos financieros<br>son 100% tuyos</h2>
-        <p style="color:var(--text2);font-size:15px;line-height:1.7;">NOVYRA opera bajo el principio de almacenamiento local prioritario. Toda tu información se guarda en tu dispositivo bajo cifrado AES-256. Sin intermediarios ni ventas de datos.</p>
-        <ul class="highlight-list">
-          <li>Cifrado militar AES-256 directamente en tu almacenamiento local</li>
-          <li>Acceso mediante PIN de 4 dígitos y huella digital / Face ID</li>
-          <li>Respaldos opcionales en tu Google Drive personal sin servidores externos</li>
-          <li>Exportación completa de datos en formato JSON y CSV/Excel</li>
-          <li>Funcionamiento offline 100% garantizado sin conexión a internet</li>
-        </ul>
-      </div>
-      <div class="highlight-img">
-        <div style="background:var(--card);border:1px solid var(--border-green);border-radius:32px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,0.8), 0 0 30px rgba(30,168,78,0.15);width:270px;text-align:center;">
-          <div style="width:60px;height:60px;border-radius:18px;background:rgba(30,168,78,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:var(--verde);">
-            <i data-lucide="shield-check" style="width:32px;height:32px;"></i>
-          </div>
-          <div style="font-family:var(--syne);font-size:18px;font-weight:700;margin-bottom:6px;">Cifrado AES-256</div>
-          <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:16px;">Tus transacciones permanecen resguardadas de manera local en tu equipo.</div>
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(30,168,78,0.1);padding:6px 14px;border-radius:20px;font-size:11px;color:var(--verde);font-weight:700;">
-            🔒 100% Privado
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- AI SECTION -->
-  <section class="ai-section reveal" id="ai">
-    <div class="ai-card">
+  <!-- BANK INTEGRATIONS STRIP -->
+  <section class="bank-strip" id="radar-bancario">
+    <div class="bank-strip-label">Compatible de forma nativa con tus bancos y billeteras favoritas</div>
+    <div class="bank-logos-grid">
+      <div class="bank-badge"><span class="icon">🟣</span> <span>Nequi</span></div>
+      <div class="bank-badge"><span class="icon">🟡</span> <span>Bancolombia</span></div>
+      <div class="bank-badge"><span class="icon">💜</span> <span>Nu Bank</span></div>
+      <div class="bank-badge"><span class="icon">🔴</span> <span>DaviPlata</span></div>
+      <div class="bank-badge"><span class="icon">🔵</span> <span>BBVA</span></div>
+      <div class="bank-badge"><span class="icon">🟢</span> <span>Lulo Bank</span></div>
+      <div class="bank-badge"><span class="icon">🟠</span> <span>RappiPay</span></div>
+      <div class="bank-badge"><span class="icon">🟦</span> <span>Mercado Pago</span></div>
+      <div class="bank-badge"><span class="icon">💳</span> <span>Visa & Mastercard</span></div>
+    </div>
+  </section>
+
+  <!-- BENTO GRID SHOWCASE (APPLE & LINEAR STYLE) -->
+  <section class="bento-section" id="funciones">
+    <div class="bento-header fade-in-up">
+      <div class="section-tag">Arquitectura Financiera</div>
+      <h2 class="section-title">Diseñado para quienes buscan<br><span class="gradient-green">perfección y velocidad</span></h2>
+      <p class="section-desc">Olvídate de anotar gastos manualmente en hojas de cálculo tediosas. NOVYRA automatiza tu vida financiera con elegancia.</p>
+    </div>
+
+    <div class="bento-grid">
+      
+      <!-- Bento 1: Radar Bancario (Large 8 cols) -->
+      <div class="bento-card col-span-8 fade-in-up">
+        <div>
+          <div class="bento-icon-badge">
+            <i data-lucide="radio" style="width:26px;height:26px;"></i>
+          </div>
+          <h3 class="bento-card-title">📡 Radar de Notificaciones en Segundo Plano</h3>
+          <p class="bento-card-desc">
+            Cada vez que pagas con tu tarjeta, transfieres por Nequi o compras con QR, NOVYRA detecta la notificación del banco en <strong style="color:#fff;">menos de 0.1 segundos</strong>, extrae el monto exacto, comercio y categoría, y lo guarda en tu historial.
+          </p>
+        </div>
+        <div style="background:#060b13;border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">📲</div>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#fff;">Notificación Bancaria Capturada</div>
+              <div style="font-size:11px;color:var(--verde-light);">Bancolombia: Compra por $56.000 en Éxito</div>
+            </div>
+          </div>
+          <span style="font-size:11px;padding:4px 10px;background:rgba(34,197,94,0.2);color:var(--verde-light);border-radius:10px;font-weight:800;">AUTO-REGISTRADO</span>
+        </div>
+      </div>
+
+      <!-- Bento 2: NOVI AI (4 cols) -->
+      <div class="bento-card col-span-4 fade-in-up">
+        <div>
+          <div class="bento-icon-badge" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.25);color:var(--cyan-accent);">
+            <i data-lucide="brain-circuit" style="width:26px;height:26px;"></i>
+          </div>
+          <h3 class="bento-card-title">🧠 NOVI AI Asistente</h3>
+          <p class="bento-card-desc">
+            Tu analista financiero personal disponible 24/7. Detecta patrones ocultos de gasto, predice desbalances a fin de mes y te da consejos accionables.
+          </p>
+        </div>
+        <div style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:14px;font-size:12px;color:var(--text-muted);">
+          <strong style="color:var(--cyan-accent);">💡 Sugerencia:</strong> "Reduciendo un 15% en salidas este fin de semana, cumplirás tu meta de viaje 2 semanas antes."
+        </div>
+      </div>
+
+      <!-- Bento 3: OCR Recibos (4 cols) -->
+      <div class="bento-card col-span-4 fade-in-up">
+        <div>
+          <div class="bento-icon-badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25);color:var(--amber-accent);">
+            <i data-lucide="scan" style="width:26px;height:26px;"></i>
+          </div>
+          <h3 class="bento-card-title">🧾 Escáner OCR de Facturas</h3>
+          <p class="bento-card-desc">
+            Toma una foto a cualquier recibo de supermercado o restaurante. La visión artificial extrae el comercio, fecha y total al instante.
+          </p>
+        </div>
+        <div style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;font-size:12px;">
+          <span style="color:var(--amber-accent);font-weight:700;">📸 Escaneo en 80ms sin subir datos a servidores</span>
+        </div>
+      </div>
+
+      <!-- Bento 4: Smart NLP & Voz (8 cols) -->
+      <div class="bento-card col-span-8 fade-in-up">
+        <div>
+          <div class="bento-icon-badge" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.25);color:var(--purple-accent);">
+            <i data-lucide="mic" style="width:26px;height:26px;"></i>
+          </div>
+          <h3 class="bento-card-title">🎙️ Registro Rápido por Lenguaje Natural & Voz</h3>
+          <p class="bento-card-desc">
+            Pruébalo en vivo: Escribe o haz clic en cualquier ejemplo abajo para ver cómo el motor de Inteligencia Artificial de NOVYRA descompone cualquier frase en segundos.
+          </p>
+        </div>
+
+        <!-- Interactive Playground -->
+        <div class="nlp-simulator-card">
+          <div class="nlp-input-row">
+            <input type="text" id="demoNlpInput" class="nlp-input-field" value="Almuerzo 32k tarjeta ayer" placeholder="Escribe algo como: 'Uber 18500 tarjeta hoy'...">
+            <button onclick="simularProcesamientoNLP()" class="btn-nav-primary" style="padding:10px 18px;font-size:13px;cursor:pointer;">
+              <span>Analizar</span>
+            </button>
+          </div>
+          <div class="nlp-chips-preset">
+            <span class="nlp-chip" onclick="setDemoTexto('Gasolina 80.000 efectivo')">⛽ Gasolina 80.000 efectivo</span>
+            <span class="nlp-chip" onclick="setDemoTexto('Cena sushi 95k tarjeta')">🍣 Cena sushi 95k tarjeta</span>
+            <span class="nlp-chip" onclick="setDemoTexto('Gym mensualidad 120000')">🏋️ Gym mensualidad 120000</span>
+          </div>
+          <div id="demoNlpResult" class="nlp-result-box">
+            <div>
+              <strong style="color:#fff;">🍔 Concepto:</strong> Almuerzo • <strong style="color:#fff;">💳 Monto:</strong> $32.000 COP • <strong style="color:#fff;">🏷️ Cat:</strong> Comida
+            </div>
+            <span style="color:var(--verde-light);font-weight:800;">✓ Detectado</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bento 5: Radar Suscripciones (6 cols) -->
+      <div class="bento-card col-span-6 fade-in-up">
+        <div>
+          <div class="bento-icon-badge">
+            <i data-lucide="repeat" style="width:26px;height:26px;"></i>
+          </div>
+          <h3 class="bento-card-title">🔄 Radar de Suscripciones & Gastos Hormiga</h3>
+          <p class="bento-card-desc">
+            Vigila Spotify, Netflix, ChatGPT, iCloud y membresías. Te avisa días antes del cobro para que canceles a tiempo las que no uses y evites cobros sorpresa.
+          </p>
+        </div>
+        <div style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+          <div>
+            <div style="font-weight:800;color:#fff;">Próximo cobro: Netflix ($44.900)</div>
+            <div style="font-size:11px;color:var(--text-muted);">Cobro automático en 4 días • Tarjeta Nu</div>
+          </div>
+          <span style="color:var(--amber-accent);font-weight:700;">🔔 Recordatorio Activo</span>
+        </div>
+      </div>
+
+      <!-- Bento 6: Multi-Perfil & Privacidad (6 cols) -->
+      <div class="bento-card col-span-6 fade-in-up">
+        <div>
+          <div class="bento-icon-badge" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.25);color:var(--verde-light);">
+            <i data-lucide="users" style="width:26px;height:26px;"></i>
+          </div>
+          <h3 class="bento-card-title">👥 Sistema Multi-Perfil con Aislamiento Total</h3>
+          <p class="bento-card-desc">
+            Separa tus finanzas Personales, de Trabajo y de Hogar con 1 toque. Cada perfil tiene sus propios presupuestos, monedas, etiquetas e historial 100% aislado.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span style="flex:1;text-align:center;padding:10px;background:rgba(34,197,94,0.12);border:1px solid var(--border-green);border-radius:12px;font-size:12px;font-weight:700;color:var(--verde-light);">👤 Personal</span>
+          <span style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">💼 Negocio</span>
+          <span style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">🏡 Familia</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- INTERACTIVE SAVINGS CALCULATOR -->
+  <section class="calculator-section" id="calculadora">
+    <div class="calc-card fade-in-up">
       <div>
-        <div class="ai-badge">✦ Inteligencia Artificial Novedosa</div>
-        <h2 class="ai-title">Tu asesor financiero<br>personal con NOVI AI</h2>
-        <p class="ai-desc">NOVI AI examina tus hábitos de gasto, predice tendencias futuras y te brinda recomendaciones personalizadas para optimizar tu presupuesto.</p>
-        <a href="./app/index.html" class="btn-primary" style="display:inline-flex;">
-          Probar NOVI AI Ahora →
+        <div class="section-tag">Calculadora de Impacto</div>
+        <h2 class="section-title" style="font-size:36px;">¿Cuánto dinero estás perdiendo sin darte cuenta?</h2>
+        <p style="color:var(--text-muted);font-size:15px;line-height:1.7;">
+          Los gastos hormiga no registrados y las suscripciones olvidadas consumen entre el <strong>12% y el 22%</strong> del ingreso mensual promedio.
+        </p>
+
+        <div class="slider-container">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13px;color:var(--text-muted);font-weight:700;">Tu ingreso mensual aproximado:</span>
+            <span id="displayIngreso" style="font-size:18px;font-weight:900;color:#fff;">$ 3.500.000 COP</span>
+          </div>
+          <input type="range" id="sliderIngreso" class="custom-range" min="1000000" max="15000000" step="250000" value="3500000" oninput="calcularAhorroPotencial(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-subtle);margin-top:6px;">
+            <span>$ 1.000.000</span>
+            <span>$ 15.000.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-result-display">
+        <div style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Ahorro Potencial Anual con NOVYRA</div>
+        <div id="displayAhorroAnual" class="calc-saved-number">$ 6.720.000</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">
+          Dinero recuperado eliminando fugas de micro-gastos, comisiones y suscripciones invisibles.
+        </p>
+        <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-nav-primary" style="padding:14px 28px;font-size:14px;">
+          <span>Empezar a Ahorrar Ahora →</span>
         </a>
       </div>
-      <div class="ai-chat-preview">
-        <div class="ai-msg bot">
-          <div class="ai-msg-header">🤖 NOVI AI</div>
-          ¡Hola! He analizado tus gastos del perfil Personal de este mes. ¿En qué te puedo asesorar?
+    </div>
+  </section>
+
+  <!-- COMPARISON TABLE: NOVYRA VS APPS DE PAGO / EXCEL -->
+  <section class="compare-section" id="comparativa">
+    <div style="text-align:center;margin-bottom:48px;" class="fade-in-up">
+      <div class="section-tag">Transparencia Total</div>
+      <h2 class="section-title">Por qué los usuarios eligen <span class="gradient-green">NOVYRA</span></h2>
+      <p class="section-desc">Comparativa frente a las aplicaciones tradicionales de finanzas y hojas de cálculo.</p>
+    </div>
+
+    <div style="overflow-x:auto;" class="fade-in-up">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th class="highlight">✨ NOVYRA</th>
+            <th>Apps de Suscripción</th>
+            <th>Excel / Sheets</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Auto-Detección Bancaria en 2º plano</strong></td>
+            <td class="highlight"><span class="check-yes">✓ Automático (<0.1s)</span></td>
+            <td><span class="check-no">✕ Requiere $5-10/mes</span></td>
+            <td><span class="check-no">✕ 100% Manual</span></td>
+          </tr>
+          <tr>
+            <td><strong>Precio y Suscripciones</strong></td>
+            <td class="highlight"><span class="check-yes">✓ 100% Gratis para siempre</span></td>
+            <td><span class="check-no">✕ $30 - $70 USD / año</span></td>
+            <td><span class="check-yes">✓ Gratis</span></td>
+          </tr>
+          <tr>
+            <td><strong>Privacidad & Almacenamiento</strong></td>
+            <td class="highlight"><span class="check-yes">✓ 100% Local (AES-256)</span></td>
+            <td><span class="check-no">✕ Servidores en la nube</span></td>
+            <td><span class="check-yes">✓ Local / Drive</span></td>
+          </tr>
+          <tr>
+            <td><strong>Asistente Financiero con Inteligencia Artificial</strong></td>
+            <td class="highlight"><span class="check-yes">✓ NOVI AI Incluido</span></td>
+            <td><span class="check-no">✕ Pago adicional</span></td>
+            <td><span class="check-no">✕ Ninguno</span></td>
+          </tr>
+          <tr>
+            <td><strong>Escáner OCR de Facturas</strong></td>
+            <td class="highlight"><span class="check-yes">✓ Integrado localmente</span></td>
+            <td><span class="check-no">✕ Limitado en plan free</span></td>
+            <td><span class="check-no">✕ No</span></td>
+          </tr>
+          <tr>
+            <td><strong>Multi-Perfil (Personal / Negocio / Hogar)</strong></td>
+            <td class="highlight"><span class="check-yes">✓ Cuentas ilimitadas</span></td>
+            <td><span class="check-no">✕ 1 solo perfil</span></td>
+            <td><span class="check-yes">✓ Pestañas complejas</span></td>
+          </tr>
+          <tr>
+            <td><strong>Funcionamiento Offline sin internet</strong></td>
+            <td class="highlight"><span class="check-yes">✓ 100% Funcional</span></td>
+            <td><span class="check-no">✕ Requiere conexión</span></td>
+            <td><span class="check-yes">✓ Funcional</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FAQ ACCORDION -->
+  <section class="faq-section" id="faq">
+    <div style="text-align:center;margin-bottom:48px;" class="fade-in-up">
+      <div class="section-tag">Dudas Frecuentes</div>
+      <h2 class="section-title">Preguntas Frecuentes</h2>
+      <p class="section-desc">Todo lo que necesitas saber sobre la seguridad, funcionamiento y privacidad de NOVYRA.</p>
+    </div>
+
+    <div class="fade-in-up">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">
+          <span>¿Cómo funciona la captura automática de compras bancarias?</span>
+          <i data-lucide="chevron-down" class="faq-icon"></i>
         </div>
-        <div class="ai-msg user">
-          ¿Cómo va mi proyección de gastos para el cierre de mes?
+        <div class="faq-answer">
+          NOVYRA utiliza el servicio nativo de escucha de notificaciones de Android. Cuando tu banco (ej: Nequi, Bancolombia, Nu, DaviPlata) emite una alerta de pago, NOVYRA procesa el texto en tu propio procesador de forma local en menos de 0.1s, extrayendo el monto y comercio sin enviar ningún dato a servidores externos.
         </div>
-        <div class="ai-msg bot">
-          <div class="ai-msg-header">🤖 NOVI AI</div>
-          Al ritmo actual, tu proyección de cierre es de <strong>$414.000 COP</strong>, manteniéndote un <strong>12% por debajo</strong> de tu límite mensual. Te sugiero destinar el excedente a tu meta de ahorro. 💚
+      </div>
+
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">
+          <span>¿NOVYRA vende o comparte mi información financiera?</span>
+          <i data-lucide="chevron-down" class="faq-icon"></i>
+        </div>
+        <div class="faq-answer">
+          <strong>Absolutamente no.</strong> NOVYRA fue creada bajo una filosofía de privacidad total (Offline-First). Todos tus gastos, cuentas, presupuestos y notas están cifrados con el estándar militar AES-256 en el almacenamiento interno de tu propio dispositivo.
+        </div>
+      </div>
+
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">
+          <span>¿Es realmente gratis o habrá cobros en el futuro?</span>
+          <i data-lucide="chevron-down" class="faq-icon"></i>
+        </div>
+        <div class="faq-answer">
+          NOVYRA es 100% gratuita y sin anuncios molestos. Todas las herramientas de presupuestos, NOVI AI, escáner OCR, multi-perfil y radar bancario están disponibles sin límites.
+        </div>
+      </div>
+
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">
+          <span>¿Qué pasa si cambio de celular o formateo mi equipo?</span>
+          <i data-lucide="chevron-down" class="faq-icon"></i>
+        </div>
+        <div class="faq-answer">
+          NOVYRA incluye respaldo automático con 1 solo toque directamente en tu Google Drive personal o exportación de archivos JSON/Excel cifrados. Podrás restaurar todo tu historial financiero en segundos en cualquier dispositivo nuevo.
+        </div>
+      </div>
+
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">
+          <span>¿Puedo usar NOVYRA en iPhone o en mi computadora?</span>
+          <i data-lucide="chevron-down" class="faq-icon"></i>
+        </div>
+        <div class="faq-answer">
+          Sí. Además de la aplicación nativa para Android, NOVYRA cuenta con una versión Web App (PWA) de alto rendimiento compatible con computadoras Mac/Windows, iPad y navegadores en iOS.
         </div>
       </div>
     </div>
   </section>
 
-  <!-- PRICING -->
-  <section class="pricing reveal" id="pricing">
-    <div class="section-label" style="justify-content:center;">Modelo Transparente</div>
-    <h2 class="section-title" style="margin-bottom:12px;">Transparencia absoluta</h2>
-    <p style="color:var(--text2);font-size:16px;margin-bottom:48px;">Sin suscripciones ocultas ni compras in-app</p>
-    <div class="pricing-card">
-      <div class="pricing-badge">✦ Para siempre gratis</div>
-      <div class="pricing-price">$0</div>
-      <div class="pricing-period">Acceso completo sin costo mensual</div>
-      <ul class="pricing-features">
-        <li>Cuentas y perfiles ilimitados</li>
-        <li>Gastos, etiquetas y fotos de recibo</li>
-        <li>Presupuestos y metas de ahorro</li>
-        <li>NOVI AI — asesoría con IA</li>
-        <li>Calendario e historial exportable en CSV</li>
-        <li>Seguridad biométrica y cifrado AES-256</li>
-        <li>Respaldo automático en Google Drive</li>
-        <li>Multiplataforma Web y Android</li>
-      </ul>
-      <a href="/downloads/NOVYRA-v3.0.apk" class="btn-primary" style="display:flex;justify-content:center;text-decoration:none;">
-        <i data-lucide="download" style="width:18px;height:18px;"></i> Descargar gratis para Android
-      </a>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="cta reveal">
-    <h2 class="cta-title">Empieza a controlar<br>tu dinero hoy mismo</h2>
-    <p class="cta-sub">Gratis. Sin registros forzosos. Sin tarjeta de crédito.</p>
-    <div class="cta-btns">
-      <a href="/downloads/NOVYRA-v3.0.apk" class="btn-primary">
-        <i data-lucide="download" style="width:18px;height:18px;"></i> Descargar APK Android
-      </a>
-      <a href="./app/index.html" class="btn-secondary">
-        Usar Versión Web →
-      </a>
+  <!-- FINAL CTA BANNER -->
+  <section class="final-cta">
+    <div class="final-cta-card fade-in-up">
+      <div class="section-tag" style="background:rgba(34,197,94,0.15);">Empieza en 30 Segundos</div>
+      <h2 class="section-title" style="font-size:clamp(36px, 5vw, 62px);margin-bottom:18px;">
+        Tu libertad financiera comienza con <span class="gradient-green">el control diario</span>
+      </h2>
+      <p class="section-desc" style="margin-bottom:36px;">
+        Descarga la aplicación oficial para Android o pruébala directamente en tu navegador sin crear cuentas obligatorias.
+      </p>
+      <div class="hero-cta-group" style="margin-bottom:0;">
+        <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-hero-primary">
+          <i data-lucide="download" style="width:20px;height:20px;"></i>
+          <span>Descargar APK Android (Gratis)</span>
+        </a>
+        <a href="./app/index.html" class="btn-hero-secondary">
+          <span>Abrir Web App →</span>
+        </a>
+      </div>
     </div>
   </section>
 
   <!-- FOOTER -->
   <footer>
-    <div class="footer-logo">NOVYRA</div>
-    <div class="footer-links">
-      <a href="./app/index.html">Abrir App</a>
-      <a href="#features">Funciones</a>
-      <a href="#ai">NOVI AI</a>
-      <a href="mailto:gilcristian685@gmail.com">Contacto</a>
+    <div class="footer-top">
+      <div>
+        <a href="#" class="nav-brand" style="margin-bottom:12px;">
+          <div class="nav-logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+            </svg>
+          </div>
+          <span class="nav-logo-text">NOVYRA</span>
+        </a>
+        <p style="color:var(--text-subtle);font-size:13.5px;max-width:320px;">
+          El sistema inteligente de finanzas personales, privacidad local y sincronización bancaria en tiempo real.
+        </p>
+      </div>
+
+      <div style="display:flex;gap:48px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Producto</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
+            <a href="#radar-bancario" style="color:var(--text-muted);text-decoration:none;">Radar Bancario</a>
+            <a href="#funciones" style="color:var(--text-muted);text-decoration:none;">Funciones</a>
+            <a href="./app/index.html" style="color:var(--text-muted);text-decoration:none;">Web App</a>
+            <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" style="color:var(--text-muted);text-decoration:none;">Descargar APK</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Seguridad</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
+            <span style="color:var(--text-muted);">Cifrado AES-256</span>
+            <span style="color:var(--text-muted);">Offline First</span>
+            <span style="color:var(--text-muted);">Sin Venta de Datos</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="footer-copy">© 2026 NOVYRA · Cristian Gil. Todos los derechos reservados.</div>
+
+    <div class="footer-bottom">
+      <div>© 2026 NOVYRA • Creado por Cristian Gil. Todos los derechos reservados.</div>
+      <div>Hecho con 💚 para ayudarte a alcanzar la libertad financiera.</div>
+    </div>
   </footer>
 
+  <!-- SCRIPTS -->
   <script>
-    // Inicializar íconos de Lucide
+    // Inicializar íconos Lucide
     lucide.createIcons();
 
     // Scroll reveal animaciones
@@ -1418,21 +1545,85 @@
           entry.target.classList.add('visible');
         }
       });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.08 });
 
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
 
-    // Nav scroll effect
+    // Navbar scroll blur effect
     window.addEventListener('scroll', () => {
-      const nav = document.querySelector('nav');
-      if (window.scrollY > 50) {
-        nav.style.borderBottomColor = 'rgba(255,255,255,0.12)';
-        nav.style.background = 'rgba(6,6,6,0.92)';
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 40) {
+        nav.style.background = 'rgba(7, 13, 23, 0.9)';
+        nav.style.borderColor = 'rgba(255, 255, 255, 0.16)';
       } else {
-        nav.style.borderBottomColor = 'var(--border)';
-        nav.style.background = 'rgba(8,8,8,0.85)';
+        nav.style.background = 'rgba(7, 13, 23, 0.75)';
+        nav.style.borderColor = 'var(--border)';
       }
     });
+
+    // Interactive FAQ Accordion
+    function toggleFaq(el) {
+      const isActive = el.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+      if (!isActive) {
+        el.classList.add('active');
+      }
+    }
+
+    // Interactive Savings ROI Calculator
+    function calcularAhorroPotencial(val) {
+      const num = parseInt(val, 10);
+      document.getElementById('displayIngreso').innerText = '$ ' + num.toLocaleString('es-CO') + ' COP';
+      // 16% promedio de ahorro recuperable en gastos hormiga + suscripciones anuales
+      const ahorroAnual = Math.round(num * 0.16 * 12);
+      document.getElementById('displayAhorroAnual').innerText = '$ ' + ahorroAnual.toLocaleString('es-CO');
+    }
+
+    // Interactive NLP Playground Demo
+    function setDemoTexto(txt) {
+      document.getElementById('demoNlpInput').value = txt;
+      simularProcesamientoNLP();
+    }
+
+    function simularProcesamientoNLP() {
+      const val = document.getElementById('demoNlpInput').value.toLowerCase();
+      const res = document.getElementById('demoNlpResult');
+      
+      let concepto = "Compra general";
+      let monto = "$25.000 COP";
+      let cat = "Otros";
+
+      if (val.includes("almuerzo") || val.includes("cena") || val.includes("sushi") || val.includes("hamburguesa") || val.includes("comida")) {
+        cat = "Comida";
+        concepto = val.includes("sushi") ? "Sushi" : (val.includes("almuerzo") ? "Almuerzo" : "Restaurante");
+      } else if (val.includes("gasolina") || val.includes("uber") || val.includes("taxi") || val.includes("transporte")) {
+        cat = "Transporte";
+        concepto = val.includes("gasolina") ? "Gasolina" : "Transporte / Viaje";
+      } else if (val.includes("gym") || val.includes("gimnasio") || val.includes("fitness")) {
+        cat = "Salud";
+        concepto = "Mensualidad Gimnasio";
+      } else if (val.includes("netflix") || val.includes("spotify") || val.includes("cine")) {
+        cat = "Ocio";
+        concepto = "Entretenimiento / Suscripción";
+      }
+
+      // Extraer número
+      const match = val.match(/\d+[\.,]?\d*/);
+      if (match) {
+        let n = match[0].replace(/\./g, '');
+        if (val.includes("k")) n = parseInt(n) * 1000;
+        monto = '$ ' + parseInt(n).toLocaleString('es-CO') + ' COP';
+      }
+
+      res.innerHTML = `
+        <div>
+          <strong style="color:#fff;">🛍️ Concepto:</strong> ${concepto} • 
+          <strong style="color:#fff;">💰 Monto:</strong> ${monto} • 
+          <strong style="color:#fff;">🏷️ Cat:</strong> ${cat}
+        </div>
+        <span style="color:var(--verde-light);font-weight:800;">✓ Detectado en 0.05s</span>
+      `;
+    }
   </script>
 
 </body>

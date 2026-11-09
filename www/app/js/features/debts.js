@@ -44,7 +44,7 @@ export function renderDebts(container) {
         const monto = prompt(`Monto a abonar a "${d.nombre}":`);
         if (monto) {
           store.abonarDeuda(d.id, monto);
-          showToast("Abono registrado ✅");
+          showToast("Abono registrado ");
           renderDebts(container);
         }
       });
@@ -73,7 +73,7 @@ export function renderDebts(container) {
     </div>
 
     <div class="flex-between" style="margin-bottom:12px;">
-      <h3>📋 Deudas Activas</h3>
+      <h3>Deudas Activas</h3>
       <button id="btnAddDebt" class="btn-sm btn-outline">+ Nueva Deuda</button>
     </div>
 
@@ -95,7 +95,7 @@ export function renderDebts(container) {
     const pagoMinimo = prompt("Pago mínimo mensual:", "0");
 
     store.addDebt({ nombre, montoTotal, tasaInteres, pagoMinimo, esPropia: true });
-    showToast("Deuda agregada ✅");
+    showToast("Deuda agregada ");
     renderDebts(container);
   });
 

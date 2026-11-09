@@ -7,11 +7,19 @@ import { StorageService } from '../core/storage.js';
 import { store } from '../core/store.js';
 
 export class BackupService {
-  static exportJSON() {
+  static async exportJSON() {
     const profileId = StorageService.getActiveProfileId();
+    const todosLosDatos = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime")) {
+        todosLosDatos[k] = localStorage.getItem(k);
+      }
+    }
+
     const data = {
       app: "NOVYRA",
-      version: "3.0.0",
+      version: "4.1.0",
       timestamp: new Date().toISOString(),
       profileId,
       gastos: store.state.gastos,
@@ -21,8 +29,13 @@ export class BackupService {
       meta: store.state.meta,
       deudas: store.state.deudas,
       metas: store.state.metas,
-      ingresosFijos: store.state.ingresosFijos
+      ingresosFijos: store.state.ingresosFijos,
+      localStorageBackup: todosLosDatos
     };
+
+    if (typeof calcularChecksumSHA256 === "function") {
+      data.checksum = await calcularChecksumSHA256(data);
+    }
 
     const jsonStr = JSON.stringify(data, null, 2);
     const blob = new Blob([jsonStr], { type: "application/json" });
@@ -39,7 +52,7 @@ export class BackupService {
     const gastos = store.state.gastos;
     if (!gastos || gastos.length === 0) throw new Error("No hay gastos para exportar.");
 
-    let csv = "ID,Fecha,Monto,Categoria,Descripcion,MetodoPago\n";
+    let csv = "\uFEFFID,Fecha,Monto,Categoria,Descripcion,MetodoPago\n";
     gastos.forEach(g => {
       const desc = `"${(g.descripcion || "").replace(/"/g, '""')}"`;
       csv += `${g.id},${g.fecha},${g.monto},"${g.categoria}",${desc},"${g.metodoPago || 'Efectivo'}"\n`;
@@ -54,28 +67,47 @@ export class BackupService {
     URL.revokeObjectURL(url);
   }
 
-  static importJSON(fileText) {
+  static async importJSON(fileText) {
+    const rollbackState = JSON.parse(JSON.stringify(store.state));
     try {
       const data = JSON.parse(fileText);
       if (!data || (!data.gastos && !Array.isArray(data))) {
         throw new Error("Formato de copia inválido");
       }
 
+      if (data.checksum && typeof validarIntegridadPayload === "function") {
+        const payloadAValidar = { ...data };
+        delete payloadAValidar.checksum;
+        const valido = await validarIntegridadPayload(payloadAValidar, data.checksum);
+        if (!valido) {
+          throw new Error("Integridad de archivo comprometida (Fallo de Checksum SHA-256)");
+        }
+      }
+
+      if (data.localStorageBackup && typeof data.localStorageBackup === "object") {
+        Object.keys(data.localStorageBackup).forEach(k => {
+          localStorage.setItem(k, data.localStorageBackup[k]);
+        });
+      }
+
       if (Array.isArray(data)) {
-        // Direct gastos array import
         store.state.gastos = data;
       } else {
         if (data.gastos) store.state.gastos = data.gastos;
         if (data.categorias) store.state.categorias = data.categorias;
         if (data.presupuesto) store.state.presupuesto = data.presupuesto;
+        if (data.recurrentes) store.state.recurrentes = data.recurrentes;
         if (data.deudas) store.state.deudas = data.deudas;
         if (data.metas) store.state.metas = data.metas;
+        if (data.ingresosFijos) store.state.ingresosFijos = data.ingresosFijos;
+        if (data.meta) store.state.meta = data.meta;
       }
       store.saveState();
       return true;
     } catch (err) {
-      console.error("[BackupService] Import error:", err);
-      throw new Error("El archivo seleccionado no tiene el formato correcto.");
+      console.error("[BackupService] Import error, restoring state:", err);
+      store.state = rollbackState;
+      throw err;
     }
   }
 }

@@ -1,70 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_background"
-    android:padding="12dp"
-    android:gravity="center_horizontal">
+    android:padding="14dp">
 
-    <TextView
-        android:id="@+id/widget_logo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="NOVYRA"
-        android:textColor="#22c55e"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp"/>
+    <!-- FILA SUPERIOR: HEADER (INDICADOR VERDE + MARCA Y PÍLDORA DE RACHA) -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Este mes"
-        android:textColor="#94a3b8"
-        android:textSize="10sp"/>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/widget_total_mes"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="$0"
-        android:textColor="#e2e8f0"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="●"
+                android:textColor="#10b981"
+                android:textSize="9sp" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🎯 Límite diario"
-        android:textColor="#94a3b8"
-        android:textSize="10sp"/>
+            <TextView
+                android:id="@+id/widget_logo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="NOVYRA"
+                android:textColor="#94a3b8"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.14" />
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_limite"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="—"
-        android:textColor="#22c55e"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="6dp"/>
+        <TextView
+            android:id="@+id/widget_racha"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/widget_racha_bg"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="3dp"
+            android:text="0d"
+            android:textColor="#f59e0b"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+    </RelativeLayout>
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🔥 Racha"
-        android:textColor="#94a3b8"
-        android:textSize="10sp"/>
+    <!-- BLOQUE CENTRAL PONDERADO (LLENA EL ESPACIO VERTICAL EQUILIBRADO) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="4dp">
 
-    <TextView
-        android:id="@+id/widget_racha"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="0 días"
-        android:textColor="#22c55e"
-        android:textSize="11sp"
-        android:textStyle="bold"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DISPONIBLE REAL"
+            android:textColor="#64748b"
+            android:textSize="9.5sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+
+        <TextView
+            android:id="@+id/widget_total_mes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="$ 0"
+            android:textColor="#f8fafc"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
+            android:layout_marginTop="1dp"
+            android:layout_marginBottom="2dp" />
+
+        <TextView
+            android:id="@+id/widget_limite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Límite: —"
+            android:textColor="#94a3b8"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- FILA INFERIOR ANCLADA (3 BOTONES UNIFORMES 100% COMPATIBLES CON REMOTEVIEWS) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/widget_btn_voice"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_btn_voice_bg"
+            android:gravity="center"
+            android:text="✦ Voz"
+            android:textColor="#e2e8f0"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:layout_marginEnd="3dp" />
+
+        <TextView
+            android:id="@+id/widget_btn_quick_expense"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_btn_gasto_bg"
+            android:gravity="center"
+            android:text="+ Gasto"
+            android:textColor="#ecfdf5"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:layout_marginHorizontal="3dp" />
+
+        <TextView
+            android:id="@+id/widget_btn_ai"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_btn_ia_bg"
+            android:gravity="center"
+            android:text="✦ IA"
+            android:textColor="#e2e8f0"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:layout_marginStart="3dp" />
+    </LinearLayout>
 
 </LinearLayout>

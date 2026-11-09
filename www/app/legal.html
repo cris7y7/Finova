@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVYRA · Política de Privacidad y Términos de Uso</title>
+  <meta name="description" content="Política de Privacidad, Tratamiento de Datos Personales (Ley 1581 de 2012) y Términos y Condiciones de NOVYRA Financial Suite.">
+  <meta name="author" content="Cristian David Gil Martínez">
+  <meta name="theme-color" content="#080b13">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080b13;
+      --card: #0f172a;
+      --card-inner: #131d33;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(34, 197, 94, 0.4);
+      --verde: #22c55e;
+      --verde-dim: rgba(34, 197, 94, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --hint: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.65;
+      font-size: 14.5px;
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: rgba(8, 11, 19, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+      color: #022c16;
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--hint);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-action {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-action:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-focus);
+    }
+
+    .btn-verde {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c16;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-verde:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .main-container {
+      max-width: 900px;
+      margin: 32px auto 0;
+      padding: 0 20px;
+    }
+
+    /* CONTROL PANEL / TABS */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+
+    .tabs-group {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--card-inner);
+      color: var(--verde);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .lang-switcher {
+      display: flex;
+      background: var(--card-inner);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--hint);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    /* CONTENT CARD */
+    .legal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .badge-banner {
+      background: var(--verde-dim);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .badge-banner .icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .badge-banner h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--verde);
+      margin-bottom: 2px;
+    }
+
+    .badge-banner p {
+      font-size: 12.5px;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+
+    .meta-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 26px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-item strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .legal-body h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .legal-body h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 24px 0 10px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      letter-spacing: -0.2px;
+    }
+
+    .legal-body p {
+      margin-bottom: 12px;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .legal-body ul, .legal-body ol {
+      padding-left: 20px;
+      margin-bottom: 14px;
+    }
+
+    .legal-body li {
+      margin-bottom: 6px;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .legal-body strong {
+      color: var(--text);
+    }
+
+    .legal-body code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #38bdf8;
+      font-family: monospace;
+    }
+
+    .highlight-card {
+      background: rgba(15, 23, 42, 0.8);
+      border-left: 3px solid var(--verde);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+
+    footer {
+      max-width: 900px;
+      margin: 48px auto 0;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    footer a {
+      color: var(--verde);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .legal-card {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>NOVYRA</h1>
+          <p>Portal Legal, Privacidad & Compliance</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="btn-action">📱 Abrir App</a>
+        <a href="../downloads/NOVYRA-v3.1.apk" class="btn-action btn-verde" download>📥 Descargar APK</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-container">
+
+    <!-- CONTROLS: TABS & LANG -->
+    <div class="controls-bar">
+      <div class="tabs-group">
+        <button id="tabPrivacidad" class="tab-btn active" onclick="cambiarDocumento('privacidad')">
+          <span>🛡️</span> <span id="lblTabPrivacidad">Política de Privacidad</span>
+        </button>
+        <button id="tabTerminos" class="tab-btn" onclick="cambiarDocumento('terminos')">
+          <span>📜</span> <span id="lblTabTerminos">Términos y Condiciones</span>
+        </button>
+      </div>
+
+      <div class="lang-switcher">
+        <button id="btnLangEs" class="lang-btn active" onclick="cambiarIdioma('es')">ES</button>
+        <button id="btnLangEn" class="lang-btn" onclick="cambiarIdioma('en')">EN</button>
+      </div>
+    </div>
+
+    <!-- DOCUMENT CARD -->
+    <article class="legal-card">
+      <div id="documentoContenedor" class="legal-body">
+        <!-- Contenido dinámico inyectado por JS -->
+      </div>
+    </article>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 NOVYRA Financial Suite · Cristian David Gil Martínez</p>
+    <p style="margin-top:4px;">Riohacha, La Guajira, República de Colombia · Contacto legal directo: <a href="mailto:novyra.app@gmail.com">novyra.app@gmail.com</a></p>
+    <p style="margin-top:6px;font-size:11px;color:#475569;">Arquitectura Zero-Knowledge verificada · Cifrado AES-256-GCM · En cumplimiento de la Ley 1581 de 2012 y Google Play Developer Policy.</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script>
+    let docActual = 'privacidad';
+    let langActual = 'es';
+
+    function cambiarDocumento(doc) {
+      docActual = doc;
+      document.getElementById('tabPrivacidad').classList.toggle('active', doc === 'privacidad');
+      document.getElementById('tabTerminos').classList.toggle('active', doc === 'terminos');
+      renderizar();
+    }
+
+    function cambiarIdioma(lang) {
+      langActual = lang;
+      document.getElementById('btnLangEs').classList.toggle('active', lang === 'es');
+      document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
+      
+      // Actualizar labels de tabs
+      document.getElementById('lblTabPrivacidad').innerText = lang === 'es' ? 'Política de Privacidad' : 'Privacy Policy';
+      document.getElementById('lblTabTerminos').innerText = lang === 'es' ? 'Términos y Condiciones' : 'Terms of Use';
+      
+      renderizar();
+    }
+
+    function renderizar() {
+      const contenedor = document.getElementById('documentoContenedor');
+      if (!contenedor) return;
+
+      if (window.TEXTOS_LEGALES && window.TEXTOS_LEGALES[langActual] && window.TEXTOS_LEGALES[langActual][docActual]) {
+        const item = window.TEXTOS_LEGALES[langActual][docActual];
+        contenedor.innerHTML = `
+          <h2>${item.titulo}</h2>
+          <div style="margin-top: 14px;">${item.html}</div>
+        `;
+      } else {
+        contenedor.innerHTML = '<p>Cargando información legal...</p>';
+      }
+    }
+
+    // Soporte para parámetros en URL: ?doc=terminos&lang=en
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const paramDoc = params.get('doc');
+      const paramLang = params.get('lang');
+
+      if (paramDoc === 'terminos' || paramDoc === 'terms') docActual = 'terminos';
+      if (paramLang === 'en') langActual = 'en';
+
+      document.getElementById('tabPrivacidad').classList.toggle('active', docActual === 'privacidad');
+      document.getElementById('tabTerminos').classList.toggle('active', docActual === 'terminos');
+      document.getElementById('btnLangEs').classList.toggle('active', langActual === 'es');
+      document.getElementById('btnLangEn').classList.toggle('active', langActual === 'en');
+
+      if (langActual === 'en') {
+        document.getElementById('lblTabPrivacidad').innerText = 'Privacy Policy';
+        document.getElementById('lblTabTerminos').innerText = 'Terms of Use';
+      }
+
+      renderizar();
+    });
+  </script>
+</body>
+</html>

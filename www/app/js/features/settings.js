@@ -20,7 +20,7 @@ export function renderSettings(container) {
 
     <!-- PROFILES -->
     <div class="card-box" style="margin-bottom:16px;">
-      <h3>👤 Perfiles de Cuenta</h3>
+      <h3>Perfiles de Cuenta</h3>
       <div id="profilesList" style="margin-top:10px;"></div>
       <button id="btnNewProfile" class="btn-sm btn-outline" style="margin-top:10px;">+ Crear Nuevo Perfil</button>
     </div>
@@ -38,7 +38,7 @@ export function renderSettings(container) {
 
     <!-- BACKUP -->
     <div class="card-box" style="margin-bottom:16px;">
-      <h3>📦 Copias de Seguridad</h3>
+      <h3>Copias de Seguridad</h3>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
         <button id="btnExportJSON" class="btn-sm btn-outline">${t("exportarJSON")}</button>
         <button id="btnExportCSV" class="btn-sm btn-outline">${t("exportarCSV")}</button>

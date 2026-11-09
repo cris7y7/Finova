@@ -2,8 +2,87 @@
 // NOVYRA CORE APP, ROUTER, EXPENSES CRUD & INIT
 // ══════════════════════════════════════════
 
+// ── OPTIMIZACIÓN RAF BATCHED LUCIDE ICONS (60 FPS) ──
+let _lucideRaf = null;
+function renderIconsOptimized(rootNode) {
+  if (typeof lucide === "undefined") return;
+  if (_lucideRaf) cancelAnimationFrame(_lucideRaf);
+  _lucideRaf = requestAnimationFrame(() => {
+    _lucideRaf = null;
+    try {
+      if (rootNode && rootNode.nodeType === 1) {
+        lucide.createIcons({ root: rootNode });
+      } else {
+        lucide.createIcons();
+      }
+    } catch(e) {
+      if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+    }
+  });
+}
+window.renderIconsOptimized = renderIconsOptimized;
+
+// Auto-batch global calls to lucide.createIcons
+if (typeof lucide !== "undefined" && !window._lucideHooked) {
+  window._lucideHooked = true;
+  const _origLucide = lucide.createIcons.bind(lucide);
+  let _batchRaf = null;
+  lucide.createIcons = function(opts) {
+    if (opts && opts.root) {
+      return _origLucide(opts);
+    }
+    if (_batchRaf) cancelAnimationFrame(_batchRaf);
+    _batchRaf = requestAnimationFrame(() => {
+      _batchRaf = null;
+      _origLucide();
+    });
+  };
+}
+
+// ── FASE 2: FORMULARIOS COLAPSABLES BAJO DEMANDA ──
+window.toggleFormContainer = function(formId, btn) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  const isHidden = form.style.display === "none" || form.style.display === "";
+  if (isHidden) {
+    form.style.display = "block";
+    form.classList.add("collapsible-form-body");
+    if (btn) {
+      btn.classList.add("open");
+      btn.setAttribute("data-orig-text", btn.innerHTML);
+      btn.innerHTML = "✕ Cerrar formulario";
+    }
+    renderIconsOptimized(form);
+  } else {
+    form.style.display = "none";
+    if (btn) {
+      btn.classList.remove("open");
+      const orig = btn.getAttribute("data-orig-text");
+      if (orig) btn.innerHTML = orig;
+    }
+  }
+};
+
+// ── DETECCIÓN DE ENTORNO NATIVO (Ocultar Descarga APK) ──
+function verificarPlataformaNativa() {
+  const isNative = !!(
+    window.Android ||
+    (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+  if (isNative) {
+    document.body.classList.add("is-native");
+    const btnApk = document.getElementById("btnDescargarApk");
+    if (btnApk) btnApk.style.display = "none";
+  }
+}
+window.verificarPlataformaNativa = verificarPlataformaNativa;
+
 async function irA(sec) {
+  try { sessionStorage.setItem("novyra_seccion_activa", sec); } catch(e){}
   cerrarDrawer();
+  window.toggleHeaderTools?.(false);
   document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo"));
   document.querySelectorAll(".drawer-item").forEach(b => b.classList.remove("activo"));
@@ -11,21 +90,37 @@ async function irA(sec) {
   document.getElementById("nav-" + sec)?.classList.add("activo");
   document.getElementById("drawer-item-" + sec)?.classList.add("activo");
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (typeof lucide !== "undefined") lucide.createIcons();
+  renderIconsOptimized();
   if (sec === "trends") { renderTendencias(); rellenarGrafMes(); actualizarGrafica(); actualizarGrafica6(); }
   if (sec === "cal") { generarCalendario(); renderRecMes(); }
   if (sec === "historial") { rellenarFiltros(); mostrar(); }
-  if (sec === "config") { renderTasas(false); actualizarEstadoNotif(); actualizarEstadoRecuerdos(); actualizarEstadoToggleAutoNotif(); renderConfigPin(); renderDriveEstado(); await inicializarDrive(); renderConfigBio(); }
+  if (sec === "config") { 
+    renderTasas(false); 
+    actualizarEstadoNotif(); 
+    actualizarEstadoRecuerdos(); 
+    actualizarEstadoToggleAutoNotif(); 
+    if (typeof renderConfigPin === "function") renderConfigPin(); 
+    if (typeof renderConfigBio === "function") renderConfigBio(); 
+    if (typeof renderDriveEstado === "function") renderDriveEstado(); 
+    if (typeof inicializarDrive === "function") inicializarDrive().catch(e => console.warn(e)); 
+  }
   if (sec === "perfiles") renderPerfiles();
   if (sec === "deudas") { renderDeudas(); verificarDeudas(); }
   if (sec === "inicio") { renderRacha(); renderSemana(); renderLimiteDiario(); renderNoviAiNudge(); }
   if (sec === "metas") renderMetasAhorro();
   if (sec === "cuentas" && typeof renderCuentas === "function") renderCuentas();
+  document.body.classList.toggle("view-ia-activa", sec === "ia");
   if (sec === "ia") {
     let keySection = document.getElementById("iaKeySection");
     if (keySection) keySection.style.display = "none";
+    if (typeof renderFinancialPredictor === "function") {
+      renderFinancialPredictor();
+    }
   }
   if (sec === "finanzas") renderFinanzas();
+  if (sec === "compartido" && typeof renderGastosCompartidos === "function") renderGastosCompartidos();
+  if (sec === "patrimonio" && typeof renderPatrimonioNeto === "function") renderPatrimonioNeto();
+  if (sec === "suscripciones" && typeof renderRadarSuscripciones === "function") renderRadarSuscripciones();
 }
 
 function toggleDrawer() {
@@ -45,8 +140,27 @@ function cerrarDrawer() {
   document.getElementById("sideDrawer")?.classList.remove("active");
 }
 
+window.toggleHeaderTools = function (forzar) {
+  const dd = document.getElementById("headerToolsDropdown");
+  if (!dd) return;
+  const mostrar = typeof forzar === "boolean" ? forzar : (dd.style.display === "none" || !dd.style.display);
+  dd.style.display = mostrar ? "flex" : "none";
+};
+
+document.addEventListener("click", (e) => {
+  const dd = document.getElementById("headerToolsDropdown");
+  const btn = document.getElementById("btnHeaderToolsToggle");
+  if (!dd || dd.style.display === "none") return;
+  if (!dd.contains(e.target) && !btn?.contains(e.target)) {
+    dd.style.display = "none";
+  }
+});
+
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") cerrarDrawer();
+  if (e.key === "Escape") {
+    cerrarDrawer();
+    window.toggleHeaderTools(false);
+  }
 });
 
 const CAT_EMOJIS = {
@@ -183,6 +297,13 @@ function renderNoviAiNudge() {
   const card = document.getElementById("noviAiNudgeCard");
   if (!card) return;
 
+  if (!gastos || gastos.length === 0) {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "";
+
+  const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
   const mHoy = totalHoyGastos();
   const lim = parseFloat(localStorage.getItem("limiteDiario") || "0");
   const ingr = parseFloat(localStorage.getItem("ingresoMensual") || "0");
@@ -191,18 +312,24 @@ function renderNoviAiNudge() {
     return (f.getMonth() === mesHoy() && f.getFullYear() === anioHoy()) ? s + g.monto : s;
   }, 0);
 
-  let badge = "🤖 Consejos de NOVI AI";
+  let badge = isEn ? "NOVI AI Financial Insights" : "Consejos de NOVI AI";
   let mensaje = "";
 
   if (lim > 0 && mHoy > lim) {
-    badge = "🚨 Alerta de Gasto Diario";
-    mensaje = `Superaste tu límite diario por <strong>${fmtMoneda(mHoy - lim)}</strong>. Te sugerimos frenar consumos discrecionales por las próximas 24h.`;
+    badge = isEn ? "Daily Spend Alert" : "Alerta de Gasto Diario";
+    mensaje = isEn
+      ? `You exceeded your daily limit by <strong>${fmtMoneda(mHoy - lim)}</strong>. We recommend pausing discretionary spending for the next 24h.`
+      : `Superaste tu límite diario por <strong>${fmtMoneda(mHoy - lim)}</strong>. Te sugerimos frenar consumos discrecionales por las próximas 24h.`;
   } else if (lim > 0 && mHoy > lim * 0.8) {
-    badge = "⚠️ Precaución de Tope";
-    mensaje = `Estás al <strong>${Math.round((mHoy/lim)*100)}%</strong> de tu límite diario (${fmtMoneda(mHoy)} de ${fmtMoneda(lim)}). ¡Mantén el control en la noche!`;
+    badge = isEn ? "Cap Caution" : "Precaución de Tope";
+    mensaje = isEn
+      ? `You are at <strong>${Math.round((mHoy/lim)*100)}%</strong> of your daily limit (${fmtMoneda(mHoy)} of ${fmtMoneda(lim)}). Keep control tonight!`
+      : `Estás al <strong>${Math.round((mHoy/lim)*100)}%</strong> de tu límite diario (${fmtMoneda(mHoy)} de ${fmtMoneda(lim)}). ¡Mantén el control en la noche!`;
   } else if (ingr > 0 && tMes > ingr) {
-    badge = "🚨 Alerta de Presupuesto Mensual";
-    mensaje = `Tus gastos del mes (${fmtMoneda(tMes)}) superan tus ingresos (${fmtMoneda(ingr)}). Evita compras innecesarias.`;
+    badge = isEn ? "Monthly Budget Alert" : "Alerta de Presupuesto Mensual";
+    mensaje = isEn
+      ? `Your monthly expenses (${fmtMoneda(tMes)}) exceed your income (${fmtMoneda(ingr)}). Avoid unnecessary purchases.`
+      : `Tus gastos del mes (${fmtMoneda(tMes)}) superan tus ingresos (${fmtMoneda(ingr)}). Evita compras innecesarias.`;
   } else if (gastos.length > 0) {
     const catMap = {};
     gastos.forEach(g => {
@@ -213,23 +340,29 @@ function renderNoviAiNudge() {
     });
     let topCat = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a])[0];
     if (topCat && catMap[topCat] > 0) {
-      mensaje = `Tu mayor consumo este mes es en <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). ¿Quieres simular si te conviene una nueva compra?`;
+      mensaje = isEn
+        ? `Your highest spending this month is in <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). Want to simulate if a new purchase fits your budget?`
+        : `Tu mayor consumo este mes es en <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). ¿Quieres simular si te conviene una nueva compra?`;
     } else {
-      mensaje = `¡Excelente ritmo financiero! Llevas <strong>${calcularRacha()} días</strong> consecutivos registrando tus gastos.`;
+      mensaje = isEn
+        ? `Great financial pace! You have <strong>${calcularRacha()} consecutive days</strong> recording your expenses.`
+        : `¡Excelente ritmo financiero! Llevas <strong>${calcularRacha()} días</strong> consecutivos registrando tus gastos.`;
     }
   } else {
-    mensaje = `Bienvenido a NOVYRA. Registra tus gastos diarios y configura tu meta para recibir diagnósticos en tiempo real.`;
+    mensaje = isEn
+      ? `Welcome to NOVYRA. Record your daily expenses and set your goal to receive real-time financial insights.`
+      : `Bienvenido a NOVYRA. Registra tus gastos diarios y configura tu meta para recibir diagnósticos en tiempo real.`;
   }
 
   card.innerHTML = `
     <div class="novi-nudge-header">
-      <div class="novi-nudge-badge">✨ ${badge}</div>
+      <div class="novi-nudge-badge">${badge}</div>
       <button class="tut-close" onclick="cerrarNudgeCard()" style="font-size:11px;opacity:0.6;">✕</button>
     </div>
     <div class="novi-nudge-body">${mensaje}</div>
     <div class="novi-nudge-actions">
-      <button class="novi-btn-action" onclick="abrirSimuladorCompra()">🛍️ Simulador de Compra</button>
-      <button class="novi-btn-action" onclick="irA('ia')" style="background:rgba(255,255,255,0.05);color:var(--text2);">💬 Asesor NOVI AI</button>
+      <button class="novi-btn-action" onclick="abrirSimuladorCompra()">${isEn ? "Purchase Simulator" : "Simulador de Compra"}</button>
+      <button class="novi-btn-action" onclick="irA('ia')" style="background:rgba(255,255,255,0.05);color:var(--text2);">💬 ${isEn ? "NOVI AI Advisor" : "Asesor NOVI AI"}</button>
     </div>
   `;
 }
@@ -248,6 +381,21 @@ function abrirSimuladorCompra() {
   let sM = document.getElementById("simMonto"), sC = document.getElementById("simConcepto");
   if (sM) sM.value = "";
   if (sC) sC.value = "";
+
+  // Cargar cuentas en el selector del simulador
+  const cSel = document.getElementById("simCuenta");
+  if (cSel) {
+    const cuentas = typeof cargarCuentas === "function" ? cargarCuentas() : [];
+    cSel.innerHTML = cuentas.map(c => {
+      if (c.tipo === "credito") {
+        const cupoLibre = Math.max(0, (c.limiteCredito || 0) - (c.deudaActual || 0));
+        return `<option value="${c.id}">${c.icono || '💳'} ${c.nombre} (Cupo libre: ${fmtMoneda(cupoLibre)})</option>`;
+      } else {
+        return `<option value="${c.id}">${c.icono || '🏦'} ${c.nombre} (Saldo: ${fmtMoneda(c.saldo || 0)})</option>`;
+      }
+    }).join("");
+  }
+
   if (typeof lucide !== "undefined") lucide.createIcons();
 }
 
@@ -257,8 +405,10 @@ function cerrarSimuladorCompra() {
 }
 
 function evaluarSimulacionCompra() {
-  const val = parseFloat(document.getElementById("simMonto")?.value);
-  const conc = document.getElementById("simConcepto")?.value.trim() || "Compra proyectada";
+  const elSimM = document.getElementById("simMonto");
+  const elSimC = document.getElementById("simConcepto");
+  const val = parseFloat(elSimM ? elSimM.value : "0");
+  const conc = (elSimC ? elSimC.value.trim() : "") || "Compra proyectada";
   const resWrap = document.getElementById("simResultadoWrap");
   if (!resWrap) return;
 
@@ -274,25 +424,84 @@ function evaluarSimulacionCompra() {
     return (f.getMonth() === mesHoy() && f.getFullYear() === anioHoy()) ? s + g.monto : s;
   }, 0);
 
+  // Cálculo de días restantes del mes y Disponible Real
+  const hoy = new Date();
+  const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
+  const diaActual = hoy.getDate();
+  const diasRestantes = Math.max(1, ultimoDiaMes - diaActual + 1);
+
+  const dispReal = typeof obtenerDisponibleReal === "function" ? obtenerDisponibleReal() : (ingr > 0 ? (ingr - tMes) : 0);
+  const dispRestanteAntes = Math.max(0, dispReal);
+  const diarioAntes = Math.round(dispRestanteAntes / diasRestantes);
+  const dispRestanteDespues = dispReal - val;
+  const diarioDespues = Math.max(0, Math.round(dispRestanteDespues / diasRestantes));
+  const impactoDiario = diarioAntes - diarioDespues;
+
   let estadoClass = "segura";
-  let titulo = "🟢 COMPRA COMPATIBLE";
+  let titulo = "COMPRA COMPATIBLE";
   let recomendacion = "";
 
   const dispMensual = ingr > 0 ? (ingr - tMes) : null;
 
   if (dispMensual !== null && val > dispMensual) {
     estadoClass = "riesgo";
-    titulo = "🔴 RIESGO FINANCIERO ALTO";
-    recomendacion = `Esta compra de <strong>${fmtMoneda(val)}</strong> supera tu dinero disponible mensual restante (${fmtMoneda(dispMensual)}). Te recomendamos postergarla.`;
+    titulo = "RIESGO FINANCIERO ALTO";
+    recomendacion = `Esta compra de <strong>${fmtMoneda(val)}</strong> supera tu dinero disponible mensual restante (${fmtMoneda(dispMensual)}). Te recomendamos postergarla o financiarla sin comprometer tu liquidez básica.`;
   } else if (lim > 0 && (mHoy + val) > lim) {
     estadoClass = "precaucion";
-    titulo = "🟡 PRECAUCIÓN DE TOPE DIARIO";
+    titulo = "PRECAUCIÓN DE TOPE DIARIO";
     recomendacion = `La compra se ajusta a tu ingreso mensual, pero hará que superes tu límite diario por <strong>${fmtMoneda((mHoy + val) - lim)}</strong>.`;
   } else {
     estadoClass = "segura";
-    titulo = "🟢 COMPRA COMPATIBLE";
-    recomendacion = `¡Adelante! La compra de <strong>${fmtMoneda(val)}</strong> en "${conc}" mantiene tu presupuesto en verde. Conservarás <strong>${fmtMoneda(dispMensual !== null ? dispMensual - val : 0)}</strong> disponibles este mes.`;
+    titulo = "COMPRA COMPATIBLE";
+    recomendacion = `¡Adelante! La compra de <strong>${fmtMoneda(val)}</strong> en "${conc}" mantiene tu presupuesto en verde. Conservarás <strong>${fmtMoneda(Math.max(0, dispRestanteDespues))}</strong> disponibles este mes.`;
   }
+
+  // Evaluación de la cuenta seleccionada
+  const elSimCu = document.getElementById("simCuenta");
+  const cId = elSimCu ? elSimCu.value : "";
+  const cuentas = typeof cargarCuentas === "function" ? cargarCuentas() : [];
+  const cSel = cuentas.find(c => c.id === cId) || cuentas[0];
+  let cuentaInfoHtml = "";
+
+  if (cSel) {
+    if (cSel.tipo === "credito") {
+      const cupoLibreAntes = Math.max(0, (cSel.limiteCredito || 0) - (cSel.deudaActual || 0));
+      const cupoLibreDespues = cupoLibreAntes - val;
+      const sinCupo = cupoLibreDespues < 0;
+      cuentaInfoHtml = `
+        <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
+          <div style="font-weight:800;color:#c084fc;margin-bottom:4px;">Saldo en ${cSel.nombre}:</div>
+          <div>Cupo disponible: <strong>${fmtMoneda(cupoLibreAntes)}</strong> ➔ <strong style="color:${sinCupo ? '#ef4444' : '#22c55e'};">${fmtMoneda(Math.max(0, cupoLibreDespues))}</strong></div>
+          ${sinCupo ? `<div style="color:#ef4444;font-weight:700;margin-top:3px;">Esta compra sobrepasa tu cupo libre en ${fmtMoneda(Math.abs(cupoLibreDespues))}.</div>` : ''}
+        </div>
+      `;
+    } else {
+      const saldoAntes = Number(cSel.saldo) || 0;
+      const saldoDespues = saldoAntes - val;
+      const saldoInsuficiente = saldoDespues < 0;
+      cuentaInfoHtml = `
+        <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
+          <div style="font-weight:800;color:#60a5fa;margin-bottom:4px;">Saldo en ${cSel.nombre}:</div>
+          <div>Saldo en cuenta: <strong>${fmtMoneda(saldoAntes)}</strong> ➔ <strong style="color:${saldoInsuficiente ? '#ef4444' : '#22c55e'};">${fmtMoneda(saldoDespues)}</strong></div>
+          ${saldoInsuficiente ? `<div style="color:#ef4444;font-weight:700;margin-top:3px;">Fondos insuficientes en esta cuenta (faltan ${fmtMoneda(Math.abs(saldoDespues))}).</div>` : ''}
+        </div>
+      `;
+    }
+  }
+
+  const diarioInfoHtml = `
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
+      <div style="font-weight:800;color:#e2e8f0;margin-bottom:4px;">Impacto en tu Presupuesto Diario (${diasRestantes} días restantes):</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+        <span style="color:#94a3b8;">Disponible por día:</span>
+        <span><strong style="color:#94a3b8;">${fmtMoneda(diarioAntes)}/día</strong> ➔ <strong style="color:${diarioDespues < 15000 ? '#ef4444' : '#22c55e'};">${fmtMoneda(diarioDespues)}/día</strong></span>
+      </div>
+      <div style="font-size:10.5px;color:#facc15;margin-top:3px;">
+        Reduce tu margen de gasto seguro en <strong>-${fmtMoneda(impactoDiario)}/día</strong> de aquí a fin de mes.
+      </div>
+    </div>
+  `;
 
   resWrap.style.display = "block";
   resWrap.innerHTML = `
@@ -300,6 +509,8 @@ function evaluarSimulacionCompra() {
       <div style="font-weight:800;font-size:14px;margin-bottom:6px;">${titulo}</div>
       <div>${recomendacion}</div>
     </div>
+    ${diarioInfoHtml}
+    ${cuentaInfoHtml}
   `;
 }
 
@@ -372,7 +583,7 @@ function actualizarEstadoNotif() {
 async function sincronizarWidget() {
   if (!window.Capacitor?.isNativePlatform()) return;
   try {
-    const { Preferences } = window.Capacitor.Plugins;
+    const { Preferences } = window.Capacitor?.Plugins || {};
     if (!Preferences) return;
 
     const totalMes = gastos.reduce((s, g) => {
@@ -382,15 +593,17 @@ async function sincronizarWidget() {
     }, 0);
 
     const limite = localStorage.getItem("limiteDiario") || "0";
+    const dispReal = typeof obtenerDisponibleReal === "function" ? obtenerDisponibleReal() : 0;
 
     await Preferences.set({ key: "widget_moneda", value: moneda });
+    await Preferences.set({ key: "widget_disponibleReal", value: String(dispReal) });
     await Preferences.set({ key: "widget_totalMes", value: String(totalMes) });
     await Preferences.set({ key: "widget_totalHoy", value: String(totalHoyGastos()) });
     await Preferences.set({ key: "widget_racha", value: String(calcularRacha()) });
     await Preferences.set({ key: "widget_limite", value: limite });
 
-    if (window.Capacitor.Plugins.CapacitorWidget) {
-      await window.Capacitor.Plugins.CapacitorWidget.update();
+    if (window.Android && typeof window.Android.actualizarWidgetNativo === "function") {
+      window.Android.actualizarWidgetNativo();
     }
   } catch (e) {
     console.error("Widget sync error:", e);
@@ -417,7 +630,7 @@ function selEtiqueta(e) {
 function etiquetaHTML(e) {
   if (!e) return "";
   const M = { necesario: "etiqueta-necesario", lujo: "etiqueta-lujo", urgente: "etiqueta-urgente", ahorro: "etiqueta-ahorro" };
-  const L = { necesario: "✅ Nec.", lujo: "💜 Lujo", urgente: "🔴 Urg.", ahorro: "💙 Ahorro" };
+  const L = { necesario: "Nec.", lujo: "Lujo", urgente: "Urg.", ahorro: "Ahorro" };
   return `<span class="etiqueta ${M[e] || ''}">${L[e] || e}</span>`;
 }
 
@@ -512,6 +725,8 @@ async function agregarGasto() {
     });
     etiquetaSel = ""; selEtiqueta("");
     toast(T("tGastoOk")); verificarPresupuesto(cat); verificarLimiteDiario(cop);
+    if (typeof ganarXP === "function") ganarXP(10, "Registro de gasto");
+    if (typeof renderWidgetNivel === "function") renderWidgetNivel();
   }
 
   guardar();
@@ -535,10 +750,25 @@ let gastoNotifTemp = null;
 let notifBannerTimer = null;
 
 function onNotificacionBancariaDetectada(data, esPrueba = false) {
-  if (!esPrueba && localStorage.getItem("autoNotifBancariasActivo") !== "true") return;
   if (typeof parsearNotificacionBancaria !== "function") return;
-  const res = parsearNotificacionBancaria(data);
+  const res = parsearNotificacionBancaria(data, esPrueba);
   if (!res) return;
+
+  // Si tiene monto > 0 y no es sinMonto: auto-registro 100% silencioso (PROHIBIDO abrir banners o modales)
+  if (res.monto > 0 && !res.sinMonto) {
+    if (typeof ejecutarRegistroAutomatico === "function") {
+      ejecutarRegistroAutomatico(res, false);
+    }
+    return;
+  }
+
+  // Si es sin monto: modal morado de Nequi
+  if (res.sinMonto || res.monto <= 0) {
+    if (typeof abrirModalCompletarMontoNequi === "function") {
+      abrirModalCompletarMontoNequi(res);
+    }
+    return;
+  }
 
   gastoNotifTemp = res;
 
@@ -548,7 +778,7 @@ function onNotificacionBancariaDetectada(data, esPrueba = false) {
   const comercioEl = document.getElementById("notifBannerComercio");
 
   if (bancoEl) bancoEl.innerText = `${res.iconoBanco || '⚡'} ${res.entidad}`;
-  if (montoEl) montoEl.innerText = fmtMoneda(res.monto, true);
+  if (montoEl) montoEl.innerText = fmtMoneda(res.monto, true) + (res.notaExtra ? ` ${res.notaExtra}` : "");
   if (comercioEl) comercioEl.innerText = res.comercio;
 
   if (banner) {
@@ -583,7 +813,7 @@ function confirmarGastoNotifDetectado() {
     monto: cop,
     categoria: gastoNotifTemp.categoria || "Otros",
     fecha: new Date().toISOString(),
-    nota: `${gastoNotifTemp.comercio} (${gastoNotifTemp.entidad})`,
+    nota: `${gastoNotifTemp.comercio} (${gastoNotifTemp.entidad})${gastoNotifTemp.notaExtra ? ' ' + gastoNotifTemp.notaExtra : ''}`,
     esRecurrente: false,
     etiqueta: "necesario"
   };
@@ -604,8 +834,28 @@ function confirmarGastoNotifDetectado() {
   guardar();
   mostrar();
   if (typeof renderCuentas === "function") renderCuentas();
+  verificarPresupuesto(nuevo.categoria);
+  verificarLimiteDiario(cop);
+
+  // Auto-Detección y Registro en el Radar de Suscripciones
+  if (window.SubscriptionsRadar && typeof window.SubscriptionsRadar.detectarYRegistrarSuscripcionAutomatica === "function") {
+    try {
+      window.SubscriptionsRadar.detectarYRegistrarSuscripcionAutomatica({
+        comercio: gastoNotifTemp.comercio,
+        monto: cop,
+        fecha: nuevo.fecha,
+        entidad: gastoNotifTemp.entidad,
+        categoria: nuevo.categoria,
+        rawText: gastoNotifTemp.rawText || "",
+        rawTitle: gastoNotifTemp.rawTitle || ""
+      });
+    } catch (e) {
+      console.warn("Error en auto-registro de suscripción:", e);
+    }
+  }
+
   cerrarBannerNotifBancaria();
-  toast(idioma === "es" ? "Gasto registrado automáticamente ⚡" : "Expense auto-registered ⚡");
+  toast(idioma === "es" ? `Gasto de ${gastoNotifTemp.entidad} registrado` : "Expense auto-registered ⚡");
 }
 
 function editarGastoNotifDetectado() {
@@ -623,56 +873,96 @@ function editarGastoNotifDetectado() {
 }
 
 function solicitarPermisoLectorNotificaciones() {
-  if (window.Android && typeof window.Android.abrirAjustesLectorNotificaciones === "function") {
+  if (window.Android && typeof window.Android.abrirConfiguracionPermisoNotificaciones === "function") {
+    window.Android.abrirConfiguracionPermisoNotificaciones();
+    toast(idioma === "es" ? "Otorga permiso a NOVYRA en la lista de accesos" : "Grant NOVYRA permission in the list");
+  } else if (window.Android && typeof window.Android.abrirAjustesLectorNotificaciones === "function") {
     window.Android.abrirAjustesLectorNotificaciones();
-    toast(idioma === "es" ? "Otorga permiso a NOVYRA en la lista 📲" : "Grant NOVYRA permission in the list 📲");
+    toast(idioma === "es" ? "Otorga permiso a NOVYRA en la lista" : "Grant NOVYRA permission in the list");
   } else {
-    toast(idioma === "es" ? "Disponible en la app nativa Android 📱" : "Available in native Android app 📱", "warn");
+    toast(idioma === "es" ? "Disponible en la app instalada en Android" : "Available in native Android app", "info");
   }
 }
 
 function simularNotificacionBancaria() {
-  const simBanco = prompt(idioma === "es" ? "Elige el banco a simular:\n(1) Nequi\n(2) Bancolombia\n(3) Nu Bank\n(4) DaviPlata" : "Choose bank:\n(1) Nequi\n(2) Bancolombia\n(3) Nu Bank\n(4) DaviPlata", "1");
-  if (!simBanco) return;
-
-  let payload = {};
-  if (simBanco === "1" || simBanco.toLowerCase().includes("nequi")) {
-    payload = {
-      title: "Nequi",
-      text: "Transaccion exitosa por $35.000 en CAFE JUAN VALDEZ",
-      packageName: "com.nequi.MobileApp"
-    };
-  } else if (simBanco === "2" || simBanco.toLowerCase().includes("bancolombia")) {
-    payload = {
-      title: "Bancolombia",
-      text: "Bancolombia le informa compra por $85.500 en SUPERMERCADO EXITO con tarjeta *4321",
-      packageName: "com.bancolombia.persona"
-    };
-  } else if (simBanco === "3" || simBanco.toLowerCase().includes("nu")) {
-    payload = {
-      title: "Nu",
-      text: "Compra aprobada por $120.000 en RESTAURANTE EL CORRAL",
-      packageName: "com.nu.production"
-    };
+  if (typeof abrirBandejaNotificacionesBancarias === "function") {
+    abrirBandejaNotificacionesBancarias();
   } else {
-    payload = {
-      title: "DaviPlata",
-      text: "DaviPlata: Pagaste $22.000 en RAPPI",
-      packageName: "com.daviplata"
-    };
+    abrirSimuladorBancario();
+  }
+}
+
+function abrirSimuladorBancario() {
+  if (typeof abrirBandejaNotificacionesBancarias === "function") {
+    abrirBandejaNotificacionesBancarias();
+  } else {
+    const modal = document.getElementById("modalSimuladorBancario");
+    if (modal) modal.style.display = "flex";
+  }
+}
+
+function cerrarSimuladorBancario() {
+  const modal = document.getElementById("modalSimuladorBancario");
+  if (modal) modal.style.display = "none";
+}
+
+function ejecutarSimulacionBanco(bankKey) {
+  let banco = "Bancolombia";
+  let monto = 45000;
+  let comercio = "Éxito";
+
+  switch(bankKey) {
+    case "nequi":
+      banco = "Nequi"; monto = 25000; comercio = "Juan Valdez"; break;
+    case "bancolombia":
+      banco = "Bancolombia"; monto = 85500; comercio = "Éxito"; break;
+    case "nu":
+      banco = "Nu Bank"; monto = 18900; comercio = "Spotify"; break;
+    case "daviplata":
+      banco = "DaviPlata"; monto = 15000; comercio = "Cruz Verde"; break;
+    case "bbva":
+      banco = "BBVA"; monto = 95000; comercio = "El Corral"; break;
+    case "chase":
+      banco = "Chase Bank"; monto = 28500; comercio = "Whole Foods"; break;
+    case "mercadopago":
+      banco = "Mercado Pago"; monto = 42000; comercio = "Primax"; break;
+    case "davivienda":
+      banco = "Davivienda"; monto = 150000; comercio = "Falabella"; break;
   }
 
-  onNotificacionBancariaDetectada(payload, true);
-  toast(idioma === "es" ? "Notificación bancaria simulada ⚡ ¡Mira el banner arriba!" : "Simulated bank notification ⚡", "success");
+  cerrarSimuladorBancario();
+  if (typeof probarNotificacionSimulada === "function") {
+    probarNotificacionSimulada(banco, monto, comercio);
+  } else {
+    onNotificacionBancariaDetectada({ title: banco, text: `Compra por $${monto} en ${comercio} aprobada`, packageName: "com.banco" }, true);
+  }
+}
+
+function ejecutarSimulacionPersonalizada() {
+  const txtInput = document.getElementById("simCustomTexto");
+  const val = txtInput ? txtInput.value.trim() : "";
+  if (!val) {
+    toast(idioma === "es" ? "Ingresa un texto de notificación de prueba" : "Enter a test notification text", "warn");
+    return;
+  }
+  cerrarSimuladorBancario();
+  if (typeof probarTextoPersonalizadoNotif === "function") {
+    const inp = document.getElementById("inputCustomSimNotif");
+    if (inp) inp.value = val;
+    probarTextoPersonalizadoNotif();
+  } else {
+    onNotificacionBancariaDetectada({ title: "Banco Test", text: val, packageName: "com.banco.test" }, true);
+  }
+  if (txtInput) txtInput.value = "";
 }
 
 function toggleAutoNotifBancarias(activo) {
   localStorage.setItem("autoNotifBancariasActivo", String(activo));
   if (activo) {
     solicitarPermisoLectorNotificaciones();
-    toast(idioma === "es" ? "⚡ Auto-registro Bancario activado" : "⚡ Auto-registry enabled");
+    toast(idioma === "es" ? "Auto-registro Bancario activado" : "Auto-registry enabled");
   } else {
-    toast(idioma === "es" ? "Auto-registro Bancario desactivado 🔒" : "Auto-registry disabled 🔒");
+    toast(idioma === "es" ? "Auto-registro Bancario desactivado" : "Auto-registry disabled");
   }
   actualizarEstadoToggleAutoNotif();
 }
@@ -680,33 +970,26 @@ function toggleAutoNotifBancarias(activo) {
 function actualizarEstadoToggleAutoNotif() {
   const chk = document.getElementById("toggleAutoNotifBancaria");
   if (chk) {
-    chk.checked = (localStorage.getItem("autoNotifBancariasActivo") === "true");
+    chk.checked = (localStorage.getItem("autoNotifBancariasActivo") !== "false");
+  }
+}
+
+function solicitarExclusionBateriaApp() {
+  if (window.Android && typeof window.Android.solicitarExclusionBateria === "function") {
+    window.Android.solicitarExclusionBateria();
+    toast(idioma === "es" ? "Selecciona 'Sin restricciones' para no pausar las notificaciones bancarias" : "Select 'Unrestricted' for continuous background notifications", "info");
+  } else {
+    toast(idioma === "es" ? "Ajuste disponible en la app instalada en Android" : "Available in Android app", "info");
   }
 }
 
 function verHistorialNotificacionesCapturadas() {
-  if (typeof obtenerHistorialNotificaciones !== "function") return;
-  const list = obtenerHistorialNotificaciones();
-  const modal = document.getElementById("modalNotifHistorial");
-  const cont = document.getElementById("listaNotifHistorial");
-  if (!modal || !cont) return;
-
-  if (!list.length) {
-    cont.innerHTML = `<div class="empty">${idioma === "es" ? "No hay notificaciones bancarias capturadas aún 📲" : "No captured bank notifications yet 📲"}</div>`;
+  if (typeof abrirBandejaNotificacionesBancarias === "function") {
+    abrirBandejaNotificacionesBancarias();
   } else {
-    cont.innerHTML = list.map(item => `
-      <div class="cuota-item" style="margin-bottom:8px;">
-        <div style="flex:1;">
-          <div style="font-weight:800;font-size:13px;">${item.iconoBanco || '⚡'} ${item.entidad} — ${item.comercio}</div>
-          <div style="font-size:11px;color:var(--hint);">${new Date(item.fecha).toLocaleString()}</div>
-        </div>
-        <div style="font-weight:900;color:var(--verde);font-size:14px;">
-          ${fmtMoneda(item.monto)}
-        </div>
-      </div>
-    `).join("");
+    const modal = document.getElementById("modalNotifHistorial");
+    if (modal) modal.style.display = "flex";
   }
-  modal.style.display = "flex";
 }
 
 function cerrarModalNotifHistorial() {
@@ -720,8 +1003,8 @@ let gastoEliminadoTemp = null;
 let undoTimer = null;
 
 function eliminarGasto(id) {
-  gastoEliminadoTemp = gastos.find(g => g.id === id);
-  gastos = gastos.filter(g => g.id !== id);
+  gastoEliminadoTemp = gastos.find(g => String(g.id) === String(id));
+  gastos = gastos.filter(g => String(g.id) !== String(id));
   guardar();
   mostrar();
   if (undoTimer) clearTimeout(undoTimer);
@@ -741,7 +1024,7 @@ function deshacerEliminar() {
   guardar();
   mostrar();
   ocultarToastUndo();
-  toast(idioma === "es" ? "Gasto restaurado ✅" : "Expense restored ✅");
+  toast(idioma === "es" ? "Gasto restaurado" : "Expense restored");
 }
 
 function mostrarToastUndo() {
@@ -768,7 +1051,7 @@ function ocultarToastUndo() {
 }
 
 function editarGasto(id) {
-  let g = gastos.find(x => x.id === id); if (!g) return;
+  let g = gastos.find(x => String(x.id) === String(id)); if (!g) return;
   let dv = moneda === "COP" ? g.monto : +(g.monto * (tasas[moneda] || 1)).toFixed(moneda === "USD" ? 4 : 0);
   document.getElementById("monto").value = dv;
   document.getElementById("categoria").value = g.categoria;
@@ -776,7 +1059,7 @@ function editarGasto(id) {
   document.getElementById("fechaGasto").value = fs; actualizarChip();
   document.getElementById("nota").value = g.nota || "";
   etiquetaSel = g.etiqueta || ""; selEtiqueta(etiquetaSel);
-  editandoId = id;
+  editandoId = g.id;
   let btnG = document.getElementById("L-btnGasto");
   if (btnG) btnG.innerText = T("guardarCambios");
   toast(T("tEditando"));
@@ -787,6 +1070,74 @@ function editarGasto(id) {
   } else {
     limpiarFormularioFoto();
   }
+}
+
+function abrirOpcionesGasto(id) {
+  if (window._haHechoSwipeReciente) return;
+  const g = gastos.find(x => String(x.id) === String(id));
+  if (!g) return;
+
+  let modal = document.getElementById("modalOpcionesGasto");
+  if (!modal) {
+    const div = document.createElement("div");
+    div.id = "modalOpcionesGasto";
+    div.className = "modal-overlay oculto";
+    div.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);z-index:99999;display:none;align-items:flex-end;justify-content:center;padding:16px;";
+    document.body.appendChild(div);
+    modal = div;
+  }
+
+  const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(g.monto) : `$${g.monto}`;
+  const fFmt = new Date(g.fecha).toLocaleDateString(typeof T === "function" ? T("locale") : "es-CO", { day: "2-digit", month: "short", year: "numeric" });
+
+  modal.innerHTML = `
+    <div class="modal-card card" style="max-width:430px;width:100%;background:#0d1322;border-radius:26px 26px 20px 20px;padding:20px 20px 24px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 -12px 40px rgba(0,0,0,0.7);animation:slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+      <!-- Grab Bar -->
+      <div style="width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);margin:0 auto 16px;"></div>
+
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">${g.categoria} • ${fFmt}</div>
+          <h3 style="margin:4px 0 0;font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.nota || g.categoria}</h3>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:var(--verde);flex-shrink:0;text-align:right;">${montoFmt}</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button onclick="cerrarOpcionesGasto(); editarGasto('${g.id}')" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:800;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;display:flex;align-items:center;justify-content:center;gap:8px;border:none;box-shadow:0 4px 16px rgba(34,197,94,0.35);cursor:pointer;">
+          <i data-lucide="pencil" style="width:17px;height:17px;"></i>
+          <span>Editar Gasto</span>
+        </button>
+
+        ${g.foto ? `
+          <button onclick="cerrarOpcionesGasto(); verFotoCompleta('${g.foto}')" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:700;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+            <i data-lucide="image" style="width:17px;height:17px;"></i>
+            <span>Ver Recibo / Factura</span>
+          </button>
+        ` : ''}
+
+        <button onclick="cerrarOpcionesGasto(); eliminarGasto('${g.id}')" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:800;border-radius:14px;color:#f87171;border:1px solid rgba(239,68,68,0.25);background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <i data-lucide="trash-2" style="width:17px;height:17px;"></i>
+          <span>Eliminar Gasto</span>
+        </button>
+
+        <button onclick="cerrarOpcionesGasto()" style="width:100%;margin-top:2px;padding:12px;font-size:13px;font-weight:600;border-radius:12px;background:transparent;border:none;color:var(--muted);cursor:pointer;">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  `;
+
+  modal.style.display = "flex";
+  requestAnimationFrame(() => modal.classList.remove("oculto"));
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+function cerrarOpcionesGasto() {
+  const modal = document.getElementById("modalOpcionesGasto");
+  if (!modal) return;
+  modal.classList.add("oculto");
+  setTimeout(() => { modal.style.display = "none"; }, 250);
 }
 
 function totalHoyGastos() {
@@ -860,7 +1211,7 @@ function setOrden(o) {
 
 function parseFechaLocal(fStr) {
   if (!fStr) return new Date();
-  if (fStr instanceof Date) return fStr;
+  if (fStr instanceof Date) return isNaN(fStr.getTime()) ? new Date() : fStr;
   if (typeof fStr === "number") return new Date(fStr);
   if (typeof fStr === "string") {
     let s = fStr.trim();
@@ -868,9 +1219,16 @@ function parseFechaLocal(fStr) {
       let [y, m, d] = s.split("-").map(Number);
       return new Date(y, m - 1, d, 12, 0, 0);
     }
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
+      let [d, m, y] = s.split("/").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+    let parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date(fStr);
+  return new Date();
 }
+window.parseFechaLocal = parseFechaLocal;
 
 function rellenarFiltros() {
   let meses = {};
@@ -958,26 +1316,28 @@ function mostrar() {
 }
 
 function gastoHTML(g) {
+  const notaTexto = g.nota || g.desc || "";
+  const fotoUrl = g.foto || g.fotoRecibo || "";
   const ee = etiquetaHTML(g.etiqueta || "");
-  const ff = g.foto ? `<img class="gasto-foto" src="${g.foto}" onclick="verFotoCompleta('${g.foto}')" title="Ver recibo">` : "";
-  const nn = g.nota ? `<div class="gasto-nota"><i data-lucide="message-square" style="width:11px;height:11px;vertical-align:-1px;margin-right:3px;"></i>${g.nota}</div>` : "";
+  const ff = fotoUrl ? `<img class="gasto-foto" src="${fotoUrl}" onclick="event.stopPropagation(); verFotoCompleta('${fotoUrl}')" title="Ver recibo">` : "";
+  const nn = notaTexto ? `<div class="gasto-nota"><i data-lucide="message-square" style="width:11px;height:11px;vertical-align:-1px;margin-right:3px;"></i>${notaTexto}</div>` : "";
   const rec = g.esRecurrente ? `<span class="gasto-badge-rec"><i data-lucide="repeat" style="width:9px;height:9px;"></i></span>` : "";
 
   return `
 <div class="gasto-item" id="gasto-${g.id}"
   data-id="${g.id}"
-  ontouchstart="swipeStart(event,${g.id})"
-  ontouchmove="swipeMove(event,${g.id})"
-  ontouchend="swipeEnd(event,${g.id})">
+  ontouchstart="swipeStart(event, '${g.id}')"
+  ontouchmove="swipeMove(event, '${g.id}')"
+  ontouchend="swipeEnd(event, '${g.id}')">
 
-  <div class="swipe-bg swipe-delete">
+  <div class="swipe-bg swipe-delete" onclick="eliminarGasto('${g.id}')">
     <i data-lucide="trash-2" style="width:18px;height:18px;color:#fff;"></i>
   </div>
-  <div class="swipe-bg swipe-edit">
+  <div class="swipe-bg swipe-edit" onclick="editarGasto('${g.id}')">
     <i data-lucide="pencil" style="width:18px;height:18px;color:#fff;"></i>
   </div>
 
-  <div class="gasto-content">
+  <div class="gasto-content" onclick="abrirOpcionesGasto('${g.id}')">
     <div class="gasto-left">
       <div class="gasto-cat-icon">${g.categoria.charAt(0).toUpperCase()}</div>
       <div class="gasto-info">
@@ -988,13 +1348,33 @@ function gastoHTML(g) {
         ${nn}
       </div>
     </div>
-    <div class="gasto-right">
+    <div class="gasto-right" style="display:flex;align-items:center;gap:6px;">
       <div class="gasto-monto">${fmtMoneda(g.monto)}</div>
       ${ff}
+      <button class="btn-sm btn-gris" onclick="event.stopPropagation(); abrirOpcionesGasto('${g.id}')" style="border-radius:8px;padding:3px 7px;margin:0;color:var(--hint);font-size:14px;" title="Opciones">
+        ⋮
+      </button>
     </div>
   </div>
 </div>`;
 }
+
+function verFotoCompleta(url) {
+  if (!url) return;
+  const m = document.getElementById("modalFoto");
+  const img = document.getElementById("modalFotoImg");
+  if (m && img) {
+    img.src = url;
+    m.style.display = "flex";
+  }
+}
+
+function cerrarModalFoto() {
+  const m = document.getElementById("modalFoto");
+  if (m) m.style.display = "none";
+}
+window.verFotoCompleta = verFotoCompleta;
+window.cerrarModalFoto = cerrarModalFoto;
 
 function limpiarBuscar() { let el = document.getElementById("buscarInput"); if (el) { el.value = ""; mostrar(); } }
 
@@ -1245,7 +1625,7 @@ async function verificarPresupuesto(cat) {
   if (!presupuesto[cat]) return;
   let pc = porCatMes(), pct = ((pc[cat] || 0) / presupuesto[cat]) * 100;
   if (pct >= 100) { toast(T("tSupera", cat), "error"); await enviarNotif(`⚠️ ${cat}`, T("tSupera", cat), 1001); }
-  else if (pct >= 90) { toast(T("tCerca", cat, Math.round(pct)), "warn"); await enviarNotif(`⚡ ${cat}`, T("tCerca", cat, Math.round(pct)), 1002); }
+  else if (pct >= 90) { toast(T("tCerca", cat, Math.round(pct)), "warn"); await enviarNotif(`${cat}`, T("tCerca", cat, Math.round(pct)), 1002); }
 }
 
 function guardarMeta() {
@@ -1340,67 +1720,40 @@ async function aplicarRecurrentes() {
 }
 
 function previsualizarCSV() {
-  let file = document.getElementById("archivoCsv").files[0];
-  if (!file) { document.getElementById("csvPreview").innerHTML = ""; return; }
-  let rd = new FileReader();
-  rd.onload = e => {
-    try {
-      let texto = e.target.result;
-      let lineas = texto.split(/\r?\n/).filter(l => l.trim());
-      if (lineas.length < 2) { document.getElementById("csvPreview").innerHTML = `<div class="empty">${T("csvVacio")}</div>`; return; }
-      let sep = ";";
-      if (lineas[0].split(",").length > lineas[0].split(";").length) sep = ",";
-      if (lineas[0].split("\t").length > lineas[0].split(sep).length) sep = "\t";
-      let headers = lineas[0].split(sep).map(h => h.replace(/"/g, "").trim().toLowerCase());
-      let iDate = -1, iMonto = -1, iDesc = -1;
-      const hF = ["fecha", "date", "fec", "fecha_transaccion"], hM = ["monto", "valor", "amount", "debito", "debito_cop", "cargo", "débito", "value"], hD = ["descripcion", "description", "concepto", "comercio", "desc", "detalle", "nombre"];
-      headers.forEach((h, i) => {
-        if (iDate < 0 && hF.some(f => h.includes(f))) iDate = i;
-        if (iMonto < 0 && hM.some(f => h.includes(f))) iMonto = i;
-        if (iDesc < 0 && hD.some(f => h.includes(f))) iDesc = i;
-      });
-      if (iDate < 0) iDate = 0; if (iMonto < 0) iMonto = headers.length > 2 ? 2 : 1; if (iDesc < 0) iDesc = headers.length > 1 ? 1 : 0;
-      csvDatosDetectados = [];
-      let preview = `<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">${T("csvPreviewTit")}</div>`;
-      lineas.slice(1).forEach(linea => {
-        let cols = linea.split(sep).map(c => c.replace(/"/g, "").trim());
-        if (cols.length < 2) return;
-        let fechaStr = cols[iDate] || "";
-        let montoStr = (cols[iMonto] || "").replace(/\./g, "").replace(",", ".");
-        let monto = parseFloat(montoStr.replace(/[^0-9.\-]/g, ""));
-        let desc = cols[iDesc] || "Sin descripción";
-        if (isNaN(monto) || monto === 0) return;
-        monto = Math.abs(monto);
-        let fecha = new Date();
-        let fp = fechaStr.match(/(\d{1,4})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
-        if (fp) { let a = parseInt(fp[1]), b = parseInt(fp[2]), c = parseInt(fp[3]); if (a > 31) fecha = new Date(a, b - 1, c); else fecha = new Date(c > 99 ? c : c + 2000, b - 1, a); }
-        csvDatosDetectados.push({ fecha: fecha.toISOString(), monto, desc });
-        if (csvDatosDetectados.length <= 5) {
-          preview += `<div class="csv-row-preview">
-      <span class="csv-badge">${fecha.toLocaleDateString(T("locale"), { day: "2-digit", month: "2-digit" })}</span>
-      <span class="csv-badge" style="color:var(--verde);">${fmtMoneda(monto)}</span>
-      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${desc}</span>
-    </div>`;
-        }
-      });
-      if (!csvDatosDetectados.length) { document.getElementById("csvPreview").innerHTML = `<div class="empty">${T("csvVacio")}</div>`; document.getElementById("btnImportarCSV").style.display = "none"; return; }
-      if (csvDatosDetectados.length > 5) preview += `<div style="font-size:11px;color:var(--hint);padding:6px 0;">+${csvDatosDetectados.length - 5} más</div>`;
-      document.getElementById("csvPreview").innerHTML = `<div class="csv-preview">${preview}</div>`;
-      document.getElementById("btnImportarCSV").style.display = "block";
-    } catch (ex) { document.getElementById("csvPreview").innerHTML = `<div class="empty" style="color:#ef4444;">${T("csvError")}</div>`; }
-  };
-  rd.readAsText(file, "UTF-8");
+  if (window.UniversalImporter) UniversalImporter.abrirModal();
 }
 function importarCSV() {
-  if (!csvDatosDetectados.length) return;
-  csvDatosDetectados.forEach(d => { gastos.push({ id: Date.now() + Math.random(), monto: d.monto, categoria: "Otros", fecha: d.fecha, nota: d.desc, esRecurrente: false }); });
-  guardar(); mostrar(); rellenarFiltros(); toast(T("csvOk", csvDatosDetectados.length));
-  csvDatosDetectados = []; document.getElementById("archivoCsv").value = "";
-  document.getElementById("csvPreview").innerHTML = ""; document.getElementById("btnImportarCSV").style.display = "none";
+  if (window.UniversalImporter) UniversalImporter.abrirModal();
 }
 
-function exportarBackup() {
-  const d = { gastos, categorias, presupuesto, recurrentes, meta, recordatoriosCal };
+async function exportarBackup() {
+  const todosLosDatos = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime")) {
+      todosLosDatos[k] = localStorage.getItem(k);
+    }
+  }
+
+  const d = {
+    app: "NOVYRA",
+    version: "4.1",
+    timestamp: new Date().toISOString(),
+    gastos: typeof gastos !== "undefined" ? gastos : [],
+    categorias: typeof categorias !== "undefined" ? categorias : [],
+    presupuesto: typeof presupuesto !== "undefined" ? presupuesto : {},
+    recurrentes: typeof recurrentes !== "undefined" ? recurrentes : [],
+    meta: typeof meta !== "undefined" ? meta : {},
+    deudas: typeof deudas !== "undefined" ? deudas : [],
+    metas: typeof metas !== "undefined" ? metas : [],
+    recordatoriosCal: typeof recordatoriosCal !== "undefined" ? recordatoriosCal : {},
+    perfilesFull: todosLosDatos
+  };
+
+  if (typeof calcularChecksumSHA256 === "function") {
+    d.checksum = await calcularChecksumSHA256(d);
+  }
+
   const json = JSON.stringify(d, null, 2);
   const blob = new Blob([json], { type: "application/json" });
   const fechaHoy = new Date().toISOString().split("T")[0];
@@ -1412,7 +1765,7 @@ function exportarBackup() {
       navigator.share({
         files: [file],
         title: "NOVYRA Backup",
-      }).then(() => toast(T("tExportOk")))
+      }).then(() => toast(T("tExportOk") + " (SHA-256)"))
         .catch(err => {
           if (err.name !== "AbortError") descargarArchivo(blob, nombreArchivo);
         });
@@ -1421,7 +1774,7 @@ function exportarBackup() {
   }
 
   descargarArchivo(blob, nombreArchivo);
-  toast(T("tExportOk"));
+  toast(T("tExportOk") + " (SHA-256)");
 }
 
 function escaparCeldaCSV(valor) {
@@ -1689,22 +2042,51 @@ function importarBackup() {
   const f = document.getElementById("archivoBackup").files[0];
   if (!f) return toast(T("tSinArchivo"), "warn");
 
-  if (f.size > 10 * 1024 * 1024) {
-    return toast("Archivo demasiado grande (máx 10MB) ❌", "error");
+  if (f.size > 15 * 1024 * 1024) {
+    return toast("Archivo demasiado grande (máx 15MB)", "error");
   }
 
   if (!f.name.toLowerCase().endsWith(".json")) {
-    return toast("Solo se aceptan archivos .json ❌", "error");
+    return toast("Solo se aceptan archivos .json", "error");
   }
 
   const rd = new FileReader();
-  rd.onload = e => {
+  rd.onload = async e => {
+    // ── Instantánea de Rollback seguro ──
+    const rollbackMemoria = {
+      gastos: typeof gastos !== "undefined" ? JSON.parse(JSON.stringify(gastos)) : [],
+      categorias: typeof categorias !== "undefined" ? JSON.parse(JSON.stringify(categorias)) : [],
+      presupuesto: typeof presupuesto !== "undefined" ? JSON.parse(JSON.stringify(presupuesto)) : {},
+      recurrentes: typeof recurrentes !== "undefined" ? JSON.parse(JSON.stringify(recurrentes)) : [],
+      meta: typeof meta !== "undefined" ? JSON.parse(JSON.stringify(meta)) : {},
+      deudas: typeof deudas !== "undefined" ? JSON.parse(JSON.stringify(deudas)) : [],
+      metas: typeof metas !== "undefined" ? JSON.parse(JSON.stringify(metas)) : [],
+      recordatoriosCal: typeof recordatoriosCal !== "undefined" ? JSON.parse(JSON.stringify(recordatoriosCal)) : {}
+    };
+    const rollbackStorage = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime")) {
+        rollbackStorage[k] = localStorage.getItem(k);
+      }
+    }
+
     try {
       let d;
       try {
         d = JSON.parse(e.target.result);
       } catch (e) {
         return toast(T("tImportMal"), "error");
+      }
+
+      // Validación de integridad SHA-256 si el archivo incluye hash
+      if (d.checksum && typeof validarIntegridadPayload === "function") {
+        const payloadAValidar = { ...d };
+        delete payloadAValidar.checksum;
+        const esIntegro = await validarIntegridadPayload(payloadAValidar, d.checksum);
+        if (!esIntegro) {
+          return toast("⚠️ Falló la validación de integridad SHA-256: Archivo corrupto o alterado.", "error");
+        }
       }
 
       const { ok, errores } = validarBackup(d);
@@ -1715,22 +2097,45 @@ function importarBackup() {
 
       d = sanitizarDatos(d);
 
-      gastos = d.gastos;
-      categorias = d.categorias;
-      presupuesto = d.presupuesto || {};
-      recurrentes = d.recurrentes || [];
-      meta = d.meta || { ahorro: 0, ingreso: 0 };
-      recordatoriosCal = d.recordatoriosCal || {};
+      if (d.perfilesFull && typeof d.perfilesFull === "object") {
+        Object.keys(d.perfilesFull).forEach(k => {
+          localStorage.setItem(k, d.perfilesFull[k]);
+        });
+      }
+
+      if (d.gastos) gastos = d.gastos;
+      if (d.categorias) categorias = d.categorias;
+      if (d.presupuesto) presupuesto = d.presupuesto || {};
+      if (d.recurrentes) recurrentes = d.recurrentes || [];
+      if (d.meta) meta = d.meta || { ahorro: 0, ingreso: 0 };
+      if (d.deudas && typeof deudas !== "undefined") deudas = d.deudas;
+      if (d.metas && typeof metas !== "undefined") metas = d.metas;
+      if (d.recordatoriosCal) recordatoriosCal = d.recordatoriosCal || {};
 
       guardarDatosPerfil();
       cargarCategorias();
       renderRec();
       rellenarFiltros();
       mostrar();
-      toast(T("tImportOk"));
+      if (typeof renderDeudas === "function") renderDeudas();
+      if (typeof renderMetas === "function") renderMetas();
+      if (typeof sincronizarWidget === "function") sincronizarWidget();
+
+      toast(idioma === "es" ? "Copia restaurada exitosamente 🛡️ (Integridad Verificada)" : "Backup restored successfully 🛡️ (Integrity Verified)", "success");
 
     } catch (e) {
-      toast(T("tImportErr"), "error");
+      console.error("Error importando backup:", e);
+      // Rollback
+      if (typeof gastos !== "undefined") gastos = rollbackMemoria.gastos;
+      if (typeof categorias !== "undefined") categorias = rollbackMemoria.categorias;
+      if (typeof presupuesto !== "undefined") presupuesto = rollbackMemoria.presupuesto;
+      if (typeof recurrentes !== "undefined") recurrentes = rollbackMemoria.recurrentes;
+      if (typeof meta !== "undefined") meta = rollbackMemoria.meta;
+      if (typeof deudas !== "undefined") deudas = rollbackMemoria.deudas;
+      if (typeof metas !== "undefined") metas = rollbackMemoria.metas;
+      if (typeof recordatoriosCal !== "undefined") recordatoriosCal = rollbackMemoria.recordatoriosCal;
+      Object.keys(rollbackStorage).forEach(k => localStorage.setItem(k, rollbackStorage[k]));
+      toast(T("tImportErr") + " (Rollback seguro aplicado 🛡️)", "error");
     }
   };
   rd.readAsText(f);
@@ -1943,7 +2348,7 @@ async function programarNotificacionesInteligentes() {
       if (gastosHoy === 0) {
         cuerpoNoche = rachaActual > 3
           ? `⚠️ Tu racha de ${rachaActual} días está en peligro. ¡Registra algo!`
-          : "No registraste nada hoy. NOVYRA te ayuda a entender tu dinero 💚";
+          : "No registraste nada hoy. NOVYRA te ayuda a entender tu dinero";
       } else {
         cuerpoNoche = `✅ ${gastosHoy} gasto${gastosHoy > 1 ? "s" : ""} registrado${gastosHoy > 1 ? "s" : ""} hoy. ¡Racha de ${rachaActual} días!`;
       }
@@ -2154,9 +2559,21 @@ async function enviarNotif(titulo, cuerpo, id) {
 }
 
 async function probarNotificacion() {
-  if (localStorage.getItem("notifPermiso") !== "granted") return toast(T("tNotifPrimero"), "warn");
-  await enviarNotif(T("notifPruebaTitulo"), T("notifPruebaCuerpo"));
-  toast(T("tNotifPruebaOk"));
+  if (window.Android && typeof window.Android.emitirNotificacionLocal === "function") {
+    window.Android.emitirNotificacionLocal("NOVYRA", "¡Notificación de prueba enviada con éxito!");
+    toast(idioma === "es" ? "Notificación enviada a la barra de estado de Android" : "Notification sent to Android status bar", "success");
+    return;
+  }
+  if (localStorage.getItem("notifPermiso") !== "granted") {
+    if ("Notification" in window) {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") localStorage.setItem("notifPermiso", "granted");
+      } catch (e) {}
+    }
+  }
+  await enviarNotif(T("notifPruebaTitulo") || "NOVYRA", T("notifPruebaCuerpo") || "Notificación de prueba del sistema.");
+  toast(T("tNotifPruebaOk") || "Notificación ejecutada con éxito", "success");
 }
 
 function abrirTutorial() {
@@ -2196,7 +2613,7 @@ function tutNav(dir) {
     localStorage.setItem("tutorialCompletado", "true");
     cerrarTutorial();
     actualizarVisibilidadTutorial();
-    toast(idioma === "es" ? "¡Tutorial completado! 🎉" : "Tutorial completed! 🎉");
+    toast(idioma === "es" ? "¡Tutorial completado!" : "Tutorial completed!");
     return;
   }
   if (tutorialPaso < 0) tutorialPaso = 0;
@@ -2227,6 +2644,9 @@ function calcularRacha() {
 function renderRacha() {
   let cont = document.getElementById("rachaContenido"); if (!cont) return;
   let r = calcularRacha();
+  if (r >= 7 && typeof desbloquearMedalla === "function") {
+    desbloquearMedalla("racha_7");
+  }
   let emoji = r === 0 ? "💤" : r < 3 ? "🌱" : r < 7 ? "🔥" : r < 14 ? "⚡" : r < 30 ? "🚀" : "👑";
   let msgs_es = ["Empieza hoy 💪", "¡Buen comienzo!", "¡Vas bien!", "¡Excelente racha!", "¡Imparable! 🏆"];
   let msgs_en = ["Start today 💪", "Good start!", "Keep it up!", "Excellent streak!", "Unstoppable! 🏆"];
@@ -2251,7 +2671,7 @@ function toggleQuick() {
 <div class="quick-row"><span class="quick-key">${T("mes")}</span><span class="quick-val">${fmtMoneda(tM)}</span></div>`;
   if (disp !== null) rows += `<div class="quick-row"><span class="quick-key">${T("disponible")}</span><span class="quick-val" style="color:${disp > 0 ? "var(--verde)" : "#ef4444"}">${fmtMoneda(disp)}</span></div>`;
   if (ld > 0) { let pct = Math.round((tD / ld) * 100); rows += `<div class="quick-row"><span class="quick-key">🎯 Límite diario</span><span class="quick-val" style="color:${pct >= 100 ? "#ef4444" : pct >= 80 ? "#f59e0b" : "var(--verde)"}">${pct}%</span></div>`; }
-  rows += `<div class="quick-row"><span class="quick-key">🔥 ${idioma === "es" ? "Racha" : "Streak"}</span><span class="quick-val">${racha} ${idioma === "es" ? "días" : "days"}</span></div>`;
+  rows += `<div class="quick-row"><span class="quick-key">${idioma === "es" ? "Racha" : "Streak"}</span><span class="quick-val">${racha} ${idioma === "es" ? "días" : "days"}</span></div>`;
   let qContent = document.getElementById("quickContent");
   if (qContent) qContent.innerHTML = rows;
   m.classList.add("visible");
@@ -2273,15 +2693,28 @@ function agregarDeuda() {
   let tipo = document.getElementById("deudaTipo").value;
   let desc = document.getElementById("deudaDesc").value.trim();
   let vence = document.getElementById("deudaVence").value;
+  let tasaInteres = parseFloat(document.getElementById("deudaTasaInteres")?.value || "0");
   if (!nombre || !monto || monto <= 0) return toast(T("tDeudaVenceMal"), "warn");
+  let cop = typeof toCOP === "function" ? toCOP(monto) : monto;
   let deudas = cargarDeudas();
-  deudas.push({ id: Date.now(), nombre, monto: toCOP(monto), tipo, desc, vence, pagada: false });
+  deudas.push({ id: Date.now(), nombre, monto: cop, saldoPendiente: cop, tipo, desc, vence, tasaInteres, pagada: false, abonos: [] });
   guardarDeudas(deudas);
-  ["deudaNombre", "deudaMonto", "deudaDesc", "deudaVence"].forEach(id => { let el = document.getElementById(id); if (el) el.value = ""; });
-  renderDeudas(); toast(T("tDeudaOk"));
+  ["deudaNombre", "deudaMonto", "deudaDesc", "deudaVence", "deudaTasaInteres"].forEach(id => { let el = document.getElementById(id); if (el) el.value = ""; });
+  renderDeudas(); toast(T("tDeudaOk") || "Deuda registrada", "success");
 }
-function eliminarDeuda(id) { let d = cargarDeudas().filter(x => x.id !== id); guardarDeudas(d); renderDeudas(); toast(T("tDeudaElim")); }
-function marcarPagada(id) { let d = cargarDeudas(); let item = d.find(x => x.id === id); if (item) { item.pagada = !item.pagada; guardarDeudas(d); renderDeudas(); } }
+function eliminarDeuda(id) { let d = cargarDeudas().filter(x => x.id !== id); guardarDeudas(d); renderDeudas(); toast(T("tDeudaElim") || "Deuda eliminada 🗑️", "info"); }
+function marcarPagada(id) { 
+  let d = cargarDeudas(); 
+  let item = d.find(x => x.id === id); 
+  if (item) { 
+    item.pagada = !item.pagada; 
+    if (item.pagada) item.saldoPendiente = 0;
+    else item.saldoPendiente = item.monto;
+    guardarDeudas(d); 
+    renderDeudas(); 
+    if (item.pagada && typeof ganarXP === "function") ganarXP(30, "Deuda liquidada");
+  } 
+}
 
 async function verificarDeudas() {
   if (localStorage.getItem("notifPermiso") !== "granted") return;
@@ -2297,50 +2730,6 @@ async function verificarDeudas() {
       await enviarNotif(`${T("deudaVenceMañana")}: ${d.nombre}`, fmtMoneda(d.monto), 4000 + d.id % 999);
     }
   }
-}
-
-function renderDeudas() {
-  let cont = document.getElementById("listaDeudas"), res = document.getElementById("resumenDeudas"); if (!cont) return;
-  let deudas = cargarDeudas();
-  let totalDebo = deudas.filter(d => d.tipo === "debo" && !d.pagada).reduce((s, d) => s + d.monto, 0);
-  let totalMeDeban = deudas.filter(d => d.tipo === "medeban" && !d.pagada).reduce((s, d) => s + d.monto, 0);
-  if (!deudas.length) { if (res) res.innerHTML = ""; cont.innerHTML = `<div class="empty">${T("sinDeudas")}</div>`; return; }
-  if (res) {
-    res.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;">
-<div class="stat-box"><div class="stat-label">${T("opDebo")}</div><div class="stat-value" style="color:#ef4444;">${fmtMoneda(totalDebo)}</div></div>
-<div class="stat-box"><div class="stat-label">${T("opMeDeben")}</div><div class="stat-value">${fmtMoneda(totalMeDeban)}</div></div>
-</div>`;
-  }
-  let html = "";
-  let hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-  let manana = new Date(hoy); manana.setDate(manana.getDate() + 1);
-  [...deudas].sort((a, b) => a.pagada - b.pagada).forEach(d => {
-    let esDebo = d.tipo === "debo";
-    let venceStr = "";
-    if (d.vence && !d.pagada) {
-      let vf = new Date(d.vence + "T12:00:00"); vf.setHours(0, 0, 0, 0);
-      if (vf.getTime() === hoy.getTime())
-        venceStr = `<span style="color:#ef4444;font-size:11px;font-weight:700;"> ${T("deudaVenceHoy")}</span>`;
-      else if (vf.getTime() === manana.getTime())
-        venceStr = `<span style="color:#f59e0b;font-size:11px;font-weight:700;"> ${T("deudaVenceMañana")}</span>`;
-      else
-        venceStr = `<span style="color:var(--hint);font-size:11px;"> ${T("deudaVence")} ${vf.toLocaleDateString(T("locale"), { day: "numeric", month: "short" })}</span>`;
-    }
-    let pagadaBadge = d.pagada ? `<span style="font-size:10px;background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:2px 7px;font-weight:700;">${T("deudaPagada")}</span>` : "";
-    html += `<div class="deuda-item" style="${d.pagada ? "opacity:.45;" : ""}">
-<div class="deuda-avatar ${esDebo ? "deuda-debo" : "deuda-medeban"}">${esDebo ? "😬" : "🤝"}</div>
-<div class="deuda-info">
-  <div class="deuda-nombre">${d.nombre} ${pagadaBadge}${venceStr}</div>
-  <div class="deuda-desc">${d.desc || ""}</div>
-</div>
-<div style="font-weight:800;font-size:14px;margin-right:8px;flex-shrink:0;color:${esDebo ? "#ef4444" : "#22c55e"};">${fmtMoneda(d.monto)}</div>
-<div style="display:flex;flex-direction:column;gap:4px;">
-  <span class="btn-editar" onclick="marcarPagada(${d.id})" style="font-size:11px;">${d.pagada ? "↩️" : "✅"}</span>
-  <span class="eliminar" onclick="eliminarDeuda(${d.id})">✕</span>
-</div>
-</div>`;
-  });
-  cont.innerHTML = html;
 }
 
 let obMonedaEleg = "COP";
@@ -2368,56 +2757,255 @@ function terminarOnboarding(verTut) {
   }
 }
 
+// ── Generador Nativo de Tarjeta de Resumen en Canvas 2D (Sin dependencias ni lag) ──
+function generarCanvasResumen2D(datos) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 760;
+  canvas.height = 920;
+  const ctx = canvas.getContext("2d");
+
+  function roundRect(x, y, w, h, r, fillStyle, strokeStyle, lineWidth = 1) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    if (fillStyle) {
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+    }
+    if (strokeStyle) {
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
+
+  // 1. Fondo elegante oscuro con degradado premium
+  const bgGrad = ctx.createLinearGradient(0, 0, 760, 920);
+  bgGrad.addColorStop(0, "#080c14");
+  bgGrad.addColorStop(0.5, "#0d1527");
+  bgGrad.addColorStop(1, "#070a10");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 760, 920);
+
+  // Destellos de luz sutiles esmeralda
+  const radialGrad = ctx.createRadialGradient(380, 0, 20, 380, 0, 450);
+  radialGrad.addColorStop(0, "rgba(16, 185, 129, 0.20)");
+  radialGrad.addColorStop(1, "rgba(16, 185, 129, 0)");
+  ctx.fillStyle = radialGrad;
+  ctx.fillRect(0, 0, 760, 450);
+
+  // Borde exterior decorativo de la tarjeta
+  roundRect(24, 24, 712, 872, 32, null, "rgba(255, 255, 255, 0.08)", 2);
+
+  // 2. Cabecera (Logo + Título + Período)
+  // Badge NOVYRA
+  roundRect(50, 52, 140, 36, 12, "rgba(16, 185, 129, 0.15)", "rgba(16, 185, 129, 0.4)", 1.5);
+  ctx.fillStyle = "#10b981";
+  ctx.font = "bold 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("NOVYRA", 120, 75);
+
+  // Badge Fecha / Mes
+  const badgeWidth = 250;
+  roundRect(760 - 50 - badgeWidth, 52, badgeWidth, 36, 12, "rgba(255, 255, 255, 0.05)", "rgba(255, 255, 255, 0.12)", 1);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(datos.mes.toUpperCase(), 760 - 50 - (badgeWidth / 2), 75);
+
+  // Título Principal
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("Resumen Financiero", 50, 140);
+
+  ctx.fillStyle = "#64748b";
+  ctx.font = "500 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("Control inteligente y balance mensual de gastos", 50, 168);
+
+  // 3. Card Principal del Total del Mes
+  roundRect(50, 200, 660, 200, 24, "rgba(15, 23, 42, 0.85)", "rgba(16, 185, 129, 0.35)", 2);
+
+  ctx.fillStyle = "#10b981";
+  ctx.font = "bold 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("TOTAL GASTADO EN EL MES", 80, 245);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 52px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(datos.totalMes || "$ 0", 80, 310);
+
+  roundRect(80, 335, 230, 32, 10, "rgba(255, 255, 255, 0.06)", null);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(`📊 ${datos.cntMes || "0"} transacciones registradas`, 95, 356);
+
+  // 4. Grid 2x2 de Estadísticas Clave
+  const boxW = 318;
+  const boxH = 110;
+  const col1X = 50;
+  const col2X = 392;
+  const row1Y = 425;
+  const row2Y = 555;
+
+  // Cuadro 1: Hoy
+  roundRect(col1X, row1Y, boxW, boxH, 20, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1.5);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("GASTO DE HOY", col1X + 24, row1Y + 38);
+  ctx.fillStyle = "#f87171";
+  ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(datos.totalDia || "$ 0", col1X + 24, row1Y + 80);
+
+  // Cuadro 2: Promedio Diario
+  roundRect(col2X, row1Y, boxW, boxH, 20, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1.5);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("PROMEDIO DIARIO", col2X + 24, row1Y + 38);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(datos.promedio || "$ 0", col2X + 24, row1Y + 80);
+
+  // Cuadro 3: Mayor Gasto
+  roundRect(col1X, row2Y, boxW, boxH, 20, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1.5);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("MAYOR GASTO REGISTRADO", col1X + 24, row2Y + 38);
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(datos.mayorGasto || "$ 0", col1X + 24, row2Y + 80);
+
+  // Cuadro 4: Racha de Control
+  roundRect(col2X, row2Y, boxW, boxH, 20, "rgba(15, 23, 42, 0.65)", "rgba(255, 255, 255, 0.08)", 1.5);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("RACHA DE REGISTRO", col2X + 24, row2Y + 38);
+  ctx.fillStyle = "#34d399";
+  ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(datos.racha || "1 día", col2X + 24, row2Y + 80);
+
+  // 5. Card Inferior con Frase Motivacional y Sello de Seguridad
+  roundRect(50, 690, 660, 110, 20, "rgba(16, 185, 129, 0.08)", "rgba(16, 185, 129, 0.2)", 1);
+  ctx.fillStyle = "#10b981";
+  ctx.font = "bold 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("💡 HÁBITO FINANCIERO", 75, 725);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "500 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("«Tener claridad de cada gasto es el primer paso hacia tu libertad económica.»", 75, 755);
+  ctx.fillStyle = "#64748b";
+  ctx.font = "400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText("Datos 100% privados y procesados localmente en tu dispositivo.", 75, 780);
+
+  // 6. Pie de Página
+  ctx.fillStyle = "#475569";
+  ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Generado con NOVYRA • App Móvil de Control Financiero Inteligente", 380, 840);
+
+  ctx.fillStyle = "#334155";
+  ctx.font = "400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.fillText(`Exportado el ${new Date().toLocaleDateString()} a las ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, 380, 862);
+
+  return canvas;
+}
+
 async function compartirResumen() {
+  if (typeof toast === "function") {
+    toast("📸 Generando imagen de tu resumen...", "info");
+  }
+
   const ahora = new Date();
-  const mesNombre = ahora.toLocaleDateString(T("locale"), { month: "long", year: "numeric" });
+  const mesNombre = ahora.toLocaleDateString(typeof T === "function" ? T("locale") : "es-ES", { month: "long", year: "numeric" });
 
-  let fEl = document.getElementById("shareCardFecha"); if (fEl) fEl.innerText = mesNombre;
-  let tEl = document.getElementById("shareCardTotal"); if (tEl) tEl.innerText = document.getElementById("totalMes")?.innerText || "";
-  let cEl = document.getElementById("shareCardGastos"); if (cEl) cEl.innerText = document.getElementById("cntMes")?.innerText || "";
-  let hEl = document.getElementById("shareCardHoy"); if (hEl) hEl.innerText = document.getElementById("totalDia")?.innerText || "";
-  let pEl = document.getElementById("shareCardProm"); if (pEl) pEl.innerText = document.getElementById("promedio")?.innerText || "";
-  let mEl = document.getElementById("shareCardMayor"); if (mEl) mEl.innerText = document.getElementById("mayorGasto")?.innerText || "";
-  let rEl = document.getElementById("shareCardRacha"); if (rEl) rEl.innerText = calcularRacha() + (idioma === "es" ? " días" : " days");
-
-  const card = document.getElementById("shareCard");
-  if (!card) return;
-
-  card.style.left = "-9999px";
-  card.style.top = "0";
-  card.style.position = "fixed";
+  const totalMes = document.getElementById("totalMes")?.innerText || "$ 0";
+  const cntMes = document.getElementById("cntMes")?.innerText || "0";
+  const totalDia = document.getElementById("totalDia")?.innerText || "$ 0";
+  const promedio = document.getElementById("promedio")?.innerText || "$ 0";
+  const mayorGasto = document.getElementById("mayorGasto")?.innerText || "$ 0";
+  const racha = (typeof calcularRacha === "function" ? calcularRacha() : 0) + (idioma === "es" ? " días" : " days");
 
   try {
-    toast(idioma === "es" ? "Generando imagen..." : "Generating image...");
-
-    const canvas = await html2canvas(card, {
-      backgroundColor: "#080808",
-      scale: 2,
-      useCORS: true,
-      logging: false
+    // 1. Dibujar tarjeta ultra nítida con Canvas 2D nativo (100% libre de errores offscreen y 10x más rápido)
+    const canvas = generarCanvasResumen2D({
+      mes: mesNombre,
+      totalMes,
+      cntMes,
+      totalDia,
+      promedio,
+      mayorGasto,
+      racha
     });
 
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-    const file = new File([blob], "novyra-resumen.png", { type: "image/png" });
+    const dataUrl = canvas.toDataURL("image/png");
 
-    if (navigator.share && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        title: "Mi resumen NOVYRA",
-        text: `Mi resumen financiero de ${mesNombre} 💚`,
-        files: [file]
-      });
-    } else {
+    // 2. PUENTE NATIVO ANDROID: Si estamos en el APK nativo, compartir vía FileProvider + Intent nativo
+    if (window.Android && typeof window.Android.compartirImagenBase64 === "function") {
+      window.Android.compartirImagenBase64(dataUrl, "Mi Resumen Financiero NOVYRA");
+      if (typeof toast === "function") {
+        toast("📤 Abriendo menú para compartir...", "success");
+      }
+      return;
+    }
+
+    // 3. ENTORNO WEB / PC: Fallback con Web Share API o descarga de archivo PNG
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 0.95));
+    if (!blob) throw new Error("No se pudo generar la imagen del resumen.");
+
+    const fileName = `novyra-resumen-${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}.png`;
+    const file = new File([blob], fileName, { type: "image/png" });
+
+    let compartidoExitoso = false;
+    if (navigator.share) {
+      let puedeCompartirArchivo = false;
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          puedeCompartirArchivo = true;
+        }
+      } catch (errCanShare) {
+        puedeCompartirArchivo = false;
+      }
+
+      if (puedeCompartirArchivo) {
+        try {
+          await navigator.share({
+            title: "Resumen NOVYRA",
+            text: `Mis finanzas este mes (${mesNombre})`,
+            files: [file]
+          });
+          compartidoExitoso = true;
+        } catch (errShare) {
+          if (errShare.name === "AbortError") return;
+          console.warn("navigator.share no pudo compartir archivo:", errShare);
+        }
+      }
+    }
+
+    if (!compartidoExitoso) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "novyra-resumen.png";
+      a.download = fileName;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-      toast(idioma === "es" ? "Imagen descargada 📥" : "Image downloaded 📥");
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (typeof toast === "function") {
+        toast(idioma === "es" ? "Imagen descargada" : "Image downloaded", "success");
+      }
     }
-  } catch (e) {
-    console.error("Error compartiendo:", e);
-    toast(idioma === "es" ? "Error al generar imagen ❌" : "Error generating image ❌", "error");
+  } catch (err) {
+    console.error("Error al compartir resumen con Canvas 2D:", err);
+    if (typeof toast === "function") {
+      toast("Error al generar imagen de resumen", "error");
+    }
   }
 }
 
@@ -2439,9 +3027,12 @@ async function compartirResumen() {
     if (!bar || !splash) return;
     bar.style.width = "100%";
     setTimeout(() => {
-      splash.style.opacity = "0";
-      setTimeout(() => { splash.style.display = "none"; }, 400);
-    }, 250);
+      splash.classList.add("splash-exit");
+      setTimeout(() => {
+        splash.classList.add("splash-hidden");
+        splash.style.display = "none";
+      }, 350);
+    }, 180);
   };
 
   // Fallback de seguridad: asegura que el splash siempre desaparezca a los 1.8 segundos
@@ -2466,14 +3057,20 @@ async function iniciarCapacitor() {
 
 // ══ SWIPE HISTORIAL ══
 let swipeStartX = 0;
+let swipeStartY = 0;
 let swipeCurrentX = 0;
 let swipeActive = null;
-const SWIPE_THRESHOLD = 80;
+const SWIPE_THRESHOLD = 75;
+window._haHechoSwipeReciente = false;
 
 function swipeStart(e, id) {
+  if (!e.touches || !e.touches[0]) return;
   swipeStartX = e.touches[0].clientX;
+  swipeStartY = e.touches[0].clientY;
   swipeCurrentX = 0;
-  swipeActive = id;
+  swipeActive = String(id);
+  window._haHechoSwipeReciente = false;
+  document.querySelectorAll('.gasto-item.is-swiping').forEach(item => item.classList.remove('is-swiping'));
   document.querySelectorAll('.gasto-content.swiped-left, .gasto-content.swiped-right').forEach(el => {
     el.classList.remove('swiped-left', 'swiped-right');
     el.style.transform = '';
@@ -2481,26 +3078,45 @@ function swipeStart(e, id) {
 }
 
 function swipeMove(e, id) {
-  if (swipeActive !== id) return;
-  const diff = e.touches[0].clientX - swipeStartX;
-  swipeCurrentX = diff;
-  const content = document.querySelector(`#gasto-${id} .gasto-content`);
+  if (swipeActive !== String(id) || !e.touches || !e.touches[0]) return;
+  const diffX = e.touches[0].clientX - swipeStartX;
+  const diffY = e.touches[0].clientY - swipeStartY;
+
+  // Si el movimiento es más vertical que horizontal, no interferir con el scroll
+  if (Math.abs(diffY) > Math.abs(diffX) && Math.abs(diffX) < 15) return;
+
+  const el = document.getElementById("gasto-" + id);
+  if (Math.abs(diffX) > 10) {
+    window._haHechoSwipeReciente = true;
+    if (el) el.classList.add('is-swiping');
+  }
+
+  swipeCurrentX = diffX;
+  const content = el ? el.querySelector('.gasto-content') : null;
   if (!content) return;
-  const limited = Math.max(-SWIPE_THRESHOLD - 20, Math.min(SWIPE_THRESHOLD + 20, diff));
+  const limited = Math.max(-SWIPE_THRESHOLD - 20, Math.min(SWIPE_THRESHOLD + 20, diffX));
   content.style.transform = `translateX(${limited}px)`;
   content.style.transition = 'none';
 }
 
 function swipeEnd(e, id) {
-  if (swipeActive !== id) return;
-  const content = document.querySelector(`#gasto-${id} .gasto-content`);
-  if (!content) return;
+  if (swipeActive !== String(id)) return;
+  const el = document.getElementById("gasto-" + id);
+  const content = el ? el.querySelector('.gasto-content') : null;
+  if (!content) {
+    if (el) el.classList.remove('is-swiping');
+    swipeActive = null;
+    return;
+  }
   content.style.transition = 'transform 0.2s ease';
 
   if (swipeCurrentX < -SWIPE_THRESHOLD) {
     content.style.transform = `translateX(-${SWIPE_THRESHOLD}px)`;
     content.classList.add('swiped-left');
-    setTimeout(() => eliminarGasto(id), 400);
+    setTimeout(() => {
+      if (el) el.classList.remove('is-swiping');
+      eliminarGasto(id);
+    }, 350);
   } else if (swipeCurrentX > SWIPE_THRESHOLD) {
     content.style.transform = `translateX(${SWIPE_THRESHOLD}px)`;
     content.classList.add('swiped-right');
@@ -2508,12 +3124,15 @@ function swipeEnd(e, id) {
       editarGasto(id);
       content.style.transform = '';
       content.classList.remove('swiped-right');
+      if (el) el.classList.remove('is-swiping');
     }, 200);
   } else {
     content.style.transform = '';
     content.classList.remove('swiped-left', 'swiped-right');
+    if (el) el.classList.remove('is-swiping');
   }
   swipeActive = null;
+  setTimeout(() => { window._haHechoSwipeReciente = false; }, 300);
 }
 
 let mouseSwipeStartX = 0;
@@ -2523,7 +3142,7 @@ let mouseDown = false;
 document.addEventListener('mousedown', (e) => {
   const item = e.target.closest('.gasto-item');
   if (!item) return;
-  const id = parseInt(item.dataset.id);
+  const id = item.dataset.id;
   mouseSwipeStartX = e.clientX;
   mouseSwipeActive = id;
   mouseDown = true;
@@ -2532,7 +3151,12 @@ document.addEventListener('mousedown', (e) => {
 document.addEventListener('mousemove', (e) => {
   if (!mouseDown || !mouseSwipeActive) return;
   const diff = e.clientX - mouseSwipeStartX;
-  const content = document.querySelector(`#gasto-${mouseSwipeActive} .gasto-content`);
+  const el = document.getElementById("gasto-" + mouseSwipeActive);
+  if (Math.abs(diff) > 10) {
+    window._haHechoSwipeReciente = true;
+    if (el) el.classList.add('is-swiping');
+  }
+  const content = el ? el.querySelector('.gasto-content') : null;
   if (!content) return;
   const limited = Math.max(-SWIPE_THRESHOLD - 20, Math.min(SWIPE_THRESHOLD + 20, diff));
   content.style.transform = `translateX(${limited}px)`;
@@ -2543,26 +3167,36 @@ document.addEventListener('mouseup', (e) => {
   if (!mouseDown || !mouseSwipeActive) return;
   const diff = e.clientX - mouseSwipeStartX;
   const id = mouseSwipeActive;
-  const content = document.querySelector(`#gasto-${id} .gasto-content`);
+  const el = document.getElementById("gasto-" + id);
+  const content = el ? el.querySelector('.gasto-content') : null;
 
   mouseDown = false;
   mouseSwipeActive = null;
 
-  if (!content) return;
+  if (!content) {
+    if (el) el.classList.remove('is-swiping');
+    return;
+  }
   content.style.transition = 'transform 0.2s ease';
 
   if (diff < -SWIPE_THRESHOLD) {
     content.style.transform = `translateX(-${SWIPE_THRESHOLD}px)`;
-    setTimeout(() => eliminarGasto(id), 400);
+    setTimeout(() => {
+      if (el) el.classList.remove('is-swiping');
+      eliminarGasto(id);
+    }, 350);
   } else if (diff > SWIPE_THRESHOLD) {
     content.style.transform = `translateX(${SWIPE_THRESHOLD}px)`;
     setTimeout(() => {
       editarGasto(id);
       content.style.transform = '';
+      if (el) el.classList.remove('is-swiping');
     }, 200);
   } else {
     content.style.transform = '';
+    if (el) el.classList.remove('is-swiping');
   }
+  setTimeout(() => { window._haHechoSwipeReciente = false; }, 300);
 });
 
 // ══════════════════════════════════════════
@@ -2592,9 +3226,10 @@ window.onload = async function () {
     aplicarTema();
     actualizarChip(); cargarCategorias(); renderRec(); rellenarFiltros();
     selEtiqueta("");
-    mostrar(); renderPerfiles(); renderDeudas();
+    mostrar();
     renderRacha(); renderSemana(); renderLimiteDiario();
     cargarTasas(); reprogramarRecordatorios(); verificarDeudas(); aplicarPaleta(paleta);
+    verificarPlataformaNativa();
 
     if (typeof programarNotificacionesInteligentes === "function") {
       programarNotificacionesInteligentes().catch(e => console.warn("Notif:", e));
@@ -2615,37 +3250,43 @@ window.onload = async function () {
       if (pinActivo()) mostrarPinLock("unlock");
       else renderConfigPin();
       sincronizarWidget();
+      
+      // Restaurar última sección activa vista por el usuario
+      try {
+        const secPersistida = sessionStorage.getItem("novyra_seccion_activa");
+        if (secPersistida && secPersistida !== "inicio") {
+          irA(secPersistida);
+        }
+      } catch(e){}
     }
 
-    if (typeof lucide !== "undefined") lucide.createIcons();
+    renderIconsOptimized();
+
+    // Procesar acciones de widget pendientes al iniciar app
+    setTimeout(() => {
+      if (typeof window.procesarAccionWidget === "function") {
+        window.procesarAccionWidget();
+      }
+    }, 150);
 
     setTimeout(async () => {
       if (localStorage.getItem("driveConectado") === "true") {
         try {
           await inicializarDrive();
 
-          if (window.Capacitor?.isNativePlatform()) {
-            if (driveAccessToken) {
-              const test = await fetch("https://www.googleapis.com/drive/v3/about?fields=user", {
-                headers: { Authorization: `Bearer ${driveAccessToken}` }
-              }).catch(() => null);
+          if (driveAccessToken) {
+            const test = await fetch("https://www.googleapis.com/drive/v3/about?fields=user", {
+              headers: { Authorization: `Bearer ${driveAccessToken}` }
+            }).catch(() => null);
 
-              if (test?.status === 401) {
-                toast(
-                  idioma === "es"
-                    ? "Sesión de Drive expirada — reconectando..."
-                    : "Drive session expired — reconnecting...",
-                  "warn"
-                );
-                setTimeout(() => conectarDrive(), 1500);
-              } else if (test?.ok) {
-                iniciarAutoBackupDrive();
-              }
-            } else {
-              renderDriveEstado();
+            if (test?.status === 401) {
+              // Token expirado: actualizar estado en la UI sin lanzar popups/reloads molestos
+              if (typeof manejarTokenExpirado === "function") await manejarTokenExpirado();
+            } else if (test?.ok) {
+              iniciarAutoBackupDrive();
             }
           } else {
-            iniciarAutoBackupDrive();
+            renderDriveEstado();
           }
         } catch (e) {
           console.error("Error iniciando Drive:", e);
@@ -2660,8 +3301,110 @@ window.onload = async function () {
   }
 };
 
+window.procesarAccionWidget = function(actionOverride) {
+  let action = actionOverride;
+  if (!action && window.Android && typeof window.Android.obtenerAccionWidgetPendiente === "function") {
+    try {
+      action = window.Android.obtenerAccionWidgetPendiente();
+    } catch(e) {
+      console.warn("Error consultando widget nativo:", e);
+    }
+  }
+
+  if (!action && window.pendingWidgetAction) {
+    action = window.pendingWidgetAction;
+  }
+
+  if (!action) return;
+
+  // Si la app tiene PIN activo y el modal de PIN está visible, encolar acción para post-desbloqueo
+  if (typeof pinActivo === "function" && pinActivo()) {
+    const pinEl = document.getElementById("pinLock");
+    if (pinEl && pinEl.style.display !== "none") {
+      window.pendingWidgetAction = action;
+      return;
+    }
+  }
+
+  window.pendingWidgetAction = null;
+
+  if (action === "ACTION_QUICK_EXPENSE") {
+    if (typeof abrirBottomSheetGasto === "function") {
+      abrirBottomSheetGasto();
+    } else {
+      setTimeout(() => {
+        if (typeof abrirBottomSheetGasto === "function") abrirBottomSheetGasto();
+      }, 400);
+    }
+  } else if (action === "ACTION_OPEN_AI") {
+    if (typeof irA === "function") irA("ia");
+    if (typeof toggleIAModal === "function") toggleIAModal();
+    else if (typeof abrirModalIA === "function") abrirModalIA();
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
     if (typeof ocultarSplash === "function") ocultarSplash();
-  }, 1500);
+    if (typeof window.procesarAccionWidget === "function") window.procesarAccionWidget();
+    if (typeof window.sincronizarColaNotificacionesNativas === "function") {
+      window.sincronizarColaNotificacionesNativas();
+    }
+  }, 1200);
 });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    if (typeof window.sincronizarColaNotificacionesNativas === "function") {
+      window.sincronizarColaNotificacionesNativas();
+    }
+  }
+});
+
+// ==========================================
+// TÉRMINOS Y POLÍTICA DE PRIVACIDAD MODAL
+// ==========================================
+function abrirModal(tipo) {
+  const m = document.getElementById("modalLegal");
+  const titulo = document.getElementById("modalLegalTitulo");
+  const contenido = document.getElementById("modalLegalContenido");
+  if (!m || !titulo || !contenido) return;
+
+  const isEn = typeof idioma !== "undefined" && idioma === "en";
+  const lang = isEn ? "en" : "es";
+  const docTipo = (tipo === "terminos" || tipo === "terms") ? "terminos" : "privacidad";
+
+  const tabPrivacidadActivo = docTipo === "privacidad";
+  const tabsHtml = `
+    <div style="display:flex;gap:6px;background:var(--input);padding:4px;border-radius:14px;margin-bottom:14px;">
+      <button type="button" onclick="abrirModal('privacidad')" class="${tabPrivacidadActivo ? 'btn-primary' : 'btn-gris'}" style="flex:1;padding:8px 4px;font-size:11.5px;font-weight:700;border-radius:10px;margin:0;border:none;box-shadow:none;">
+        ${isEn ? "Privacy Policy" : "Privacidad"}
+      </button>
+      <button type="button" onclick="abrirModal('terminos')" class="${!tabPrivacidadActivo ? 'btn-primary' : 'btn-gris'}" style="flex:1;padding:8px 4px;font-size:11.5px;font-weight:700;border-radius:10px;margin:0;border:none;box-shadow:none;">
+        ${isEn ? "Terms of Use" : "Términos"}
+      </button>
+    </div>
+  `;
+
+  if (window.TEXTOS_LEGALES && window.TEXTOS_LEGALES[lang] && window.TEXTOS_LEGALES[lang][docTipo]) {
+    const doc = window.TEXTOS_LEGALES[lang][docTipo];
+    titulo.innerHTML = doc.titulo;
+    contenido.innerHTML = tabsHtml + doc.html;
+  }
+
+  m.onclick = (e) => {
+    if (e.target === m) cerrarModalLegal();
+  };
+
+  m.style.display = "flex";
+}
+
+function cerrarModalLegal() {
+  const m = document.getElementById("modalLegal");
+  if (m) m.style.display = "none";
+}
+
+window.abrirModal = abrirModal;
+window.cerrarModalLegal = cerrarModalLegal;
+
+

@@ -26,7 +26,7 @@ export function renderGoals(container) {
       card.innerHTML = `
         <div class="flex-between">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:24px;">${g.emoji || '🎯'}</span>
+            <span style="font-size:24px;">${g.emoji || ''}</span>
             <div>
               <h4>${g.nombre}</h4>
               <span class="budget-sub-text">${porcentaje}% completado</span>
@@ -40,8 +40,8 @@ export function renderGoals(container) {
         </div>
 
         <div style="margin-top:12px; display:flex; gap:8px;">
-          <button class="btn-sm btn-primary btn-abonar-meta" data-id="${g.id}">💰 Abonar</button>
-          <button class="btn-sm btn-outline btn-del-meta" data-id="${g.id}">🗑️ Borrar</button>
+          <button class="btn-sm btn-primary btn-abonar-meta" data-id="${g.id}">Abonar</button>
+          <button class="btn-sm btn-outline btn-del-meta" data-id="${g.id}">Borrar</button>
         </div>
       `;
 
@@ -49,7 +49,7 @@ export function renderGoals(container) {
         const monto = prompt(`Monto a abonar a la meta "${g.nombre}":`);
         if (monto) {
           store.abonarMeta(g.id, monto);
-          showToast("Ahorro agregado 🎯");
+          showToast("Ahorro agregado ");
           renderGoals(container);
         }
       });
@@ -66,7 +66,7 @@ export function renderGoals(container) {
 
   container.innerHTML = `
     <div class="view-header">
-      <h2>🎯 Metas de Ahorro</h2>
+      <h2>Metas de Ahorro</h2>
     </div>
 
     <div class="flex-between" style="margin-bottom:16px;">
@@ -82,10 +82,10 @@ export function renderGoals(container) {
     if (!nombre) return;
     const objetivo = prompt("Monto total que deseas ahorrar:");
     if (!objetivo) return;
-    const emoji = prompt("Emoji para tu meta:", "🎯") || "🎯";
+    const emoji = prompt("Emoji para tu meta:", "") || "";
 
     store.addGoal({ nombre, objetivo, emoji });
-    showToast("Meta creada 🎯");
+    showToast("Meta creada ");
     renderGoals(container);
   });
 

@@ -179,11 +179,217 @@ Reinvención estética y experiencia de usuario refinada:
 
 ---------------------------------------------------------------------------------------------------------
 
+# VERSION 3.2 NOVYRA — PROBADOR INTERACTIVO DE NOTIFICACIONES & ALERTAS PROACTIVAS  12/08/2026
+
+Nuevas funciones y refinamientos estratégicos:
+- Probador Interactivo Visual de Notificaciones Bancarias (Modal 1-Tap):
+  · Presets preconfigurados para Nequi, Bancolombia, Nu Bank, DaviPlata, BBVA, Chase Bank, Mercado Pago y Davivienda
+  · Campo de prueba para notificaciones bancarias con texto personalizado
+  · Integración de respuesta háptica y banner inteligente en tiempo real
+
+- Motor de Alertas Proactivas en Caliente:
+  · Verificación automática de presupuestos por categoría y límite diario al confirmar auto-capturas
+  · Toasts de advertencia instantánea al alcanzar el 90% o 100% de la categoría
+
+- Tarjetas de Acción Interactivas en Chat IA (1-Tap Function Calling):
+  · Reconocimiento automático de intenciones (ej. "Gano 3.500.000 al mes", "Quiero ahorrar 500mil", "Mi límite diario es 50mil")
+  · Renderizado dinámico de tarjetas en el chat con botón de confirmación a 1-tap
+  · Configuración instantánea de Sueldo Base, Meta de Ahorro, Límite Diario y Presupuestos por Categoría sin salir de la conversación
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.3 NOVYRA — FASE 5: SUITE AVANZADA DE INTELIGENCIA, GAMIFICACIÓN, MIGRACIÓN & REPORTES EJECUTIVOS  14/08/2026
+
+Avances mayores de ingeniería comercial y experiencia de usuario:
+
+- Motor de Gamificación Financiera & Sistema de XP V4.3:
+  · 10 Niveles Financieros progresivos (Aprendiz 🌱 hasta Maestro de la Libertad 🏆)
+  · 7 Medallas Coleccionables por logros financieros reales (primer registro, NLP, racha 7d, meta cumplida, etc.)
+  · Desafíos semanales activos con recompensas de XP
+  · Widget dinámico en la pantalla de Inicio con barra de progreso en tiempo real y modal de galería de logros
+
+- Entrada Rápida Inteligente NLP V4.2 (Smart NLP Quick Entry):
+  · Procesamiento de lenguaje natural 100% offline (ej. "Almuerzo 25k", "Uber 18500 tarjeta ayer")
+  · Detección automática de montos abreviados (k, mil, m), fechas relativas y medios de pago
+  · Widget de previsualización en vivo con chips informativos mientras el usuario escribe
+  · Registro a 1 tap con feedback háptico, asignación de XP y sincronización en tiempo real
+
+- Asistente de Migración & Importador Universal V4.1:
+  · Parser RFC 4180 robusto con soporte para CSV, TSV y hojas de cálculo
+  · Compatibilidad con Monefy, Wallet (BudgetBakers), 1Money, Bluecoins, Spendee y extractos bancarios
+  · Detección automática de presets y personalizador manual de columnas
+  · Deduplicación inteligente para prevenir transacciones repetidas
+  · Snapshot previo automático con botón de "Deshacer Importación ↩️" (Rollback seguro)
+
+- Informes Financieros Ejecutivos & Exportador PDF V4.3:
+  · Dossier ejecutivo mensual con KPIs: Ingresos, Gastos, Balance Neto y Tasa de Ahorro %
+  · Distribución presupuestaria bajo la Regla 50 / 30 / 20
+  · Desglose porcentual por categorías y Top 5 de mayores gastos
+  · Diagnóstico contextual generado por NOVI AI
+  · Exportación y descarga directa a PDF con un solo toque (html2canvas + jsPDF)
+
+- Widget Nativo Android v2 & Limpieza Arquitectural:
+  · Widget de pantalla de inicio con balance disponible real, gasto del mes y racha activa 🔥
+  · Botones de acceso rápido nativo (+ Gasto y 🤖 IA)
+  · Unificación del paquete nativo Java en `com.novyra.app`
+  · Sincronización automática completa de assets web a assets nativos de Android
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.4 NOVYRA — FASE 6: GASTOS COMPARTIDOS & FINANZAS EN PAREJA / HOGAR (SPLITWISE INTEGRADO)  14/08/2026
+
+Solución integral a la queja comunitaria sobre división de cuentas y finanzas compartidas:
+
+- Motor de Espacios y Grupos Compartidos:
+  · Creación de espacios temáticos (Casa & Pareja 👩‍❤️‍👨, Roommates 🏠, Viajes 🏖️, Salidas 🍕, Proyectos 💼)
+  · Soporte para múltiples participantes con avatares personalizados
+  · Modos de división: 50% / 50% equitativo, pagado por otro o proporcional
+
+- Motor Matemático de Liquidación & Saldos Netos (Debt Minimization):
+  · Cálculo en tiempo real de quién pagó y cuánto debe cada participante
+  · Algoritmo de simplificación de deudas para liquidar con el menor número de transacciones
+  · Card Hero con estado de balance ("Te deben", "Debes" o "A mano")
+
+- Liquidación 1-Tap & Resúmenes para WhatsApp:
+  · Modal rápido para saldar cuentas (transferencias Nequi, DaviPlata, Bancolombia o efectivo)
+  · Generador de resúmenes con formato enriquecido para compartir por WhatsApp en 1 toque
+  · Integración de la medalla de gamificación "Finanzas en Equipo" (👥 +150 XP)
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.5 NOVYRA — FASE 7: PATRIMONIO NETO TOTAL, INVERSIONES & INTERÉS COMPUESTO  14/08/2026
+
+Solución integral a la queja comunitaria sobre la falta de visión patrimonial y crecimiento a largo plazo:
+
+- Monitor de Patrimonio Neto Total (Net Worth Dashboard):
+  · Cálculo automático en tiempo real: Patrimonio Neto = Total Activos - Total Pasivos
+  · Integración consolidada de cuentas bancarias, metas de ahorro, inversiones y deudas
+  · Visualizador de salud patrimonial y diversificación de activos (Liquidez vs Inversiones vs Bienes)
+
+- Portafolio de Inversiones, CDTs & Cripto:
+  · Gestión de CDTs con alerta de días para vencimiento y cálculo de intereses generados
+  · Seguimiento de acciones, ETFs, criptoactivos y bienes con cálculo de ganancia/pérdida y ROI %
+  · Modal de actualización ágil de valoración de activos
+
+- Simulador Interactivo de Interés Compuesto (Compound Growth Engine):
+  · Motor de proyección con gráfico reactivo en Canvas a 60fps
+  · Parámetros ajustables: Capital Inicial, Aporte Mensual, Tasa E.A. y Horizonte en Años
+  · Desglose año por año de aportes propios vs intereses pasivos generados por el dinero
+  · Integración de la medalla de gamificación "Inversor Visionario" (💎 +200 XP)
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.6 NOVYRA — FASE 8: REGISTRO RÁPIDO POR COMANDOS DE VOZ CON IA (HANDS-FREE LOGGER)  14/08/2026
+
+Solución directa a la queja comunitaria sobre la imposibilidad de anotar gastos al ir conduciendo o de prisa:
+
+- Reconocimiento de Voz Inteligente & Ondas Sonoras en Vivo:
+  · Integración nativa de Web Speech API con detección acústica en español (es-CO / es-MX / es-ES)
+  · Interfaz futurista estilo Siri / ChatGPT Voice con orbe brillante y ecualizador de ondas reactivo en tiempo real
+  · Transcripción continua en vivo mientras el usuario habla
+
+- Extractor Semántico Multivariable (Spoken NLP Engine):
+  · Conversión de números hablados ("veinticinco mil", "medio millón", "18k")
+  · Detección automática de concepto, monto, categoría y medio de pago ("con tarjeta", "en efectivo", "por Nequi")
+  · Soporte de fechas relativas habladas ("ayer", "antier", "hoy")
+
+- Autoconfirmación 100% Manos Libres (3-Second Smart Timer):
+  · Tarjeta de confirmación instantánea con barra de progreso regresiva de 3 segundos
+  · Auto-guardado transparente en la base de datos sin requerir tocar la pantalla
+  · Feedback háptico de vibración y recompensas de gamificación (+20 XP y medalla "Voz Financiera" 🎙️)
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.7 NOVYRA — FASE 9: RADAR DE SUSCRIPCIONES ACTIVAS & DETECTOR DE GASTOS HORMIGA  14/08/2026
+
+Solución directa a los cobros recurrentes sorpresa y a la fuga invisible de dinero en compras menores:
+
+- Radar de Suscripciones & Calendario de Renovaciones (Subscription Radar):
+  · Catálogo inteligente a 1-tap: Netflix, Spotify, ChatGPT Plus, SmartFit, iCloud, Disney+, YouTube, Amazon Prime, Seguros
+  · Detección de días restantes para cobro con badges de alerta ("🔴 ¡Se cobra HOY!", "⏳ Cobro en 2d")
+  · Cálculo de fuga mensual consolidada y proyección del costo anual real ("Pagas $360.000/año")
+  · Gestión de estados: Activa, Pausada y Cancelada con contador de dinero mensual liberado
+
+- Detector Inteligente de Gastos Hormiga (Vampire Expenses Engine):
+  · Algoritmo de detección de compras menores (< $20.000 COP) en cafés, snacks, golosinas, parqueaderos, etc.
+  · Diagnóstico de fuga anual acumulada ("Tus 20 micro-gastos representan $1.200.000 al año")
+  · Simulador de ahorro para canalizar el 50% de estos gastos hacia CDTs o fondos de emergencia
+  · Medalla de gamificación desbloqueable "Cazador de Vampiros" (🧛‍♂️ +150 XP)
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.8 NOVYRA — FASE 10: PREDICTOR DE FLUJO DE CAJA, SIMULADOR "WHAT-IF" & HEALTH SCORE (NOVI AI v3.0)  14/08/2026
+
+Inteligencia predictiva para anticipar el cierre de mes, simular compras antes de pagar y diagnosticar la salud financiera:
+
+- Score de Salud Financiera (Financial Health Score 0-100 pts):
+  · Gauge circular animado con semáforo dinámico (Libertad Financiera 💎, Saludable 🟢, Vulnerable 🟡, Crítico 🔴)
+  · Evaluación de 5 pilares: Tasa de Ahorro (25%), Carga de Deuda (20%), Fondo de Emergencia (20%), Control Presupuestal (20%) y Diversificación (15%)
+  · 3 recomendaciones estratégicas personalizadas generadas por IA heurística
+
+- Predictor de Flujo de Caja & Burn Rate a Fin de Mes (Cashflow Forecasting):
+  · Velocidad de gasto diaria en tiempo real y proyección de cierre de mes (Superávit vs Déficit)
+  · Integración con suscripciones pendientes del Radar
+  · Detector de "Día Cero" con alerta de sobregiro antes de quedarse sin liquidez
+
+- Simulador de Compras & Escenarios "What-If":
+  · Evaluación de compras de contado y a cuotas con amortización de intereses de tarjeta
+  · Impacto en el balance del mes y cálculo de retraso en meses para metas de ahorro
+  · Consulta estratégica directa al Asistente NOVI AI
+  · Medalla de gamificación desbloqueable "Oráculo Financiero" (🔮 +200 XP)
+
+---------------------------------------------------------------------------------------------------------
+
+# VERSION 3.9 NOVYRA — AUTOMATIZACIÓN BANCARIA, SEGURIDAD ZERO-KNOWLEDGE & SUITE FINTECH  23/08/2026
+
+Actualización mayor integrando automatización financiera, seguridad biométrica nativa, clave maestra de respaldo y herramientas avanzadas de deuda y reportería:
+
+- Acelerador de Deudas & Metas Inteligentes:
+  · Comparación dinámica en tiempo real entre el método Bola de Nieve (Snowball) y Avalancha (Avalanche)
+  · Proyección mes a mes con desglose de cuota mensual requerida, fecha estimada de $0 Deuda e intereses ahorrados
+  · Power Pay Slider: simula inyecciones extra de capital mensual mostrando meses de vida financiera ganados
+  · Modal dedicado para registrar abonos parciales con deducción automática del saldo de la cuenta bancaria origen
+  · Metas de Ahorro con cálculo de aporte sugerido e hitos visuales con medallas (🥉 25%, 🥈 50%, 🥇 75%, 🏆 100%)
+
+- Centro de Reportes PDF Ejecutivos (Vectorial 300 DPI) & Exportador Contable:
+  · Paginación limpia multi-página mediante jspdf-autotable sin corte horizontal de filas
+  · Resumen ejecutivo de KPIs: Ingresos Totales, Gastos Totales, Balance Neto y Tasa de Retención (%)
+  · Motor 50/30/20 Resiliente con manejo matemático de sobregiro (normalización al 100% y alertas de déficit)
+  · Módulo de Deducciones Fiscales con desglose de compras deducibles de impuestos
+  · Top 5 de mayores transacciones del período, desglose por categorías y libro diario contable
+  · Exportador Contable a CSV/Excel normalizado con codificación UTF-8 BOM y fila de balance consolidado
+  · Reglas @media print adaptadas para PWA y Dark Mode (cero texto invisible, ahorro de tinta y bordes nítidos)
+  · Filtro multi-período: Mes Actual, Mes Anterior, Últimos 90 Días (Trimestre), Año Completo y Todo el Historial
+
+- Suite de Seguridad Zero-Knowledge, Clave Maestra & Biometría:
+  · Integración de `BiometricPrompt` nativo para desbloqueo por Huella Dactilar o Reconocimiento Facial en Android
+  · Clave Maestra de Respaldo de 8 Dígitos (XXXX - XXXX) con generador de fichas de seguridad en .txt
+  · Motor Anti-Fuerza Bruta con límite de 5 intentos fallidos y bloqueo progresivo temporal de 5 minutos
+  · Kill Switch Criptográfico Multi-Almacenamiento: purga en caliente de RAM, LocalStorage, CacheStorage e IndexedDB/Dexie
+  · Pantalla Segura con `FLAG_SECURE` para bloqueo de capturas de pantalla y protección en la vista de apps recientes
+  · Cifrado AES-GCM 256-bit y derivación de claves PBKDF2 (100.000 iteraciones)
+  · Temporizador de auto-bloqueo configurable (Inmediato, 1 min, 5 min, 15 min) y Modo Incógnito
+
+- Motor de Notificaciones Bancarias v6.0, Datáfonos B2B & Transfiya:
+  · Servicio en segundo plano con `NotificationListenerService` nativo y re-vinculación automática (`requestRebind`)
+  · Filtro FLAG_GROUP_SUMMARY y caché LRU de sbn.getKey() para cero consumo de batería y cero duplicados
+  · Compatibilidad con más de 25 entidades financieras (Bancolombia, Nequi, DaviPlata, Nu Bank, BBVA, Chase, etc.)
+  · Ecosistema B2B: Reconocimiento de ventas en datáfonos y pasarelas (Bold, Wompi, Treinta, Redeban, SumUp)
+  · Motor de Reversos Bancarios: Anula el gasto original en 48h y restaura el saldo a la cuenta bancaria
+  · Detección de Transacciones Declinadas: Alerta en tiempo real sin descontar dinero fantasma
+  · Anomalía de Transfiya SMS: Intercepta SMS de transferencias pendientes con alerta interactiva de 12 horas
+
+---------------------------------------------------------------------------------------------------------
+
 NOTAS TÉCNICAS:
-- Stack: HTML5 + CSS3 Vanilla + JavaScript ES6 (sin frameworks)
+- Stack: HTML5 + CSS3 Vanilla + JavaScript ES6+ (sin frameworks pesados)
 - Íconos: Heroicons por Steve Schoger (SVG inline artesanal offline) + Lucide SVG
-- Empaquetado: Capacitor 8 para APK nativo de Android
-- Almacenamiento: localStorage con Cifrado E2E AES-256-GCM
-- Cloud: Google Drive Cloud v3.5 (OAuth 2.0 via System Browser Deep Link)
+- Empaquetado: Capacitor 8 + Android Native Java Bridge (BiometricPrompt, NotificationListenerService, SpeechRecognizer, Vibrator)
+- Seguridad & Criptografía: Web Crypto API (PBKDF2 100k, SHA-256, AES-256-GCM) + Android WindowManager FLAG_SECURE
+- Reportes & PDF: jsPDF 2.5.1 + jspdf-autotable 3.8.2 + html2canvas 1.4.1 + Canvas API 60fps
+- Cloud: Google Drive Cloud v3.6 (OAuth 2.0 PKCE / appDataFolder con cifrado E2E)
 - IA: Groq API (Llama 3.3 70B + Llama 4 Scout Vision OCR) via Netlify Functions
-- Distribución: APK Android + Netlify Web (novyranet.netlify.app)
+- Distribución: APK Android Nativo + Netlify Web PWA (novyranet.netlify.app)
+
+
+

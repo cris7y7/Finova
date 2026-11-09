@@ -8,12 +8,26 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- Queries para permitir abrir apps bancarias nativas en Android 11+ (API 30+) -->
     <queries>
         <package android:name="com.nequi.MobileApp" />
         <package android:name="com.bancolombia.persona" />
+        <package android:name="co.com.bancolombia.personas.superapp" />
         <package android:name="com.daviplata" />
+        <package android:name="com.davivienda.daviplataapp" />
+        <package android:name="com.whatsapp" />
+        <package android:name="org.telegram.messenger" />
         <package android:name="com.nu.production" />
         <package android:name="com.bbva.bbvacontigo" />
         <package android:name="com.mercadopago.wallet" />
@@ -28,6 +42,9 @@
         <package android:name="com.revolut.revolut" />
         <package android:name="com.n26.mobile" />
         <package android:name="com.santander.app" />
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -54,14 +71,32 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/novyra_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".BankNotificationService"
             android:label="NOVYRA Bank Notification Listener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:directBootAware="true"
+            android:stopWithTask="false"
+            android:foregroundServiceType="specialUse"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Captura local instantánea de alertas bancarias del usuario" />
         </service>
 
         <activity
@@ -78,10 +113,30 @@
             </intent-filter>
 
             <intent-filter>
+                <action android:name="com.novyra.app.ACTION_QUICK_EXPENSE" />
+                <action android:name="com.novyra.app.ACTION_OPEN_AI" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" android:host="localhost" android:path="/oauth2callback" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".QuickExpenseActivity"
+            android:theme="@style/Theme.QuickExpense"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize|stateHidden">
+            <intent-filter>
+                <action android:name="com.novyra.app.ACTION_QUICK_EXPENSE" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

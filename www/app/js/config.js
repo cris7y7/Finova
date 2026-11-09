@@ -168,13 +168,11 @@ const TR = {
     ob4Titulo: "¡Todo listo! 🎉", ob4Desc: "¿Te gustaría ver un tutorial rápido sobre cómo funciona NOVYRA?", ob4Btn: "Ver tutorial 📖", ob4Skip: "Comenzar →",
     tutTitle: "📖 Tutorial", tutBtn: "📖 Ver tutorial", verTutorial: "Ver tutorial",
     tut: [
-      { icon: "💸", titulo: "1. Registro Rápido & Teclado Calculadora", desc: "Ingresa gastos en segundos. Escribe expresiones matemáticas directas (ej: 15000 + 5000), asigna categorías, etiquetas (✅ Necesario, 💜 Lujo) y adjunta fotos de tus recibos." },
-      { icon: "🤖", titulo: "2. NOVI AI Asesor & Escáner OCR", desc: "Tu coach financiero con Inteligencia Artificial. Obtén diagnósticos semanales de hábitos, recomendaciones de ahorro, simulador de compras y escaneo inteligente de facturas." },
-      { icon: "📊", titulo: "3. Presupuestos por Categoría & Alertas", desc: "Establece topes mensuales para comida, ocio y servicios. Recibe notificaciones y resplandor de advertencia cuando estés cerca de alcanzarlos o superarlos." },
-      { icon: "🎯", titulo: "4. Metas de Ahorro, Límite Diario & Racha", desc: "Monitorea tu tope de gasto diario, ahorra para tus metas con barras de progreso interactivas y mantén tu racha diaria de registro activa para crear hábitos sólidos." },
-      { icon: "🔒", titulo: "5. Suite de Seguridad & Modo Incógnito", desc: "Protege NOVYRA con PIN de 4 dígitos, Desbloqueo Biométrico (Huella/FaceID), Cifrado AES-256 local y el botón Modo Incógnito (👁️/🙈) para ocultar saldos en lugares públicos." },
-      { icon: "☁️", titulo: "6. Copia en la Nube con Google Drive v3.5", desc: "Respaldo automático con sincronización de 2s, detección bidireccional de copias más recientes de otros dispositivos, historial de snapshots por fecha y cifrado E2E." },
-      { icon: "💼", titulo: "7. Valor Neto, Flujo de Caja & Multi-Perfil", desc: "Administra tu dinero en cuentas bancarias, efectivo e inversiones en Valor Neto, controla deudas pendientes y gestiona múltiples perfiles (Personal/Trabajo)." }
+      { icon: "💸", titulo: "1. Pulso Diario y Entrada Rápida", desc: "Registra gastos en segundos escribiendo rápido ('Café 5k'), dictando con tu voz ('Almuerzo 20k') o tomando foto con el Escáner OCR inteligente, que detecta la tienda, la prenda u objeto y el total exacto." },
+      { icon: "⚡", titulo: "2. Radar Bancario 24/7", desc: "Activa con 1 toque el detector de notificaciones bancarias. NOVYRA registrará automáticamente tus compras de Nequi, Bancolombia, DaviPlata o Nu incluso con la app cerrada, bloqueando correos y spam al 100%." },
+      { icon: "💳", titulo: "3. Billeteras y Tarjetas Espejo Inteligentes", desc: "Crea tus cuentas en 3 segundos con Presets rápidos SIN datos sensibles (cero 16 dígitos ni CVV). Vincula los últimos 4 dígitos para que tu saldo disponible o cupo se descuente automáticamente con cada compra." },
+      { icon: "🎯", titulo: "4. Metas, Presupuesto 50/30/20 y Deudas", desc: "Organiza tu dinero con la regla 50/30/20, fija límites mensuales por categoría con alertas visuales, monitorea tus metas con barras de progreso y simula abonos a deudas sin estrés." },
+      { icon: "🤖", titulo: "5. NOVI AI y Reportes Contables PDF", desc: "Conversa con tu coach financiero de IA para diagnosticar fugas de dinero, simular compras y exportar reportes ejecutivos en PDF o tarjetas de resumen para compartir por WhatsApp en 1 toque." }
     ],
     csvTitle: "🏦 Importar extracto bancario",
     csvDesc: "Sube un archivo CSV de tu banco. NOVYRA detectará automáticamente fechas, montos y descripciones.",
@@ -240,11 +238,171 @@ const TR = {
     fnIngresosDesc: "Registra tus ingresos fijos para calcular tu flujo de caja neto.",
     fnFrecMensual: "Mensual", fnFrecQuincenal: "Quincenal", fnFrecSemanal: "Semanal", fnBtnAgregarIngreso: "+ Agregar ingreso",
     ob_titulo_0: "Bienvenido a NOVYRA", ob_desc_0: "Tu asistente personal de finanzas con Inteligencia Artificial.",
-    ob_feat1_title: "Asistente NOVI AI", ob_feat1_desc: "Chatea y recibe asesoría financiera personalizada",
-    ob_feat2_title: "Privacidad y Seguridad Total", ob_feat2_desc: "Cifrado local AES-256 y autenticación biométrica",
-    ob_feat3_title: "Escáner OCR de Recibos", ob_feat3_desc: "Fotografía tus facturas y regístralas al instante",
+    ob_feat1_title: "Radar Bancario & Billeteras Espejo", ob_feat1_desc: "Registra tus gastos solos al recibir notificaciones de Nequi, Bancolombia, Nu y más, sin pedirte claves ni números de tarjeta.",
+    ob_feat2_title: "Escáner OCR de Facturas, Voz y NOVI AI", ob_feat2_desc: "Toma foto a tus recibos, dicta gastos por voz ('Almuerzo 20k') o consulta a tu asesor financiero con IA.",
+    ob_feat3_title: "Privacidad Militar 100% Local", ob_feat3_desc: "Cifrado AES-256 en tu dispositivo y respaldos privados en tu propio Google Drive. Nadie más puede ver tu dinero.",
     ob_btn_0: "Empezar →", ob_titulo_1: "Elige tu moneda", ob_desc_1: "Puedes modificarla en cualquier momento desde ajustes.",
-    ob_btn_1: "Entrar a NOVYRA →", ob_skip_1: "Saltar por ahora"
+    ob_btn_1: "Entrar a NOVYRA →", ob_skip_1: "Saltar por ahora",
+    selloPrivacidadTitulo: "100% Privado y Seguro (Zero-Knowledge)",
+    selloPrivacidadDesc: "NOVYRA NUNCA te pedirá los 16 dígitos de tu tarjeta, CVV ni claves bancarias. Tus cuentas funcionan como un espejo inteligente que se actualiza con tus registros o con las notificaciones de tu banco.",
+    verMovimientosBtn: "📋 Ver Movimientos",
+    cuadrarSaldoBtn: "⚖️ Cuadrar Saldo",
+    ultimos4Label: "Últimos 4 dígitos (Opcional)",
+    ultimos4PH: "Ej: 4821 (Para auto-detectar notificaciones)",
+    presetsRapidosLabel: "Presets Rápidos a 1 Toque:",
+    btnCompartir: "Compartir",
+    btnQuickNLP: "Registrar",
+    tagsLabel: "#Tags:",
+    tagVacaciones: "#Vacaciones",
+    tagTrabajo: "#Trabajo",
+    tagHogar: "#Hogar",
+    tagPareja: "#Pareja",
+    tagSalud: "#Salud",
+    tagProyecto: "#Proyecto",
+    tabSemana: "Semana",
+    tabLimite: "Límite",
+    tabRacha: "Racha",
+    tabMeta: "Meta",
+    hRegistroBtn: "Registrar Nuevo Gasto",
+    simTitulo: "Simulador de Compra",
+    simSub: "Evaluación NOVI AI",
+    simDesc: "Ingresa el gasto que deseas realizar para que la IA evalúe si se ajusta a tu presupuesto y meta de ahorro:",
+    simMontoLabel: "Monto proyectado",
+    simConceptoLabel: "Concepto o producto",
+    simBtnEvaluar: "Evaluar con NOVI AI",
+    btnTogglePres: "+ Configurar límite de categoría",
+    btnToggleRec: "+ Nuevo gasto recurrente",
+    btnToggleDeuda: "+ Registrar deuda o préstamo",
+    btnTogglePerfil: "+ Crear nuevo perfil",
+    btnToggleMeta: "🎯 + Crear nueva meta",
+    btnToggleActivo: "+ Agregar activo",
+    btnToggleIngreso: "+ Agregar ingreso",
+    reportesCardTitulo: "Centro de Reportes & Contabilidad",
+    reportesCardSub: "Informes ejecutivos PDF a 300 DPI y exportación Excel multi-campo",
+    btnVerInformePDF: "Ver Informe PDF",
+    btnExcelCSV: "Excel / CSV",
+    btnAbrirPortafolio: "Abrir Portafolio de Inversiones & Interés Compuesto",
+    fnTipoInmueble: "🏠 Inmueble / Propiedad",
+    fnTipoVehiculo: "🚗 Vehículo",
+    cuentasHeaderTitulo: "Billeteras & Tarjetas Espejo Inteligentes",
+    cuentasSelloTitulo: "100% Privado y Seguro (Zero-Knowledge)",
+    cuentasSelloDesc: "NOVYRA NUNCA te pedirá los 16 dígitos de tu tarjeta, CVV ni claves bancarias. Tus cuentas funcionan como un espejo inteligente que se actualiza con tus registros o con las notificaciones de tu banco.",
+    tcVacioTitulo: "Aún no tienes Tarjetas de Crédito",
+    tcVacioDesc: "Controla tus cupos disponibles, fechas de corte y simula cuotas sin sorpresas.",
+    tcVacioBtn: "Agregar Nueva Tarjeta",
+    btnNuevaCuenta: "+ Nueva Cuenta",
+    btnNuevaTC: "+ Tarjeta Crédito",
+    btnTransferirCuentas: "💸 Transferir Entre Cuentas",
+    mncTitulo: "Nueva Cuenta o Tarjeta Espejo",
+    mncSelloTitulo: "100% Privado (Zero-Knowledge)",
+    mncSelloDesc: "NOVYRA nunca te pedirá claves, CVV ni los 16 dígitos de tu tarjeta. Funciona como un espejo inteligente.",
+    mncPresetsLabel: "Presets Rápidos a 1 Toque:",
+    mncNombreLabel: "Nombre de la cuenta",
+    mncTipoLabel: "Tipo",
+    mncMonedaLabel: "Moneda",
+    mncSaldoLabel: "Saldo Inicial / Disponible",
+    mncUltimos4Label: "Últimos 4 dígitos (Opcional, para auto-detectar notificaciones)",
+    btnGuardarCuenta: "Guardar Cuenta",
+    transfTitulo: "💸 Transferir entre Cuentas",
+    transfOrigenLabel: "Cuenta Origen (Sale dinero)",
+    transfDestinoLabel: "Cuenta Destino (Entra dinero)",
+    transfMontoLabel: "Monto a Transferir",
+    btnRealizarTransf: "Realizar Transferencia",
+    notifHistorialTitulo: "Notificaciones Bancarias Capturadas",
+    notifHistorialSub: "Historial de alertas detectadas en segundo plano",
+    notifHistorialBtnPrueba: "🛠️ Modo Prueba / Diagnóstico",
+    ocrTitulo: "Escáner OCR de Recibo",
+    ocrComercioLabel: "Establecimiento / Comercio",
+    ocrMontoLabel: "Monto Total Pagado",
+    ocrFechaLabel: "Fecha de Compra",
+    ocrCatLabel: "Categoría Sugerida",
+    ocrMetodoLabel: "Método de Pago",
+    ocrItemsTitulo: "🛍️ Detalle de artículos detectados:",
+    ocrBtnCancelar: "Cancelar",
+    ocrBtnConfirmar: "✅ Confirmar y Registrar",
+    abonarMontoLabel: "Monto a Abonar ($)",
+    abonarCuentaLabel: "Descontar de Cuenta (Opcional)",
+    abonarMetaBtnCancelar: "Cancelar",
+    abonarMetaBtnConfirmar: "💰 Confirmar",
+    abonarDeudaMontoLabel: "Monto del Abono ($)",
+    abonarDeudaCuentaLabel: "Descontar de Cuenta",
+    abonarDeudaCheckLabel: "Registrar abono como gasto en el historial",
+    abonarDeudaBtnCancelar: "Cancelar",
+    abonarDeudaBtnConfirmar: "✅ Registrar Abono",
+    tcOnboardingTitulo: "Nueva Tarjeta de Crédito Espejo",
+    tcOnboardingSub: "Configuración rápida o asistida por IA",
+    tcOnboardingSelloTitulo: "100% Privado (Zero-Knowledge)",
+    tcOnboardingSelloDesc: "Sin claves, CVV ni los 16 dígitos. NOVYRA solo refleja tu cupo y se sincroniza con alertas de compra.",
+    tcPresetsLabel: "Presets Rápidos a 1 Toque:",
+    btnMagicVoiceTCTxt: "Llenar con voz (IA)",
+    tcNombreLabel: "Nombre de la Tarjeta",
+    tcUltimos4Label: "Últimos 4 dígitos (Opcional, para auto-detectar notificaciones)",
+    tcCupoLabel: "Cupo Total Aprobado",
+    tcCorteLabel: "Día de Corte Mensual",
+    tcColorLabel: "Color del Plástico",
+    tcBtnCancelar: "Cancelar",
+    tcBtnGuardar: "Guardar Tarjeta",
+    gastoCuentaLabel: "Cuenta / Medio de Pago",
+    gastoCuotasLabel: "Cuotas",
+    grpApariencia: "Apariencia",
+    grpColorAcento: "Color de acento",
+    grpCuentaPerfiles: "Cuenta y perfiles",
+    grpIdiomaMoneda: "Idioma y moneda",
+    grpNotificaciones: "Notificaciones",
+    grpAutomatizacion: "Automatización & Notificaciones Bancarias",
+    cfgDetectorTitulo: "Detector de Pagos en Tiempo Real",
+    cfgDetectorDesc: "Captura pagos de Bancolombia, Nequi, DaviPlata, Nu, BBVA, Mercado Pago y más de 20 bancos en segundo plano con procesamiento 100% privado y local.",
+    cfgAutoRegTitulo: "Auto-Registro Instantáneo",
+    cfgAutoRegSub: "Guarda automáticamente los pagos detectados sin preguntar",
+    btnPermisosAndroid: "Permisos Android",
+    btnBandejaNotifs: "Bandeja & Historial",
+    btnBateriaExclusion: "⚡ Mantener activo en 2º plano (Sin límite de batería)",
+    grpSeguridad: "Seguridad y Privacidad",
+    cfgPinTitulo: "Seguridad (PIN)",
+    grpDatos: "Datos & Migración Universal",
+    cfgMigrarTitulo: "Migrar o Importar Datos",
+    cfgMigrarDesc: "Importa tu historial completo desde Monefy, Wallet, 1Money, Bluecoins, Spendee, Excel o extractos bancarios en CSV con detección automática y prevención de duplicados.",
+    btnMigracionUniversal: "Abrir Asistente de Migración Universal",
+    restaurarJsonLabel: "Restaurar Copia JSON (.json)",
+    grpAyuda: "Ayuda",
+    grpPeligro: "Zona de peligro",
+    dlCuentas: "Cuentas & TC",
+    dlCompartido: "Pareja / Grupo",
+    dlSuscripciones: "Suscripciones",
+    dlNotifs: "⚡ Atrapador Bancario",
+    dlPatrimonio: "Patrimonio & Inversiones",
+    footerDescargarApk: "Descargar para Android",
+    footerTerminos: "Términos y condiciones",
+    footerPrivacidad: "Política de privacidad",
+    pinTitulo: "Ingresa tu PIN",
+    pinSub: "Accede a tus finanzas de forma segura",
+    btnBioLabel: "Usar huella / Face ID",
+    btnPinOlvide: "¿Olvidaste tu PIN? Recuperar con Clave Maestra",
+    pinRecupTitulo: "Recuperación de Emergencia",
+    pinRecupDesc: "Ingresa la Clave de Respaldo de 8 dígitos que guardaste al configurar tu PIN.",
+    btnValidarRecuperacion: "🔓 Validar y Restablecer PIN",
+    btnVolverTecladoPin: "Volver al Teclado PIN",
+    btnRestablecerFabricaPin: "¿Perdiste tu clave? Restablecer app de fábrica",
+    pQuickNLP: "Registro rápido: 'Almuerzo 25k', 'Uber 18500 tarjeta ayer'...",
+    pPresVal: "Límite mensual ($)...",
+    pRecNom: "Nombre (ej. Netflix, Gimnasio, Arriendo)...",
+    pRecMonto: "Monto ($)",
+    pActivoNom: "Nombre (ej. CDT Nu, Ahorros, Inmueble)...",
+    pActivoMonto: "Monto ($)",
+    pIngresoNom: "Nombre (ej. Salario, Arriendo, Freelance)...",
+    pIngresoMonto: "Monto ($)",
+    pCuentaNom: "Ej. Bancolombia Ahorros, Tarjeta Nu...",
+    pCuentaSaldo: "0",
+    pCuentaU4: "Ej: 4821",
+    pTcNom: "Ej. NuBank, BBVA Visa, Bancolombia Black",
+    pTransfMonto: "Ej. 50000",
+    pSimMonto: "Ej: 150000",
+    pSimConc: "Ej: Zapatillas deportivas, Reloj...",
+    pAbonarMonto: "0",
+    pAbonarDeudaMonto: "0",
+    pDeudaTasa: "Tasa Interés % E.M. (opcional)",
+    pNota: "Nota o concepto (ej. Almuerzo con amigos)...",
+    pNuevaCat: "Nueva categoría custom..."
   },
   en: {
     sub: "Improve your life",
@@ -316,13 +474,11 @@ const TR = {
     ob4Titulo: "You're all set! 🎉", ob4Desc: "Would you like a quick walkthrough of NOVYRA's features?", ob4Btn: "View Tutorial 📖", ob4Skip: "Start →",
     tutTitle: "📖 Tutorial", tutBtn: "📖 View Tutorial", verTutorial: "View Tutorial",
     tut: [
-      { icon: "💸", titulo: "1. Quick Logging & Calculator Keyboard", desc: "Log expenses in seconds. Write direct math expressions (e.g. 15000 + 5000), assign categories, tags (✅ Necessary, 💜 Luxury), and attach receipt photos." },
-      { icon: "🤖", titulo: "2. NOVI AI Advisor & OCR Receipt Scanner", desc: "Your AI financial coach. Get weekly habit diagnostics, savings recommendations, purchase simulator, and smart invoice scanning." },
-      { icon: "📊", titulo: "3. Category Budgets & Alerts", desc: "Set monthly caps for food, leisure, and utilities. Receive notifications and glow warnings when approaching or exceeding limits." },
-      { icon: "🎯", titulo: "4. Savings Goals, Daily Limit & Streak", desc: "Monitor your daily spending cap, save for goals with interactive progress bars, and maintain your active daily streak." },
-      { icon: "🔒", titulo: "5. Security Suite & Privacy Mode", desc: "Protect NOVYRA with 4-digit PIN, Biometric Unlock (Fingerprint/FaceID), local AES-256 Encryption, and Privacy Mode (👁️/🙈) to hide balances in public." },
-      { icon: "☁️", titulo: "6. Cloud Sync with Google Drive v3.5", desc: "Automatic background backup with 2s sync, bi-directional cloud copy detection from other devices, date snapshot history, and E2E encryption." },
-      { icon: "💼", titulo: "7. Net Worth, Cash Flow & Multi-Profile", desc: "Track bank accounts, cash, and investments in Net Worth, control pending debts, and manage multiple profiles (Personal/Work)." }
+      { icon: "💸", titulo: "1. Daily Pulse & Quick Entry", desc: "Log expenses in seconds by typing quickly ('Coffee 5k'), using your voice ('Lunch 20k'), or snapping a receipt photo with the Smart OCR Scanner that extracts store, items, and exact total." },
+      { icon: "⚡", titulo: "2. 24/7 Bank Radar", desc: "Enable background bank notification detection with 1 tap. NOVYRA automatically captures payments and transfers from your bank apps even when closed, blocking emails and spam." },
+      { icon: "💳", titulo: "3. Smart Mirror Wallets & Cards", desc: "Create mirror accounts in 3 seconds with 1-Tap Presets WITHOUT entering sensitive data (zero 16 digits or CVV). Link last 4 digits to auto-sync available balances and credit limits." },
+      { icon: "🎯", titulo: "4. Goals, 50/30/20 Budget & Debts", desc: "Organize your money with 50/30/20 budgets, set category limits with visual alerts, track savings goals with interactive progress bars, and simulate debt payoffs." },
+      { icon: "🤖", titulo: "5. NOVI AI & Executive PDF Reports", desc: "Chat with your AI financial coach to diagnose spending leaks, simulate purchases, and export executive PDF reports or summary cards to share via WhatsApp in 1 tap." }
     ],
     csvTitle: "🏦 Import Bank Statement",
     csvDesc: "Upload a CSV file from your bank. NOVYRA automatically detects dates, amounts, and descriptions.",
@@ -388,11 +544,171 @@ const TR = {
     fnIngresosDesc: "Register fixed income sources to calculate your net cash flow.",
     fnFrecMensual: "Monthly", fnFrecQuincenal: "Bi-weekly", fnFrecSemanal: "Weekly", fnBtnAgregarIngreso: "+ Add Income Source",
     ob_titulo_0: "Welcome to NOVYRA", ob_desc_0: "Your AI-powered personal financial assistant.",
-    ob_feat1_title: "NOVI AI Assistant", ob_feat1_desc: "Chat and receive personalized financial advice",
-    ob_feat2_title: "Total Privacy & Security", ob_feat2_desc: "AES-256 local encryption & biometrics",
-    ob_feat3_title: "Receipt Scanner", ob_feat3_desc: "Photograph receipts & log expenses instantly",
+    ob_feat1_title: "Bank Radar & Smart Mirror Wallets", ob_feat1_desc: "Automatically logs your expenses upon receiving notifications from Nequi, Bancolombia, Nu, and more, without passwords or card numbers.",
+    ob_feat2_title: "Receipt OCR Scanner, Voice & NOVI AI", ob_feat2_desc: "Snap a photo of your receipts, log expenses by voice ('Lunch 20k'), or chat with your AI financial advisor.",
+    ob_feat3_title: "100% On-Device Military Privacy", ob_feat3_desc: "AES-256 encryption on your device and private backups to your personal Google Drive. Nobody else sees your money.",
     ob_btn_0: "Get Started →", ob_titulo_1: "Choose Your Currency", ob_desc_1: "You can change this anytime in settings.",
-    ob_btn_1: "Enter NOVYRA →", ob_skip_1: "Skip for now"
+    ob_btn_1: "Enter NOVYRA →", ob_skip_1: "Skip for now",
+    selloPrivacidadTitulo: "100% Private & Secure (Zero-Knowledge)",
+    selloPrivacidadDesc: "NOVYRA NEVER asks for your 16 card digits, CVV, or banking passwords. Your accounts function as a smart mirror updated by your entries or bank notifications.",
+    verMovimientosBtn: "📋 View Transactions",
+    cuadrarSaldoBtn: "⚖️ Reconcile Balance",
+    ultimos4Label: "Last 4 digits (Optional)",
+    ultimos4PH: "E.g. 4821 (To auto-detect notifications)",
+    presetsRapidosLabel: "1-Tap Quick Presets:",
+    btnCompartir: "Share",
+    btnQuickNLP: "Quick Log",
+    tagsLabel: "#Tags:",
+    tagVacaciones: "#Vacation",
+    tagTrabajo: "#Work",
+    tagHogar: "#Home",
+    tagPareja: "#Couple",
+    tagSalud: "#Health",
+    tagProyecto: "#Project",
+    tabSemana: "Week",
+    tabLimite: "Limit",
+    tabRacha: "Streak",
+    tabMeta: "Goal",
+    hRegistroBtn: "Log New Expense",
+    simTitulo: "Purchase Simulator",
+    simSub: "NOVI AI Evaluation",
+    simDesc: "Enter the expense you plan to make to let AI evaluate if it fits your budget and savings goal:",
+    simMontoLabel: "Projected Amount",
+    simConceptoLabel: "Item or Description",
+    simBtnEvaluar: "Evaluate with NOVI AI",
+    btnTogglePres: "+ Set category limit",
+    btnToggleRec: "+ New recurring expense",
+    btnToggleDeuda: "+ Add debt or loan",
+    btnTogglePerfil: "+ Create new profile",
+    btnToggleMeta: "🎯 + Create new goal",
+    btnToggleActivo: "+ Add asset",
+    btnToggleIngreso: "+ Add income source",
+    reportesCardTitulo: "Reports & Accounting Center",
+    reportesCardSub: "Executive 300 DPI PDF reports & multi-field Excel export",
+    btnVerInformePDF: "View PDF Report",
+    btnExcelCSV: "Excel / CSV",
+    btnAbrirPortafolio: "Open Investment Portfolio & Compound Interest",
+    fnTipoInmueble: "🏠 Real Estate / Property",
+    fnTipoVehiculo: "🚗 Vehicle",
+    cuentasHeaderTitulo: "Smart Mirror Wallets & Cards",
+    cuentasSelloTitulo: "100% Private & Secure (Zero-Knowledge)",
+    cuentasSelloDesc: "NOVYRA NEVER asks for your 16 card digits, CVV, or banking passwords. Your accounts function as a smart mirror updated by your entries or bank notifications.",
+    tcVacioTitulo: "No Credit Cards Added Yet",
+    tcVacioDesc: "Track credit limits, closing dates, and simulate installments without surprises.",
+    tcVacioBtn: "Add New Card",
+    btnNuevaCuenta: "+ New Account",
+    btnNuevaTC: "+ Credit Card",
+    btnTransferirCuentas: "💸 Transfer Between Accounts",
+    mncTitulo: "New Account or Mirror Card",
+    mncSelloTitulo: "100% Private (Zero-Knowledge)",
+    mncSelloDesc: "NOVYRA never asks for passwords, CVV or 16 card digits. Functions as a smart mirror.",
+    mncPresetsLabel: "1-Tap Quick Presets:",
+    mncNombreLabel: "Account Name",
+    mncTipoLabel: "Type",
+    mncMonedaLabel: "Currency",
+    mncSaldoLabel: "Initial / Available Balance",
+    mncUltimos4Label: "Last 4 digits (Optional, for bank notifications)",
+    btnGuardarCuenta: "Save Account",
+    transfTitulo: "💸 Transfer Between Accounts",
+    transfOrigenLabel: "Source Account (Outgoing)",
+    transfDestinoLabel: "Destination Account (Incoming)",
+    transfMontoLabel: "Amount to Transfer",
+    btnRealizarTransf: "Execute Transfer",
+    notifHistorialTitulo: "Captured Bank Notifications",
+    notifHistorialSub: "History of alerts captured in background",
+    notifHistorialBtnPrueba: "🛠️ Diagnostic / Test Mode",
+    ocrTitulo: "Receipt OCR Scanner",
+    ocrComercioLabel: "Store / Merchant",
+    ocrMontoLabel: "Total Amount Paid",
+    ocrFechaLabel: "Purchase Date",
+    ocrCatLabel: "Suggested Category",
+    ocrMetodoLabel: "Payment Method",
+    ocrItemsTitulo: "🛍️ Detected Item Details:",
+    ocrBtnCancelar: "Cancel",
+    ocrBtnConfirmar: "✅ Confirm & Save",
+    abonarMontoLabel: "Contribution Amount ($)",
+    abonarCuentaLabel: "Deduct from Account (Optional)",
+    abonarMetaBtnCancelar: "Cancel",
+    abonarMetaBtnConfirmar: "💰 Confirm",
+    abonarDeudaMontoLabel: "Payment Amount ($)",
+    abonarDeudaCuentaLabel: "Deduct from Account",
+    abonarDeudaCheckLabel: "Log payment as expense in history",
+    abonarDeudaBtnCancelar: "Cancel",
+    abonarDeudaBtnConfirmar: "✅ Register Payment",
+    tcOnboardingTitulo: "New Mirror Credit Card",
+    tcOnboardingSub: "Fast or AI-assisted setup",
+    tcOnboardingSelloTitulo: "100% Private (Zero-Knowledge)",
+    tcOnboardingSelloDesc: "No passwords, CVV or 16 digits. NOVYRA only mirrors your limit and syncs with purchase alerts.",
+    tcPresetsLabel: "1-Tap Quick Presets:",
+    btnMagicVoiceTCTxt: "Fill with Voice (AI)",
+    tcNombreLabel: "Card Name",
+    tcUltimos4Label: "Last 4 digits (Optional, for bank notifications)",
+    tcCupoLabel: "Approved Credit Limit",
+    tcCorteLabel: "Monthly Statement Closing Day",
+    tcColorLabel: "Card Color",
+    tcBtnCancelar: "Cancel",
+    tcBtnGuardar: "Save Card",
+    gastoCuentaLabel: "Account / Payment Method",
+    gastoCuotasLabel: "Installments",
+    grpApariencia: "Appearance",
+    grpColorAcento: "Accent Color",
+    grpCuentaPerfiles: "Account & Profiles",
+    grpIdiomaMoneda: "Language & Currency",
+    grpNotificaciones: "Notifications",
+    grpAutomatizacion: "Automation & Bank Notifications",
+    cfgDetectorTitulo: "Real-Time Payment Detector",
+    cfgDetectorDesc: "Captures payments from Bancolombia, Nequi, DaviPlata, Nu, BBVA, Mercado Pago and 20+ banks in background with 100% private local processing.",
+    cfgAutoRegTitulo: "Instant Auto-Logging",
+    cfgAutoRegSub: "Automatically logs detected payments without prompting",
+    btnPermisosAndroid: "Android Permissions",
+    btnBandejaNotifs: "Inbox & History",
+    btnBateriaExclusion: "⚡ Keep active in background (No battery restriction)",
+    grpSeguridad: "Security & Privacy",
+    cfgPinTitulo: "PIN Security",
+    grpDatos: "Data & Universal Migration",
+    cfgMigrarTitulo: "Migrate or Import Data",
+    cfgMigrarDesc: "Import full history from Monefy, Wallet, 1Money, Bluecoins, Spendee, Excel or CSV bank statements with auto-detection and duplicate prevention.",
+    btnMigracionUniversal: "Open Universal Migration Assistant",
+    restaurarJsonLabel: "Restore JSON Backup (.json)",
+    grpAyuda: "Help",
+    grpPeligro: "Danger Zone",
+    dlCuentas: "Accounts & Cards",
+    dlCompartido: "Couple / Group",
+    dlSuscripciones: "Subscriptions",
+    dlNotifs: "⚡ Bank Radar",
+    dlPatrimonio: "Net Worth & Investments",
+    footerDescargarApk: "Download for Android",
+    footerTerminos: "Terms & Conditions",
+    footerPrivacidad: "Privacy Policy",
+    pinTitulo: "Enter your PIN",
+    pinSub: "Access your finances securely",
+    btnBioLabel: "Use fingerprint / Face ID",
+    btnPinOlvide: "Forgot PIN? Recover with Master Key",
+    pinRecupTitulo: "Emergency Recovery",
+    pinRecupDesc: "Enter the 8-digit Backup Key saved when setting up your PIN.",
+    btnValidarRecuperacion: "🔓 Validate & Reset PIN",
+    btnVolverTecladoPin: "Return to PIN Keypad",
+    btnRestablecerFabricaPin: "Lost your key? Factory reset app",
+    pQuickNLP: "Quick entry: 'Lunch 25k', 'Uber 18.50 card yesterday'...",
+    pPresVal: "Monthly limit ($)...",
+    pRecNom: "Name (e.g. Netflix, Gym, Rent)...",
+    pRecMonto: "Amount ($)",
+    pActivoNom: "Name (e.g. Nu CD, Savings, Property)...",
+    pActivoMonto: "Amount ($)",
+    pIngresoNom: "Name (e.g. Salary, Rent, Freelance)...",
+    pIngresoMonto: "Amount ($)",
+    pCuentaNom: "E.g. Chase Checking, Nu Card...",
+    pCuentaSaldo: "0",
+    pCuentaU4: "E.g. 4821",
+    pTcNom: "E.g. NuBank, Chase Sapphire, Apple Card",
+    pTransfMonto: "E.g. 50000",
+    pSimMonto: "E.g. 150000",
+    pSimConc: "E.g. Running shoes, Watch...",
+    pAbonarMonto: "0",
+    pAbonarDeudaMonto: "0",
+    pDeudaTasa: "Monthly Interest % (optional)",
+    pNota: "Note or description (e.g. Lunch with friends)...",
+    pNuevaCat: "New custom category..."
   }
 };
 
@@ -428,6 +744,14 @@ function cargarDatosPerfil() {
   try {
     let gData = localStorage.getItem(claveP("gastos"));
     gastos = gData ? JSON.parse(gData) : [];
+
+    // Normalizar compatibilidad OCR y propiedades (desc -> nota, fotoRecibo -> foto)
+    if (Array.isArray(gastos)) {
+      gastos.forEach(g => {
+        if (!g.nota && g.desc) g.nota = g.desc;
+        if (!g.foto && g.fotoRecibo) g.foto = g.fotoRecibo;
+      });
+    }
 
     let cData = localStorage.getItem(claveP("categorias"));
     categorias = cData ? JSON.parse(cData) : ["Comida", "Transporte", "Ocio", "Servicios", "Otros"];
@@ -542,3 +866,312 @@ function eliminarPerfil(id) {
   if (getPerfilActual() === id) activarPerfil(perfiles[0]?.id || "default");
   renderPerfiles(); toast(T("tPerfilElim"));
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// DICCIONARIO JURÍDICO Y COMPLIANCE FINTECH (LEY 1581 DE 2012 / GOOGLE PLAY)
+// ══════════════════════════════════════════════════════════════════════════
+const TEXTOS_LEGALES = {
+  es: {
+    privacidad: {
+      titulo: "🛡️ Política de Privacidad & Habeas Data",
+      html: `
+        <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:10px;">
+          <span style="font-size:20px;line-height:1;">🔒</span>
+          <div style="font-size:12px;line-height:1.45;color:var(--text);">
+            <strong style="color:var(--verde);display:block;margin-bottom:2px;">Arquitectura Zero-Knowledge & Local-First</strong>
+            Tus datos financieros residen exclusivamente en tu teléfono. NOVYRA no vende, no transfiere ni almacena tus finanzas en servidores externos.
+          </div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:11px;color:var(--hint);line-height:1.6;">
+          <div><strong>Última actualización:</strong> 22 de Octubre de 2026</div>
+          <div><strong>Responsable:</strong> NOVYRA Financial Suite / Cristian David Gil Martínez</div>
+          <div><strong>Domicilio:</strong> Riohacha, La Guajira, República de Colombia</div>
+          <div><strong>Contacto Oficial:</strong> <a href="mailto:novyra.app@gmail.com" style="color:var(--verde);text-decoration:none;">novyra.app@gmail.com</a></div>
+        </div>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">1. MARCO LEGAL Y COMPROMISO ZERO-KNOWLEDGE</h4>
+        <p style="margin-bottom:8px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          La presente Política de Privacidad se rige bajo la Constitución Política de Colombia (Artículos 15 y 20), la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 (compilado en el Decreto Único 1074 de 2015) y los estándares internacionales de protección al consumidor digital y Google Play Developer Policy.
+        </p>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          NOVYRA opera bajo el principio arquitectónico de <strong>"Zero-Knowledge" (Conocimiento Cero) y "Local-First"</strong>. Esto significa que la información financiera, gastos, deudas, presupuestos y saldos pertenecen única y exclusivamente al Usuario Titular. NOVYRA NO comercializa, NO arrienda, NO monetiza ni transmite sus datos financieros o personales a centrales de riesgo, bancos, anunciantes ni servidores de terceros.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">2. DIVULGACIÓN DESTACADA SOBRE EL SERVICIO DE ACCESO A NOTIFICACIONES (NOTIFICATIONLISTENER SERVICE)</h4>
+        <p style="margin-bottom:8px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          En cumplimiento estricto con las políticas de Privacidad y Abuso de Dispositivos de Google Play:
+        </p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:4px;"><strong>a) Finalidad Única y Específica:</strong> NOVYRA solicita de forma opcional y consentida el permiso de escucha de notificaciones de Android (<code>NotificationListenerService</code>) con el único propósito de automatizar el registro contable de egresos, ingresos y compras realizados por el Usuario Titular en aplicaciones bancarias y pasarelas de pago colombianas e internacionales autorizadas (Nequi, Bancolombia, DaviPlata, NuBank, BBVA, Bold, Wompi, etc.).</li>
+          <li style="margin-bottom:4px;"><strong>b) Procesamiento 100% Local (En el Dispositivo):</strong> El análisis, extracción de montos y detección de comercios se realiza íntegra y exclusivamente en la memoria RAM y almacenamiento local del teléfono del Usuario. Los textos de las notificaciones NUNCA se envían a internet, servidores en la nube ni bases de datos externas de NOVYRA.</li>
+          <li style="margin-bottom:4px;"><strong>c) Filtrado y Exclusión Estricta de Contenido Privado:</strong> El software aplica un filtro algorítmico que descarta inmediatamente notificaciones de mensajería personal (WhatsApp, Telegram, SMS personales), redes sociales y correos electrónicos (Gmail, Outlook).</li>
+          <li style="margin-bottom:4px;"><strong>d) Carácter Opcional y Revocabilidad:</strong> El Usuario puede activar o desactivar este servicio en cualquier momento desde los ajustes internos de NOVYRA o desde los Ajustes de Accesibilidad de Android, sin que ello impida el uso manual del resto de la aplicación.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">3. DATOS BANCARIOS SENSIBLES: GARANTÍA DE NO RECOLECCIÓN</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">NOVYRA garantiza de forma taxativa que:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:3px;"><strong>NUNCA</strong> solicita, recolecta ni almacena números completos de tarjetas de crédito o débito (PAN de 16 dígitos).</li>
+          <li style="margin-bottom:3px;"><strong>NUNCA</strong> solicita códigos de seguridad (CVV / CVC) ni fechas de expiración.</li>
+          <li style="margin-bottom:3px;"><strong>NUNCA</strong> solicita claves bancarias, contraseñas de cajero, tokens ni claves dinámicas.</li>
+        </ul>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          El módulo de "Cuentas y Tarjetas" opera exclusivamente como un libro auxiliar contable donde el Usuario asigna un alias voluntario y, de manera opcional, los últimos 4 dígitos para auto-vincular sus comprobantes.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">4. TRATAMIENTO DE IMÁGENES Y ESCÁNER OCR (FACTURAS FÍSICAS)</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">Cuando el Usuario utiliza el escáner de facturas mediante cámara o galería:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:3px;">El procesamiento se ejecuta localmente o mediante llamada a endpoints seguros con cifrado TLS/HTTPS exclusivamente para extracción óptica de texto (OCR) del monto total y nombre comercial del recibo.</li>
+          <li style="margin-bottom:3px;">Las imágenes comprimidas se almacenan localmente en el dispositivo y pueden ser eliminadas en cualquier momento por el Usuario.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">5. REGISTRO POR VOZ (VOICE EXPENSE LOGGER)</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Los comandos acústicos utilizados para registrar gastos mediante el micrófono se procesan en tiempo real a través de las APIs acústicas locales de Android / Web Speech API. Los audios no son grabados ni almacenados en servidores externos permanentes; el sistema solo convierte la señal hablada a texto numérico y desecha el audio inmediatamente.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">6. SEGURIDAD DE LA INFORMACIÓN Y CIFRADO CRIPTOGRÁFICO</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">En cumplimiento del principio de seguridad (Art. 4, Ley 1581 de 2012):</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:3px;">Todos los datos persistidos en el almacenamiento local del dispositivo están protegidos mediante cifrado estándar militar <strong>AES-256-GCM</strong> derivado de la clave maestra o PIN del usuario con <strong>PBKDF2 (100.000 iteraciones)</strong>.</li>
+          <li style="margin-bottom:3px;">Las copias de respaldo en la nube se gestionan directamente entre el dispositivo y la carpeta privada segura del Usuario en Google Drive (<code>appDataFolder</code>) mediante protocolo <strong>OAuth 2.0 PKCE</strong>, cifradas de extremo a extremo antes de salir del dispositivo.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">7. DERECHOS DEL TITULAR (HABEAS DATA)</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">De conformidad con el Artículo 8 de la Ley 1581 de 2012, el Usuario tiene derecho a:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li>a) Conocer, actualizar y rectificar sus datos en cualquier momento.</li>
+          <li>b) Solicitar prueba de la autorización otorgada.</li>
+          <li>c) Ser informado sobre el uso de sus datos.</li>
+          <li>d) Revocar la autorización y/o solicitar la supresión total de sus datos.</li>
+          <li>e) Acceder de forma gratuita a sus datos.</li>
+        </ul>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Dado que NOVYRA almacena la información de manera local, el Usuario ejerce sus derechos de supresión y actualización de forma autónoma e instantánea mediante las funciones integradas de <em>"Exportar Copia"</em>, <em>"Eliminar Perfil"</em> y <em>"Restablecer App de Fábrica (Kill Switch Multi-Capa)"</em>. Para cualquier consulta o soporte legal, puede contactar a <a href="mailto:novyra.app@gmail.com" style="color:var(--verde);">novyra.app@gmail.com</a>.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">8. VIGENCIA Y MODIFICACIONES</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          La presente política rige a partir de su publicación y se mantendrá vigente durante el funcionamiento de la plataforma. Cualquier modificación sustancial será informada al Usuario a través de la aplicación.
+        </p>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+          <a href="legal.html" target="_blank" style="color:var(--verde);font-size:12px;text-decoration:underline;font-weight:600;">🌐 Ver portal web legal público (Google Play Console URL)</a>
+        </div>
+      `
+    },
+    terminos: {
+      titulo: "📜 Términos y Condiciones de Uso",
+      html: `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:11px;color:var(--hint);line-height:1.6;">
+          <div><strong>Última actualización:</strong> 22 de Octubre de 2026</div>
+          <div><strong>Plataforma:</strong> NOVYRA Financial Suite (Web PWA & Android APK)</div>
+          <div><strong>Titular / Desarrollador:</strong> Cristian David Gil Martínez</div>
+          <div><strong>Jurisdicción:</strong> República de Colombia</div>
+        </div>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">1. ACEPTACIÓN DE LOS TÉRMINOS</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Al descargar, instalar, registrarse o utilizar la aplicación NOVYRA (en adelante, "la Aplicación"), el Usuario declara ser mayor de 18 años (o contar con autorización de sus tutores legales) y manifiesta su consentimiento pleno y sin reservas con los presentes Términos y Condiciones. Si no está de acuerdo, deberá abstenerse de utilizar la Aplicación.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">2. NATURALEZA DEL SERVICIO: SOFTWARE CONTABLE Y DE GESTIÓN PERSONAL</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">El Usuario reconoce y acepta de manera expresa que:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:4px;"><strong>a)</strong> NOVYRA es una herramienta tecnológica de software contable, organización presupuestaria y productividad financiera personal.</li>
+          <li style="margin-bottom:4px;"><strong>b)</strong> NOVYRA <strong>NO</strong> es una entidad bancaria, <strong>NO</strong> es una fintech de captación de recursos, <strong>NO</strong> es una billetera electrónica de fondos de pago, <strong>NO</strong> realiza intermediación cambiaria ni presta servicios de custodia o administración de dinero de terceros.</li>
+          <li style="margin-bottom:4px;"><strong>c)</strong> En ningún momento NOVYRA recibe, transfiere, custodia ni administra fondos o dinero real del Usuario. La plataforma solo refleja de forma contable los movimientos que el Usuario registra manualmente o que son capturados localmente mediante notificaciones.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">3. DESCARGO DE RESPONSABILIDAD FINANCIERA, FISCAL Y LEGAL (DISCLAIMER)</h4>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:4px;"><strong>a) Ausencia de Asesoría Financiera Certificada:</strong> Los diagnósticos, sugerencias de ahorro, proyecciones presupuestarias (Regla 50/30/20), simuladores de deuda (Bola de Nieve / Avalancha) y los análisis generados por NOVI AI tienen carácter exclusivamente informativo, educativo y de referencia estadística. <strong>NO constituyen asesoría de inversión, bursátil, tributaria ni legal formal.</strong></li>
+          <li style="margin-bottom:4px;"><strong>b) Exactitud de Cálculos e Inteligencia Artificial:</strong> Si bien NOVYRA aplica modelos matemáticos rigurosos y modelos avanzados de lenguaje (LLMs), el Usuario es el único responsable de verificar la exactitud de sus declaraciones fiscales, pagos y balances contables antes de tomar decisiones económicas. NOVYRA no asume responsabilidad por multas, sobrecostos o decisiones tomadas con base en la información mostrada.</li>
+          <li style="margin-bottom:4px;"><strong>c) Conciliación de Saldos:</strong> Las funciones de "Cuadrar Saldo" y "Billeteras Espejo" son herramientas de apoyo contable. Es responsabilidad exclusiva del Usuario corroborar periódicamente sus saldos oficiales con los extractos expedidos por sus entidades financieras.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">4. PROPIEDAD INTELECTUAL</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          El nombre "NOVYRA", logotipos, código fuente, interfaces de usuario, iconografía artesanal, componentes y arquitectura de software son propiedad exclusiva de <strong>Cristian David Gil Martínez</strong> y están protegidos por las leyes de propiedad intelectual de Colombia (Decisión 351 de la CAN, Ley 23 de 1982 y Ley 1915 de 2018) y tratados internacionales. Se otorga al Usuario una licencia personal, no exclusiva, revocable e intransferible para el uso de la Aplicación en sus dispositivos personales.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">5. SEGURIDAD Y RESPONSABILIDAD DEL USUARIO SOBRE CLAVES</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          El acceso a la Aplicación puede asegurarse mediante PIN de 4 dígitos, Clave Maestra de 8 dígitos y Biometría nativa. El Usuario es el único custodio y responsable de la confidencialidad de su PIN y su Clave Maestra de Respaldo. En virtud de la arquitectura Zero-Knowledge y cifrado AES-256 en reposo, NOVYRA no tiene acceso a las claves del usuario; la pérdida definitiva de la clave de recuperación sin copias de respaldo en Google Drive imposibilitará el descifrado de los datos almacenados localmente.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">6. USO DE SERVICIOS EN SEGUNDO PLANO Y COMPATIBILIDAD</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          El correcto funcionamiento del Radar Bancario depende de los permisos otorgados en el sistema operativo Android del Usuario y de las directivas del fabricante del hardware (gestión de batería). NOVYRA no se responsabiliza por notificaciones no detectadas debido a fallas de conectividad, suspensión forzada por el sistema operativo o cambios de formato imprevistos por parte de las entidades bancarias emisoras.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">7. MODIFICACIONES Y SUSPENSIÓN DEL SERVICIO</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          NOVYRA se reserva el derecho de actualizar, modificar, suspender o discontinuar características técnicas de la Aplicación para optimizar su seguridad, rendimiento o cumplimiento normativo.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">8. LEY APLICABLE Y RESOLUCIÓN DE CONFLICTOS</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Los presentes Términos se rigen por las leyes de la República de Colombia. Cualquier controversia derivada del uso de la Aplicación se resolverá prioritariamente por mecanismos de arreglo directo o ante los Centros de Conciliación y autoridades competentes de la República de Colombia.
+        </p>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+          <a href="legal.html" target="_blank" style="color:var(--verde);font-size:12px;text-decoration:underline;font-weight:600;">🌐 Ver portal web legal público (Google Play Console URL)</a>
+        </div>
+      `
+    }
+  },
+  en: {
+    privacidad: {
+      titulo: "🛡️ Privacy Policy & Habeas Data",
+      html: `
+        <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:10px;">
+          <span style="font-size:20px;line-height:1;">🔒</span>
+          <div style="font-size:12px;line-height:1.45;color:var(--text);">
+            <strong style="color:var(--verde);display:block;margin-bottom:2px;">Zero-Knowledge & Local-First Architecture</strong>
+            Your financial data resides exclusively on your device. NOVYRA never sells, monetizes, or transmits your records to external servers.
+          </div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:11px;color:var(--hint);line-height:1.6;">
+          <div><strong>Last Updated:</strong> October 22, 2026</div>
+          <div><strong>Data Controller:</strong> NOVYRA Financial Suite / Cristian David Gil Martínez</div>
+          <div><strong>Location:</strong> Riohacha, La Guajira, Republic of Colombia</div>
+          <div><strong>Official Inquiries:</strong> <a href="mailto:novyra.app@gmail.com" style="color:var(--verde);text-decoration:none;">novyra.app@gmail.com</a></div>
+        </div>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">1. LEGAL FRAMEWORK & ZERO-KNOWLEDGE COMMITMENT</h4>
+        <p style="margin-bottom:8px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          This Privacy Policy complies with the Political Constitution of Colombia (Articles 15 and 20), Statutory Law 1581 of 2012, Regulatory Decree 1377 of 2013, international digital consumer protection standards, and the Google Play Developer Policy.
+        </p>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          NOVYRA operates strictly under the <strong>"Zero-Knowledge" and "Local-First"</strong> paradigm. All transactions, goals, debts, budgets, and mirror balances belong exclusively to the User. NOVYRA DOES NOT monetize, rent, share, or transmit your financial information to credit bureaus, banks, third-party trackers, or ad networks.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">2. PROMINENT DISCLOSURE: NOTIFICATION ACCESS (NOTIFICATIONLISTENER SERVICE)</h4>
+        <p style="margin-bottom:8px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          In strict compliance with Google Play Device and Network Abuse & User Data Policies:
+        </p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:4px;"><strong>a) Specific & Sole Purpose:</strong> NOVYRA requests optional, user-consented access to Android's <code>NotificationListenerService</code> strictly to automate the personal accounting of financial purchases, payments, and transfers issued by authorized banking and digital wallet apps (e.g., Nequi, Bancolombia, NuBank, DaviPlata, BBVA, Chase, etc.).</li>
+          <li style="margin-bottom:4px;"><strong>b) 100% Local On-Device Processing:</strong> Text analysis, merchant extraction, and amount parsing execute entirely in your device's memory. Notification texts are NEVER transmitted over the internet or sent to cloud databases.</li>
+          <li style="margin-bottom:4px;"><strong>c) Strict Private Content Exclusion:</strong> The engine automatically ignores and discards personal chats (WhatsApp, Telegram, SMS), social media, and personal emails (Gmail, Outlook).</li>
+          <li style="margin-bottom:4px;"><strong>d) Full Revocability:</strong> You can disable this feature at any moment in NOVYRA Settings or Android Accessibility Settings without affecting manual expense tracking.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">3. ZERO SENSITIVE BANKING DATA GUARANTEE</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">NOVYRA explicitly guarantees that it:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:3px;"><strong>NEVER</strong> requests, collects, or stores 16-digit card numbers (PAN).</li>
+          <li style="margin-bottom:3px;"><strong>NEVER</strong> requests security codes (CVV / CVC) or expiration dates.</li>
+          <li style="margin-bottom:3px;"><strong>NEVER</strong> requests banking passwords, ATM PINs, or dynamic security tokens.</li>
+        </ul>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          The "Wallets & Cards" module functions solely as an auxiliary mirror ledger where you assign a custom alias and optional last 4 digits for notification auto-matching.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">4. RECEIPT OCR SCANNER & IMAGE PROCESSING</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">When using the camera or gallery to scan paper receipts:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:3px;">Processing occurs on-device or via secure TLS/HTTPS encrypted endpoints solely for optical character recognition of the merchant and total amount.</li>
+          <li style="margin-bottom:3px;">Receipt images are stored locally and can be deleted at any time by the user.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">5. VOICE EXPENSE LOGGER</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Microphone input is processed in real time using local Android / Web Speech APIs. Audio is never stored or recorded on external servers; it is converted to text and numerical data and discarded immediately.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">6. MILITARY-GRADE CRYPTOGRAPHY & CLOUD BACKUP</h4>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:3px;">On-device local storage is safeguarded with <strong>AES-256-GCM encryption</strong> and <strong>PBKDF2 (100,000 iterations)</strong> key derivation when your PIN or Biometrics are enabled.</li>
+          <li style="margin-bottom:3px;">Cloud backups connect directly between your device and your personal Google Drive hidden folder (<code>appDataFolder</code>) using <strong>OAuth 2.0 PKCE</strong>, encrypted end-to-end before leaving the phone.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">7. USER RIGHTS (HABEAS DATA)</h4>
+        <p style="margin-bottom:6px;line-height:1.6;font-size:12.5px;color:var(--muted);">Under Colombian Law 1581/2012 and international standards, users hold the right to:</p>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li>a) Access, rectify, and update their personal records at any time.</li>
+          <li>b) Revoke authorization and request full data deletion.</li>
+          <li>c) Export complete portable copies of their records.</li>
+        </ul>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          You can exercise these rights directly and instantly using the in-app features <em>"Export Backup"</em>, <em>"Delete Profile"</em>, and <em>"Multi-Layer Factory Reset (Kill Switch)"</em>. For legal inquiries, contact <a href="mailto:novyra.app@gmail.com" style="color:var(--verde);">novyra.app@gmail.com</a>.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">8. TERM & AMENDMENTS</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          This policy is effective upon publication. Any substantial update will be communicated directly within the application.
+        </p>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+          <a href="legal.html" target="_blank" style="color:var(--verde);font-size:12px;text-decoration:underline;font-weight:600;">🌐 View Public Legal Web Portal (Google Play Console URL)</a>
+        </div>
+      `
+    },
+    terminos: {
+      titulo: "📜 Terms & Conditions of Use",
+      html: `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:11px;color:var(--hint);line-height:1.6;">
+          <div><strong>Last Updated:</strong> October 22, 2026</div>
+          <div><strong>Platform:</strong> NOVYRA Financial Suite (Web PWA & Android APK)</div>
+          <div><strong>Owner / Developer:</strong> Cristian David Gil Martínez</div>
+          <div><strong>Jurisdiction:</strong> Republic of Colombia</div>
+        </div>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">1. ACCEPTANCE OF TERMS</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          By downloading, installing, registering, or using NOVYRA ("the Application"), you certify that you are at least 18 years of age (or possess parental consent) and agree without reservation to these Terms and Conditions.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">2. NATURE OF THE SERVICE: PERSONAL ACCOUNTING & PRODUCTIVITY SOFTWARE</h4>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:4px;"><strong>a)</strong> NOVYRA is a personal accounting, budgeting, and productivity software tool.</li>
+          <li style="margin-bottom:4px;"><strong>b)</strong> NOVYRA is <strong>NOT</strong> a bank, <strong>NOT</strong> a deposit-taking entity, <strong>NOT</strong> an electronic payment wallet, and does NOT hold, intermediate, or custody public funds.</li>
+          <li style="margin-bottom:4px;"><strong>c)</strong> At no time does NOVYRA receive, transfer, or manage real fiat currency. The application solely mirrors financial movements logged manually or captured locally via notifications.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">3. FINANCIAL, TAX & LEGAL DISCLAIMER</h4>
+        <ul style="padding-left:18px;margin-bottom:10px;line-height:1.6;font-size:12px;color:var(--muted);">
+          <li style="margin-bottom:4px;"><strong>a) No Certified Financial Advice:</strong> Financial diagnoses, 50/30/20 budget allocations, debt snowball/avalanche calculators, and NOVI AI insights are strictly informational, educational, and statistical. <strong>They do NOT constitute certified investment, tax, or legal advisory.</strong></li>
+          <li style="margin-bottom:4px;"><strong>b) Calculation Accuracy & AI:</strong> While NOVYRA uses rigorous arithmetic and state-of-the-art language models, the User remains solely responsible for verifying tax filings, payment schedules, and account balances before making monetary decisions.</li>
+          <li style="margin-bottom:4px;"><strong>c) Balance Reconciliation:</strong> "Reconcile Balance" and "Mirror Wallets" are auxiliary tracking tools. Users must periodically compare their records with official bank statements.</li>
+        </ul>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">4. INTELLECTUAL PROPERTY</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          The name "NOVYRA", trademarks, source code, visual interfaces, bespoke iconography, and software architecture are the exclusive intellectual property of <strong>Cristian David Gil Martínez</strong> under Colombian and international copyright treaties. Users are granted a personal, non-exclusive, revocable, and non-transferable license for personal use.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">5. SECURITY & USER RESPONSIBILITY OVER PASSWORDS</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Access can be protected with a 4-digit PIN, 8-digit Master Key, and native Biometrics. Under Zero-Knowledge architecture, NOVYRA has zero access to user credentials; permanent loss of your recovery key without Google Drive backup will render local data irretrievable.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">6. BACKGROUND SERVICES & OS COMPATIBILITY</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          Bank Radar operation depends on Android system permissions and OEM battery optimization policies. NOVYRA is not liable for unrecorded notifications resulting from OS task killing or bank notification format changes.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">7. MODIFICATIONS & SERVICE CONTINUITY</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          NOVYRA reserves the right to modify, optimize, or adjust features to enhance performance, security, or regulatory compliance.
+        </p>
+
+        <h4 style="color:var(--text);font-size:13px;font-weight:700;margin:14px 0 6px;">8. APPLICABLE LAW & DISPUTE RESOLUTION</h4>
+        <p style="margin-bottom:10px;line-height:1.6;font-size:12.5px;color:var(--muted);">
+          These Terms are governed by the laws of the Republic of Colombia. Any controversy shall be resolved preferentially through direct settlement or certified Conciliation Centers in Colombia.
+        </p>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+          <a href="legal.html" target="_blank" style="color:var(--verde);font-size:12px;text-decoration:underline;font-weight:600;">🌐 View Public Legal Web Portal (Google Play Console URL)</a>
+        </div>
+      `
+    }
+  }
+};
+
+window.TEXTOS_LEGALES = TEXTOS_LEGALES;
+

@@ -5,66 +5,133 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="
-  default-src 'self';
-  script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com https://unpkg.com;
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  connect-src 'self' https://open.er-api.com https://api.frankfurter.app https://generativelanguage.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://api.deepseek.com https://api.groq.com https://novyranet.vercel.app https://unpkg.com;
-  img-src 'self' data: blob: https://www.google.com;
-  font-src 'self' https://fonts.gstatic.com;
-  object-src 'none';
-  base-uri 'self';
-  form-action 'self';
-  manifest-src 'self' blob:;
-">
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com https://unpkg.com https://cdnjs.cloudflare.com blob:;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    connect-src 'self' https://open.er-api.com https://api.frankfurter.app https://generativelanguage.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://api.deepseek.com https://api.groq.com https://novyranet.vercel.app https://unpkg.com https://api.ocr.space https://*.ocr.space https://tesseract.projectnaptha.com https://cdnjs.cloudflare.com data: blob:;
+    img-src 'self' data: blob: https://www.google.com;
+    font-src 'self' https://fonts.gstatic.com;
+    worker-src 'self' blob: https://cdn.jsdelivr.net;
+    object-src 'none';
+    base-uri 'self';
+    form-action 'self';
+    manifest-src 'self' blob:;
+  ">
 
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="js/icons.js?v=3.9"></script>
+  <script src="js/lib/lucide.min.js?v=3.9"></script>
+  <script src="js/lib/chart.umd.min.js?v=3.9"></script>
+  <script src="js/lib/jspdf.umd.min.js?v=3.9"></script>
+  <script src="js/lib/html2canvas.min.js?v=3.9"></script>
+  <script src="js/lib/jspdf.plugin.autotable.min.js?v=3.9"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#05070b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NOVYRA">
   <title>NOVYRA</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=3.9">
 </head>
 
 <body>
 
-  <!-- PIN LOCK -->
+  <!-- SPLASH SCREEN DE ALTA GAMA (FRAME 0) -->
+  <div id="splashScreen">
+    <div class="splash-container" id="splashLogo">
+      <div class="splash-icon-wrapper">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+        </svg>
+      </div>
+      <div class="splash-brand-name">NOVYRA</div>
+      <div class="splash-tagline">
+        <span>Mejora tu vida</span>
+        <span class="splash-dot"></span>
+        <span class="splash-ver">v3.9</span>
+      </div>
+    </div>
+    <div class="splash-bar-track">
+      <div id="splashBar" class="splash-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- PIN LOCK (SEGURIDAD DE GRADO BANCARIO CON RECUPERACIÓN CRIPTOGRÁFICA) -->
   <div id="pinLock" style="display:none;">
-    <div class="pin-logo">NOVYRA</div>
-    <div class="pin-titulo" id="pinTitulo">Ingresa tu PIN</div>
-    <div class="pin-sub" id="pinSub">Accede a tus finanzas de forma segura</div>
-    <div class="pin-dots">
-      <div class="pin-dot" id="pd0"></div>
-      <div class="pin-dot" id="pd1"></div>
-      <div class="pin-dot" id="pd2"></div>
-      <div class="pin-dot" id="pd3"></div>
+    <button id="btnPinCerrar" onclick="ocultarPinLock()" style="display:none;position:absolute;top:24px;right:24px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;align-items:center;justify-content:center;z-index:20001;">✕</button>
+    
+    <div id="pinTecladoContenedor" style="width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;">
+      <div class="pin-logo">NOVYRA</div>
+      <div class="pin-titulo" id="pinTitulo">Ingresa tu PIN</div>
+      <div class="pin-sub" id="pinSub">Accede a tus finanzas de forma segura</div>
+      <div class="pin-dots">
+        <div class="pin-dot" id="pd0"></div>
+        <div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div>
+        <div class="pin-dot" id="pd3"></div>
+      </div>
+      <div class="pin-grid">
+        <button class="pin-btn" onclick="pinInput('1')">1</button>
+        <button class="pin-btn" onclick="pinInput('2')">2</button>
+        <button class="pin-btn" onclick="pinInput('3')">3</button>
+        <button class="pin-btn" onclick="pinInput('4')">4</button>
+        <button class="pin-btn" onclick="pinInput('5')">5</button>
+        <button class="pin-btn" onclick="pinInput('6')">6</button>
+        <button class="pin-btn" onclick="pinInput('7')">7</button>
+        <button class="pin-btn" onclick="pinInput('8')">8</button>
+        <button class="pin-btn" onclick="pinInput('9')">9</button>
+        <button class="pin-btn pin-del" onclick="pinDel()">⌫</button>
+        <button class="pin-btn" onclick="pinInput('0')">0</button>
+        <button class="pin-btn pin-ok" onclick="pinConfirm()">OK</button>
+      </div>
+      <div class="pin-intentos" id="pinIntentos"></div>
+      <button class="bio-btn" id="btnBiometria" onclick="autenticarBiometria()" style="display:none;margin-top:12px;">
+        <i data-lucide="fingerprint" style="width:24px;height:24px;"></i>
+        <span id="btnBioLabel">Usar huella / Face ID</span>
+      </button>
+      <div style="margin-top:16px;text-align:center;">
+        <button id="btnPinOlvide" onclick="mostrarFormularioRecuperacion()" style="background:none;border:none;color:#94a3b8;font-size:12.5px;cursor:pointer;text-decoration:underline;padding:6px 12px;">
+          ¿Olvidaste tu PIN? Recuperar con Clave Maestra
+        </button>
+      </div>
     </div>
-    <div class="pin-grid">
-      <button class="pin-btn" onclick="pinInput('1')">1</button>
-      <button class="pin-btn" onclick="pinInput('2')">2</button>
-      <button class="pin-btn" onclick="pinInput('3')">3</button>
-      <button class="pin-btn" onclick="pinInput('4')">4</button>
-      <button class="pin-btn" onclick="pinInput('5')">5</button>
-      <button class="pin-btn" onclick="pinInput('6')">6</button>
-      <button class="pin-btn" onclick="pinInput('7')">7</button>
-      <button class="pin-btn" onclick="pinInput('8')">8</button>
-      <button class="pin-btn" onclick="pinInput('9')">9</button>
-      <button class="pin-btn pin-del" onclick="pinDel()">⌫</button>
-      <button class="pin-btn" onclick="pinInput('0')">0</button>
-      <button class="pin-btn pin-ok" onclick="pinConfirm()">OK</button>
+
+    <!-- FORMULARIO DE RECUPERACIÓN CON CLAVE DE 8 DÍGITOS -->
+    <div id="pinRecuperacionContenedor" style="display:none;width:100%;max-width:340px;background:#0d1322;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:24px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.8);">
+      <div style="margin-bottom:10px;color:var(--verde);display:flex;justify-content:center;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L11 9l-1.5-1.5L8 9l-1.5-1.5L5 9l-1.5-1.5L2 9l2 2 1.5-1.5L7 11l1.5-1.5L10 11l1.5-1.5L13 11l5-5"/><circle cx="15.5" cy="8.5" r="5.5"/></svg></div>
+      <div id="L-pinRecupTitulo" style="font-size:16px;font-weight:900;color:#fff;margin-bottom:6px;">Recuperación de Emergencia</div>
+      <p id="L-pinRecupDesc" style="font-size:12px;color:#94a3b8;margin:0 0 16px;line-height:1.5;">
+        Ingresa la <strong>Clave de Respaldo de 8 dígitos</strong> que guardaste al configurar tu PIN.
+      </p>
+
+      <div style="margin-bottom:12px;">
+        <input type="text" id="inputCodigoRecuperacion" placeholder="••••  ••••" maxlength="11" oninput="formatearInputRecuperacion(this)" style="width:100%;text-align:center;font-size:20px;font-weight:900;letter-spacing:4px;padding:12px;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.4);border-radius:14px;outline:none;">
+      </div>
+
+      <div id="msgErrorRecuperacion" style="font-size:11.5px;color:#ef4444;font-weight:700;margin-bottom:12px;min-height:16px;"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btnValidarRecuperacion" onclick="ejecutarRecuperacionConCodigo()" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;">
+          <span id="L-btnValidarRecuperacion">Validar y Restablecer PIN</span>
+        </button>
+        <button onclick="ocultarFormularioRecuperacion()" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12px;border-radius:12px;color:#94a3b8;">
+          <span id="L-btnVolverTecladoPin">Volver al Teclado PIN</span>
+        </button>
+      </div>
+
+      <div style="margin-top:16px;border-top:1px solid rgba(255,255,255,0.06);padding-top:12px;">
+        <button onclick="restablecerFabricaTotal()" style="background:none;border:none;color:#64748b;font-size:11px;cursor:pointer;text-decoration:underline;">
+          <span id="L-btnRestablecerFabricaPin">¿Perdiste tu clave? Restablecer app de fábrica</span>
+        </button>
+      </div>
     </div>
-    <div class="pin-intentos" id="pinIntentos"></div>
-    <button class="bio-btn" id="btnBiometria" onclick="autenticarBiometria()" style="display:none;">
-      <i data-lucide="fingerprint" style="width:24px;height:24px;"></i>
-      <span id="btnBioLabel">Usar huella / Face ID</span>
-    </button>
+
   </div>
 
   <!-- ONBOARDING -->
@@ -84,21 +151,21 @@
       <div class="ob-desc" id="ob-desc-0"></div>
       <div class="ob-features">
         <div class="ob-feat-item">
-          <div class="ob-feat-icon">🤖</div>
+          <div class="ob-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
           <div class="ob-feat-text">
             <strong id="ob-feat1-title"></strong>
             <span id="ob-feat1-desc"></span>
           </div>
         </div>
         <div class="ob-feat-item">
-          <div class="ob-feat-icon">🔒</div>
+          <div class="ob-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
           <div class="ob-feat-text">
             <strong id="ob-feat2-title"></strong>
             <span id="ob-feat2-desc"></span>
           </div>
         </div>
         <div class="ob-feat-item">
-          <div class="ob-feat-icon">📷</div>
+          <div class="ob-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
           <div class="ob-feat-text">
             <strong id="ob-feat3-title"></strong>
             <span id="ob-feat3-desc"></span>
@@ -116,16 +183,13 @@
 
     <!-- PASO 1: Moneda -->
     <div class="ob-step" id="ob-1">
-      <div class="ob-icon">💱</div>
+      <div class="ob-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
       <div class="ob-titulo" id="ob-titulo-1"></div>
       <div class="ob-desc" id="ob-desc-1"></div>
       <div class="option-grid-3" style="margin:12px 0 20px;">
-        <div class="option-btn" id="ob-cop" onclick="obSelMoneda('COP')">🇨🇴<br><span
-            style="font-size:11px;">COP</span></div>
-        <div class="option-btn" id="ob-usd" onclick="obSelMoneda('USD')">🇺🇸<br><span
-            style="font-size:11px;">USD</span></div>
-        <div class="option-btn" id="ob-mxn" onclick="obSelMoneda('MXN')">🇲🇽<br><span
-            style="font-size:11px;">MXN</span></div>
+        <div class="option-btn" id="ob-cop" onclick="obSelMoneda('COP')">COP</span></div>
+        <div class="option-btn" id="ob-usd" onclick="obSelMoneda('USD')">USD</span></div>
+        <div class="option-btn" id="ob-mxn" onclick="obSelMoneda('MXN')">MXN</span></div>
       </div>
       <div class="ob-dots">
         <div class="ob-dot"></div>
@@ -198,29 +262,33 @@
   <div id="modalSimuladorCompra">
     <div class="sim-modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:20px;">🛍️</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color:var(--verde);"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <div>
-            <div style="font-size:15px;font-weight:800;color:var(--text);">Simulador de Compra</div>
-            <div style="font-size:11px;color:var(--verde);font-weight:700;">Evaluación NOVI AI</div>
+            <div style="font-size:15px;font-weight:800;color:var(--text);" id="L-simTitulo">Simulador de Compra</div>
+            <div style="font-size:11px;color:var(--verde);font-weight:700;" id="L-simSub">Evaluación NOVI AI</div>
           </div>
         </div>
         <button class="tut-close" onclick="cerrarSimuladorCompra()">✕</button>
       </div>
 
-      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;" id="L-simDesc">
         Ingresa el gasto que deseas realizar para que la IA evalúe si se ajusta a tu presupuesto y meta de ahorro:
       </div>
 
-      <div class="form-sublabel">Monto proyectado</div>
+      <div class="form-sublabel" id="L-simMontoLabel">Monto proyectado</div>
       <input type="number" id="simMonto" placeholder="Ej: 150000" min="0" style="margin-top:2px;">
 
-      <div class="form-sublabel" style="margin-top:10px;">Concepto o producto</div>
+      <div class="form-sublabel" style="margin-top:10px;" id="L-simConceptoLabel">Concepto o producto</div>
       <input type="text" id="simConcepto" placeholder="Ej: Zapatillas deportivas, Reloj..." style="margin-top:2px;">
 
-      <button onclick="evaluarSimulacionCompra()" style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;">
+      <div class="form-sublabel" style="margin-top:10px;" id="L-simCuentaLabel">Cuenta o Tarjeta con que pagarías</div>
+      <select id="simCuenta" style="margin-top:2px;width:100%;padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:13px;"></select>
+
+      <button onclick="evaluarSimulacionCompra()"
+        style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;">
         <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
-        <span>Evaluar con NOVI AI</span>
+        <span id="L-simBtnEvaluar">Evaluar con NOVI AI</span>
       </button>
 
       <div id="simResultadoWrap" style="display:none;"></div>
@@ -230,75 +298,123 @@
   <!-- APP -->
   <div class="container">
 
-    <div class="logo-container" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 0 14px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);">
-      <div style="display:flex;align-items:center;gap:6px;justify-content:flex-start;">
-        <button class="btn-drawer-toggle" onclick="toggleDrawer()" title="Abrir Menú" style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;">
-          <i data-lucide="menu" style="width:20px;height:20px;color:var(--text);"></i>
-        </button>
-        <button id="btnModoIncognito" class="btn-drawer-toggle" onclick="toggleModoIncognito()" title="Modo Incógnito" style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;">
-          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--verde)" style="width:20px;height:20px;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+    <!-- HEADER SIMÉTRICO MINIMALISTA (3 COLUMNAS: 48px 1fr 48px) -->
+    <header class="app-header modern-app-header">
+      <div class="header-left">
+        <button class="header-icon-btn" id="btnMenuDrawer" onclick="toggleDrawer()" title="Abrir Menú" aria-label="Abrir Menú">
+          <i data-lucide="menu" style="width:20px;height:20px;"></i>
         </button>
       </div>
 
-      <div class="logo-wrap" style="text-align:center;padding:0 8px;">
-        <h1 class="logo" onclick="toggleQuick()" style="cursor:pointer;margin:0;font-size:26px;font-weight:900;letter-spacing:0.08em;background:linear-gradient(135deg,#22c55e 0%,#10b981 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 10px rgba(34,197,94,0.35));">NOVYRA</h1>
-        <p class="sub" id="L-sub" style="margin:2px 0 0;font-size:10px;color:var(--hint);letter-spacing:0.06em;font-weight:600;text-transform:uppercase;"></p>
+      <div class="header-center">
+        <h1 class="logo modern-logo-stealth" onclick="toggleQuick()">NOVYRA</h1>
+        <p class="sub" id="L-sub">MEJORA TU VIDA</p>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:flex-end;">
-        <div id="perfilActualBadge" class="version-badge" style="cursor:pointer;display:none;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(34,197,94,0.12);color:var(--verde);border:1px solid rgba(34,197,94,0.3);"
-          onclick="irA('perfiles')"></div>
+      <div class="header-right">
+        <button class="header-icon-btn" id="btnHeaderToolsToggle" onclick="toggleHeaderTools()" title="Utilidades" aria-label="Herramientas">
+          <i data-lucide="sliders-horizontal" style="width:19px;height:19px;"></i>
+        </button>
+
+        <!-- CÁPSULA FLOTANTE COMPACTA DE HERRAMIENTAS RÁPIDAS -->
+        <div id="headerToolsDropdown" class="header-tools-dropdown" style="display:none;">
+          <button id="btnNotifRadar" onclick="abrirBandejaNotificacionesBancarias(); toggleHeaderTools(false);" class="header-tool-item" title="Atrapador de Notificaciones Bancarias">
+            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <span class="tool-item-label">Radar Bancario</span>
+          </button>
+          <button id="btnModoIncognito" onclick="toggleModoIncognito(); toggleHeaderTools(false);" class="header-tool-item" title="Modo Privacidad">
+            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="tool-item-label">Modo Privacidad</span>
+          </button>
+          <div id="perfilActualBadge" class="version-badge header-profile-badge" onclick="irA('perfiles'); toggleHeaderTools(false);" style="display:none;"></div>
+        </div>
       </div>
-    </div>
+    </header>
 
     <!-- INICIO -->
     <div class="seccion activa" id="sec-inicio">
 
-      <!-- HERO ACTION BAR & TRIGGER REGISTRO DE GASTO -->
-      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:14px;">
-        <button onclick="abrirBottomSheetGasto()" style="margin:0;padding:14px 18px;border-radius:18px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(34,197,94,0.3);background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
-          <i data-lucide="plus-circle" style="width:20px;height:20px;"></i>
-          <span id="L-h-registro-btn">Registrar Nuevo Gasto</span>
-        </button>
-        <button onclick="abrirSimuladorCompra()" class="btn-gris" style="margin:0;width:48px;height:48px;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:0;" title="Simulador de Compra">
-          <i data-lucide="shopping-bag" style="width:20px;height:20px;color:var(--verde);"></i>
-        </button>
-      </div>
-
-      <!-- CARD NUDGE PROACTIVO NOVI AI -->
-      <div id="noviAiNudgeCard" class="novi-nudge-card"></div>
-
-      <!-- Resumen stats — siempre visible -->
-      <div class="card">
-        <h3 id="L-h-resumen"></h3>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label" id="L-hoy"></div>
+      <!-- NIVEL 1: RESUMEN PRINCIPAL (BENTO GRID SOBRIO SIN EMOJIS) -->
+      <div class="card bento-resumen-container">
+        <div class="bento-resumen-header">
+          <h3 id="L-h-resumen" style="margin:0;font-size:14px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;"></h3>
+          <button onclick="compartirResumen()" class="btn-resumen-share" title="Compartir Resumen">
+            <i data-lucide="share-2" style="width:13px;height:13px;"></i>
+            <span id="L-btnCompartir">Compartir</span>
+          </button>
+        </div>
+        <div class="stats-grid bento-stats-grid">
+          <div class="stat-box bento-stat-box bento-box-hoy">
+            <div class="stat-label" id="L-hoy">HOY</div>
             <div class="stat-value" id="totalDia">—</div>
             <div class="stat-sub" id="cntDia"></div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label" id="L-mes"></div>
+          <div class="stat-box bento-stat-box bento-box-mes">
+            <div class="stat-label" id="L-mes">ESTE MES</div>
             <div class="stat-value" id="totalMes">—</div>
             <div class="stat-sub" id="cntMes"></div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label" id="L-prom"></div>
+          <div class="stat-box bento-stat-box bento-box-prom">
+            <div class="stat-label" id="L-prom">PROMEDIO DIARIO</div>
             <div class="stat-value" id="promedio">—</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label" id="L-mayor"></div>
+          <div class="stat-box bento-stat-box bento-box-mayor">
+            <div class="stat-label" id="L-mayor">DÍA DE MAYOR GASTO</div>
             <div class="stat-value" id="mayorGasto">—</div>
           </div>
         </div>
-        <button onclick="compartirResumen()" class="btn-gris"
-          style="margin-top:12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
-          <i data-lucide="share-2" style="width:14px;height:14px;"></i>
-          <span>Compartir resumen</span>
-        </button>
       </div>
 
-      <!-- Mini nav tabs -->
+      <!-- NIVEL 2: ACCIONES PRINCIPALES UNIFORMES Y SIMÉTRICAS -->
+      <div class="hero-actions-container">
+        <button onclick="abrirBottomSheetGasto()" class="btn-hero-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span id="L-h-registro-btn">Registrar Nuevo Gasto</span>
+        </button>
+        <div class="hero-actions-row">
+          <button onclick="abrirCamara()" class="btn-action-twin" title="Escanear Recibo con OCR">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+            <span>Escanear Recibo</span>
+          </button>
+          <button onclick="abrirSimuladorCompra()" class="btn-action-twin" title="Simulador de Compra">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Simular Compra</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NIVEL 3: BARRA SMART QUICK ENTRY (NLP & TAGS CAPSULE) -->
+      <div class="card nlp-quick-capsule">
+        <div class="nlp-input-row">
+          <span class="nlp-flash-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <input type="text" id="inputQuickNLP"
+            placeholder="Ej: Almuerzo 15k, Uber 18k..."
+            class="nlp-quick-input"
+            oninput="actualizarPreviewNLP(this.value)" onkeydown="if(event.key==='Enter') ejecutarEntradaRapidaNLP()">
+          <button onclick="VoiceExpenseLogger.iniciarEscuchaVoz()" class="nlp-btn-mic"
+            title="Dictar gasto por voz">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button onclick="ejecutarEntradaRapidaNLP()" class="nlp-btn-submit">
+            <span>+</span> <span id="L-btnQuickNLP">Anotar</span>
+          </button>
+        </div>
+        <div id="quickNlpPillPreview"
+          style="display:none;margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px;"></div>
+
+        <!-- CHIPS DE ETIQUETAS / HASHTAGS RÁPIDOS EN DRAWER COLAPSABLE -->
+        <div class="nlp-tags-drawer">
+          <span style="font-size:10.5px;color:var(--muted);flex-shrink:0;margin-right:2px;" id="L-tagsLabel">#Tags:</span>
+          <button id="L-tagVacaciones" onclick="insertarHashtagQuickNLP('#Vacaciones')" class="btn-sm btn-gris nlp-tag-chip tag-vacaciones">#Vacaciones</button>
+          <button id="L-tagTrabajo" onclick="insertarHashtagQuickNLP('#Trabajo')" class="btn-sm btn-gris nlp-tag-chip tag-trabajo">#Trabajo</button>
+          <button id="L-tagHogar" onclick="insertarHashtagQuickNLP('#Hogar')" class="btn-sm btn-gris nlp-tag-chip tag-hogar">#Hogar</button>
+          <button id="L-tagPareja" onclick="insertarHashtagQuickNLP('#Pareja')" class="btn-sm btn-gris nlp-tag-chip tag-pareja">#Pareja</button>
+          <button id="L-tagSalud" onclick="insertarHashtagQuickNLP('#Salud')" class="btn-sm btn-gris nlp-tag-chip tag-salud">#Salud</button>
+          <button id="L-tagProyecto" onclick="insertarHashtagQuickNLP('#Proyecto')" class="btn-sm btn-gris nlp-tag-chip tag-proyecto">#Proyecto</button>
+        </div>
+      </div>
+
+      <!-- NIVEL 4: MINI NAV TABS & PANELES -->
       <div class="mini-nav" role="tablist" aria-label="Navegación secundaria">
         <button class="mini-tab activo" role="tab" aria-selected="true" id="tab-semana" onclick="cambiarTab('semana')">
           <i data-lucide="bar-chart-2" style="width:14px;height:14px;"></i>
@@ -306,15 +422,15 @@
         </button>
         <button class="mini-tab" role="tab" aria-selected="false" id="tab-limite" onclick="cambiarTab('limite')">
           <i data-lucide="gauge" style="width:14px;height:14px;"></i>
-          <span>Límite</span>
+          <span id="L-tabLimite">Límite</span>
         </button>
         <button class="mini-tab" role="tab" aria-selected="false" id="tab-racha" onclick="cambiarTab('racha')">
           <i data-lucide="flame" style="width:14px;height:14px;"></i>
-          <span>Racha</span>
+          <span id="L-tabRacha">Racha</span>
         </button>
         <button class="mini-tab" role="tab" aria-selected="false" id="tab-meta" onclick="cambiarTab('meta')">
           <i data-lucide="target" style="width:14px;height:14px;"></i>
-          <span>Meta</span>
+          <span id="L-tabMeta">Meta</span>
         </button>
       </div>
 
@@ -365,6 +481,10 @@
         </div>
       </div>
 
+      <!-- NIVEL 5: WIDGETS PROACTIVOS (IA & GAMIFICACIÓN DEBAJO DEL PLIEGUE) -->
+      <div id="noviAiNudgeCard" class="novi-nudge-card"></div>
+      <div id="widgetNivelFinanciero"></div>
+
       <div id="shareCard"
         style="position:fixed;left:-9999px;top:0;width:380px;background:#000000;border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:28px 24px;font-family:'Inter',sans-serif;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
@@ -406,11 +526,11 @@
         <div
           style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);">
           <div style="font-size:11px;color:#4e5d78;">novyranet.vercel.app</div>
-          <div style="font-size:11px;color:#22c55e;font-weight:700;">Mejora tu vida 💚</div>
+          <div style="font-size:11px;color:#22c55e;font-weight:700;">Mejora tu vida</div>
         </div>
       </div>
 
-      <button class="btn-gris" onclick="abrirTutorial()" style="margin-top:4px;opacity:.7;font-size:13px;">❓ <span
+      <button class="btn-gris" onclick="abrirTutorial()" style="margin-top:4px;opacity:.7;font-size:13px;"><span
           id="L-verTutorial"></span></button>
     </div>
 
@@ -419,7 +539,7 @@
       <div class="card">
         <h3 id="L-h-historial"></h3>
         <div class="buscar-wrap">
-          <span class="buscar-ico">🔍</span>
+          <span class="buscar-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
           <input type="text" id="buscarInput" oninput="mostrar()" style="padding-left:36px;margin-top:0;">
           <button class="buscar-clear" onclick="limpiarBuscar()">✕</button>
         </div>
@@ -428,9 +548,9 @@
           <select id="filtroCat" onchange="mostrar()" style="margin-top:0;flex:1;"></select>
         </div>
         <div class="orden-row">
-          <span class="tag sel" id="ord-fecha" onclick="setOrden('fecha')">📅 <span id="L-ordFecha"></span></span>
-          <span class="tag" id="ord-monto" onclick="setOrden('monto')">💰 <span id="L-ordMonto"></span></span>
-          <span class="tag" id="ord-cat" onclick="setOrden('cat')">🏷️ <span id="L-ordCat"></span></span>
+          <span class="tag sel" id="ord-fecha" onclick="setOrden('fecha')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="L-ordFecha"></span></span>
+          <span class="tag" id="ord-monto" onclick="setOrden('monto')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span id="L-ordMonto"></span></span>
+          <span class="tag" id="ord-cat" onclick="setOrden('cat')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span id="L-ordCat"></span></span>
         </div>
         <div id="lista" style="margin-top:4px;"></div>
       </div>
@@ -438,36 +558,61 @@
 
     <!-- PRESUPUESTO -->
     <div class="seccion" id="sec-pres">
+      <div id="resumen5030Box"></div>
       <div class="card">
         <h3 id="L-h-pres"></h3>
         <div id="listaPres"></div>
-        <select id="presCat" style="margin-top:12px;"></select>
-        <input type="number" id="presVal">
-        <button onclick="guardarPresupuesto()"><span id="L-guardlim"></span></button>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapPres', this)">
+          <span id="L-btnTogglePres">+ Configurar límite de categoría</span>
+        </button>
+        <div id="formWrapPres" style="display:none;margin-top:10px;">
+          <select id="presCat" style="margin-top:6px;"></select>
+          <input type="number" id="presVal" placeholder="Límite mensual ($)...">
+          <button onclick="guardarPresupuesto()"><span id="L-guardlim"></span></button>
+        </div>
       </div>
       <div class="card">
         <h3 id="L-h-rec"></h3>
         <p style="font-size:12px;color:var(--hint);margin:0 0 8px" id="L-recDesc"></p>
         <div id="listaRec"></div>
-        <input type="text" id="recNombre">
-        <div class="input-row">
-          <input type="number" id="recMonto">
-          <select id="recCat"></select>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapRec', this)">
+          <span id="L-btnToggleRec">+ Nuevo gasto recurrente</span>
+        </button>
+        <div id="formWrapRec" style="display:none;margin-top:10px;">
+          <input type="text" id="recNombre" placeholder="Nombre (ej. Netflix, Gimnasio, Arriendo)...">
+          <div class="input-row">
+            <input type="number" id="recMonto" placeholder="Monto ($)">
+            <select id="recCat"></select>
+          </div>
+          <button onclick="agregarRecurrente()"><span id="L-addrec"></span></button>
         </div>
-        <button onclick="agregarRecurrente()"><span id="L-addrec"></span></button>
-        <button class="btn-gris" onclick="aplicarRecurrentes()" style="margin-top:6px;"><span
+        <button class="btn-gris" onclick="aplicarRecurrentes()" style="margin-top:8px;"><span
             id="L-aplicarrec"></span></button>
       </div>
     </div>
 
     <!-- TENDENCIAS -->
     <div class="seccion" id="sec-trends">
-      <div class="card">
-        <button id="btnReportePDF" onclick="generarReportePDF()"
-          style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;">
-          <i data-lucide="file-text" style="width:14px;height:14px;"></i>
-          Descargar reporte PDF
-        </button>
+      <div class="card" style="background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(6,182,212,0.04));border:1px solid rgba(34,197,94,0.25);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div style="width:38px;height:38px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;color:var(--verde);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#fff;" id="L-reportesCardTitulo">Centro de Reportes & Contabilidad</div>
+            <div style="font-size:11px;color:#94a3b8;" id="L-reportesCardSub">Informes ejecutivos PDF a 300 DPI y exportación Excel multi-campo</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px;">
+          <button id="btnReportePDF" onclick="abrirCentroReportes()"
+            style="margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:800;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;padding:12px;border-radius:12px;">
+            <i data-lucide="file-text" style="width:15px;height:15px;"></i>
+            <span id="L-btnVerInformePDF">Ver Informe PDF</span>
+          </button>
+          <button onclick="exportarExcelContable('mes_actual')" class="btn-gris"
+            style="margin:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#38bdf8;border-color:rgba(56,189,248,0.3);background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;">
+            <i data-lucide="table" style="width:15px;height:15px;"></i>
+            <span id="L-btnExcelCSV">Excel / CSV</span>
+          </button>
+        </div>
       </div>
       <div class="card">
         <h3 id="L-h-trends"></h3>
@@ -519,60 +664,109 @@
         <div id="resumenDeudas" style="margin-bottom:14px;"></div>
         <div id="listaDeudas"></div>
         <div class="divider"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="L-nuevaDeudaTitle"></div>
-        <input type="text" id="deudaNombre">
-        <div class="input-row">
-          <input type="number" id="deudaMonto">
-          <select id="deudaTipo" style="margin-top:9px;">
-            <option value="debo" id="L-opDebo"></option>
-            <option value="medeban" id="L-opMeDeben"></option>
-          </select>
-        </div>
-        <input type="text" id="deudaDesc">
-        <input type="date" id="deudaVence" style="margin-top:9px;">
-        <button onclick="agregarDeuda()" style="margin-top:12px;padding:13px;font-size:14px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;">
-          <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
-          <span id="L-addDeuda"></span>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapDeuda', this)">
+          <span id="L-btnToggleDeuda">+ Registrar deuda o préstamo</span>
         </button>
+        <div id="formWrapDeuda" style="display:none;margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="L-nuevaDeudaTitle"></div>
+          <input type="text" id="deudaNombre">
+          <div class="input-row">
+            <input type="number" id="deudaMonto">
+            <select id="deudaTipo" style="margin-top:9px;">
+              <option value="debo" id="L-opDebo"></option>
+              <option value="medeban" id="L-opMeDeben"></option>
+            </select>
+          </div>
+          <div class="input-row" style="margin-top:9px;">
+            <input type="number" id="deudaTasaInteres" placeholder="Tasa Interés % E.M. (opcional)" step="0.1" min="0"
+              style="margin-top:0;">
+            <input type="date" id="deudaVence" style="margin-top:0;">
+          </div>
+          <input type="text" id="deudaDesc" style="margin-top:9px;">
+          <button onclick="agregarDeuda()"
+            style="margin-top:12px;padding:13px;font-size:14px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
+            <span id="L-addDeuda"></span>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- PERFILES -->
     <div class="seccion" id="sec-perfiles">
       <div class="card">
-        <h3><i data-lucide="users" style="width:18px;height:18px;color:var(--verde);"></i> <span id="L-h-perfilesSec">Perfiles y Cuentas</span></h3>
+        <h3><i data-lucide="users" style="width:18px;height:18px;color:var(--verde);"></i> <span
+            id="L-h-perfilesSec">Perfiles y Cuentas</span></h3>
         <p style="font-size:13px;color:var(--hint);margin:0 0 14px;" id="L-perfilesDescSec"></p>
         <div id="listaPerfilesSec"></div>
         <div class="divider"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-crearPerfilTitleSec">+ Crear nuevo perfil</div>
-        <input type="text" id="nuevoPerfilNombreSec" style="margin-top:0;">
-        <select id="nuevoPerfilEmojiSec" style="margin-top:9px;">
-          <option value="👤">👤 Personal</option>
-          <option value="💼">💼 Trabajo / Negocio</option>
-          <option value="🏠">🏠 Hogar / Familia</option>
-          <option value="✈️">✈️ Viajes</option>
-          <option value="🎓">🎓 Universidad</option>
-          <option value="👩">👩 Pareja</option>
-          <option value="👫">👫 Compartido</option>
-        </select>
-        <button onclick="crearPerfil()"><span id="L-crearPerfilBtnSec"></span></button>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapPerfil', this)">
+          <span id="L-btnTogglePerfil">+ Crear nuevo perfil</span>
+        </button>
+        <div id="formWrapPerfil" style="display:none;margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-crearPerfilTitleSec">+
+            Crear nuevo perfil</div>
+          <input type="text" id="nuevoPerfilNombreSec" style="margin-top:0;">
+          <select id="nuevoPerfilEmojiSec" style="margin-top:9px;">
+            <option value="Personal">Personal</option>
+            <option value="Trabajo">Trabajo / Negocio</option>
+            <option value="Hogar">Hogar / Familia</option>
+            <option value="Viajes">Viajes</option>
+            <option value="Universidad">Universidad</option>
+            <option value="Pareja">Pareja</option>
+            <option value="Compartido">Compartido</option>
+          </select>
+          <button onclick="crearPerfil()"><span id="L-crearPerfilBtnSec"></span></button>
+        </div>
       </div>
     </div>
 
     <!-- CUENTAS Y TARJETAS DE CRÉDITO -->
     <div class="seccion" id="sec-cuentas">
       <div class="card">
-        <h3><i data-lucide="credit-card" style="width:18px;height:18px;color:var(--verde);"></i> <span>Cuentas, Bolsillos y Tarjetas</span></h3>
+        <h3><i data-lucide="credit-card" style="width:18px;height:18px;color:var(--verde);"></i> <span id="L-cuentasHeaderTitulo">Billeteras &amp; Tarjetas Espejo Inteligentes</span></h3>
+        
+        <!-- SELLO ZERO-KNOWLEDGE VISIBLE -->
+        <div class="sello-privacidad-banner" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;">
+          
+          <div style="font-size:11.5px;color:#d1fae5;line-height:1.45;">
+            <strong style="color:#10b981;display:block;margin-bottom:2px;" id="L-cuentasSelloTitulo">100% Privado y Seguro (Zero-Knowledge)</strong>
+            <span id="L-cuentasSelloDesc">NOVYRA NUNCA te pedirá los 16 dígitos de tu tarjeta, CVV ni claves bancarias. Tus cuentas funcionan como un espejo inteligente que se actualiza con tus registros o con las notificaciones de tu banco.</span>
+          </div>
+        </div>
+
         <div id="resumenCuentasBox" class="stats-grid" style="margin-bottom:14px;"></div>
         <div id="cuentasGrid" style="display:flex;flex-direction:column;gap:10px;"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
-          <button onclick="abrirModalNuevaCuenta()" style="margin:0;padding:12px;font-size:13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;">
-            <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
-            <span>+ Nueva Cuenta</span>
+        
+        <!-- ESTADO VACÍO DE TARJETAS DE CRÉDITO (PROGRESSIVE DISCLOSURE) -->
+        <div id="emptyStateCreditCards" class="card-empty-dashed" onclick="abrirModalTarjeta()" style="display:none;">
+          <div class="empty-icon-wrap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <div class="empty-text-wrap">
+            <h4 class="empty-title" id="L-tcVacioTitulo">Aún no tienes Tarjetas de Crédito</h4>
+            <p class="empty-desc" id="L-tcVacioDesc">Controla tus cupos disponibles, fechas de corte y simula cuotas sin sorpresas.</p>
+          </div>
+          <button type="button" class="btn-dashed-action">
+            <span class="plus-sign">+</span> <span id="L-tcVacioBtn">Agregar Nueva Tarjeta</span>
           </button>
-          <button onclick="abrirModalTransferencia()" class="btn-gris" style="margin:0;padding:12px;font-size:13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+          <button onclick="abrirModalNuevaCuenta()"
+            style="margin:0;padding:12px;font-size:13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
+            <span id="L-btnNuevaCuenta">+ Nueva Cuenta</span>
+          </button>
+          <button onclick="abrirModalTarjeta()" class="btn-primary"
+            style="margin:0;padding:12px;font-size:13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;border:none;">
+            
+            <span id="L-btnNuevaTC">+ Tarjeta Crédito</span>
+          </button>
+        </div>
+        <div style="margin-top:10px;">
+          <button onclick="abrirModalTransferencia()" class="btn-gris"
+            style="width:100%;margin:0;padding:12px;font-size:13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;">
             <i data-lucide="arrow-right-left" style="width:16px;height:16px;color:var(--verde);"></i>
-            <span>💸 Transferir</span>
+            <span id="L-btnTransferirCuentas">Transferir Entre Cuentas</span>
           </button>
         </div>
       </div>
@@ -584,52 +778,38 @@
         <h3><i data-lucide="target" style="width:16px;height:16px;"></i> <span id="L-h-metas"></span></h3>
         <div id="listaMetasAhorro"></div>
         <div class="divider"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-nuevaMetaTitle"></div>
-        <div style="font-size:11px;color:var(--hint);margin-bottom:4px;" id="L-metaEmojiLabel"></div>
-        <div class="meta-emoji-grid">
-          <div class="meta-emoji-btn sel" id="meta-emoji-✈️" onclick="selMetaEmoji('✈️')">✈️</div>
-          <div class="meta-emoji-btn" id="meta-emoji-💻" onclick="selMetaEmoji('💻')">💻</div>
-          <div class="meta-emoji-btn" id="meta-emoji-🏠" onclick="selMetaEmoji('🏠')">🏠</div>
-          <div class="meta-emoji-btn" id="meta-emoji-🚗" onclick="selMetaEmoji('🚗')">🚗</div>
-          <div class="meta-emoji-btn" id="meta-emoji-📱" onclick="selMetaEmoji('📱')">📱</div>
-          <div class="meta-emoji-btn" id="meta-emoji-🎓" onclick="selMetaEmoji('🎓')">🎓</div>
-          <div class="meta-emoji-btn" id="meta-emoji-💍" onclick="selMetaEmoji('💍')">💍</div>
-          <div class="meta-emoji-btn" id="meta-emoji-🏖️" onclick="selMetaEmoji('🏖️')">🏖️</div>
-          <div class="meta-emoji-btn" id="meta-emoji-🎮" onclick="selMetaEmoji('🎮')">🎮</div>
-          <div class="meta-emoji-btn" id="meta-emoji-💪" onclick="selMetaEmoji('💪')">💪</div>
-          <div class="meta-emoji-btn" id="meta-emoji-🐾" onclick="selMetaEmoji('🐾')">🐾</div>
-          <div class="meta-emoji-btn" id="meta-emoji-⭐" onclick="selMetaEmoji('⭐')">⭐</div>
-        </div>
-        <input type="text" id="metaNombre" style="margin-top:0;">
-        <div class="input-row">
-          <input type="number" id="metaObjetivo" min="0">
-          <input type="date" id="metaFecha">
-        </div>
-        <button onclick="agregarMetaAhorro()" style="margin-top:10px;">
-          <span id="L-btnAgregarMeta"></span>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapMeta', this)">
+          <span id="L-btnToggleMeta">+ Crear nueva meta</span>
         </button>
+        <div id="formWrapMeta" style="display:none;margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-nuevaMetaTitle"></div>
+          <div style="font-size:11px;color:var(--hint);margin-bottom:4px;" id="L-metaEmojiLabel"></div>
+          <div class="meta-emoji-grid">
+            <div class="meta-emoji-btn sel" id="meta-emoji-✈️" onclick="selMetaEmoji('✈️')">Viaje</div>
+            <div class="meta-emoji-btn" id="meta-emoji-💻" onclick="selMetaEmoji('💻')">Tech</div>
+            <div class="meta-emoji-btn" id="meta-emoji-🏠" onclick="selMetaEmoji('🏠')">Hogar</div>
+            <div class="meta-emoji-btn" id="meta-emoji-🚗" onclick="selMetaEmoji('🚗')">Auto</div>
+            <div class="meta-emoji-btn" id="meta-emoji-📱" onclick="selMetaEmoji('📱')">Móvil</div>
+            <div class="meta-emoji-btn" id="meta-emoji-🎓" onclick="selMetaEmoji('🎓')">Estudio</div>
+            <div class="meta-emoji-btn" id="meta-emoji-💍" onclick="selMetaEmoji('💍')">Boda</div>
+            <div class="meta-emoji-btn" id="meta-emoji-🏖️" onclick="selMetaEmoji('🏖️')">Playa</div>
+            <div class="meta-emoji-btn" id="meta-emoji-🎮" onclick="selMetaEmoji('🎮')">Ocio</div>
+            <div class="meta-emoji-btn" id="meta-emoji-💪" onclick="selMetaEmoji('💪')">Salud</div>
+            <div class="meta-emoji-btn" id="meta-emoji-🐾" onclick="selMetaEmoji('🐾')">Mascota</div>
+            <div class="meta-emoji-btn" id="meta-emoji-⭐" onclick="selMetaEmoji('⭐')">⭐</div>
+          </div>
+          <input type="text" id="metaNombre" style="margin-top:0;">
+          <div class="input-row">
+            <input type="number" id="metaObjetivo" min="0">
+            <input type="date" id="metaFecha">
+          </div>
+          <button onclick="agregarMetaAhorro()" style="margin-top:10px;">
+            <span id="L-btnAgregarMeta"></span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- MODAL ABONAR A META -->
-    <div class="meta-abonar-modal" id="modalAbonarMeta">
-      <div class="meta-abonar-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <div>
-            <div style="font-size:16px;font-weight:800;color:var(--text);" id="abonarMetaNombre"></div>
-            <div style="font-size:12px;color:var(--hint);margin-top:2px;" id="abonarMetaProgreso"></div>
-          </div>
-          <button class="tut-close" onclick="cerrarModalAbonar()">✕</button>
-        </div>
-        <input type="number" id="abonarMonto" min="0" style="margin-top:0;">
-        <button onclick="confirmarAbono()" style="margin-top:10px;">
-          <span id="L-btnAbonar"></span>
-        </button>
-        <button onclick="cerrarModalAbonar()" class="btn-gris" style="margin-top:8px;font-size:13px;">
-          <span id="L-btnCancelar"></span>
-        </button>
-      </div>
-    </div>
 
     <!-- FINANZAS -->
     <div class="seccion" id="sec-finanzas">
@@ -640,29 +820,43 @@
         <div class="fn-amount" id="fnValorNetoAmount">—</div>
         <div class="fn-sub" id="fnValorNetoSub"></div>
         <div class="fn-badges">
-          <div class="fn-badge azul">🏦 <span id="fnTotalActivos">$0</span></div>
-          <div class="fn-badge rojo">💸 <span id="fnTotalPasivos">$0</span></div>
+          <div class="fn-badge azul"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg><span id="fnTotalActivos">$0</span></div>
+          <div class="fn-badge rojo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg><span id="fnTotalPasivos">$0</span></div>
         </div>
       </div>
+
+      <!-- ACCESO RÁPIDO A PORTAFOLIO DE INVERSIONES & PATRIMONIO -->
+      <button class="btn-primary" onclick="irA('patrimonio')"
+        style="width:100%;margin:0 0 14px;padding:13px 16px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(14,19,32,0.95));border:1px solid rgba(34,197,94,0.35);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,0.25);">
+        
+        <span id="L-btnAbrirPortafolio">Abrir Portafolio de Inversiones &amp; Interés Compuesto</span>
+      </button>
 
       <!-- ACTIVOS -->
       <div class="card">
         <h3 id="L-fn-activos"></h3>
         <div id="listaActivos"></div>
         <div class="divider"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-fn-nuevoActivo"></div>
-        <input type="text" id="activoNombre" style="margin-top:0;">
-        <div class="input-row">
-          <input type="number" id="activoMonto" min="0">
-          <select id="activoTipo" style="margin-top:10px;">
-            <option value="banco" id="L-fn-tipoBanco"></option>
-            <option value="efectivo" id="L-fn-tipoEfectivo"></option>
-            <option value="inversion" id="L-fn-tipoInversion"></option>
-          </select>
-        </div>
-        <button onclick="agregarActivo()" style="margin-top:10px;">
-          <span id="L-fn-btnAgregarActivo"></span>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapActivo', this)">
+          <span id="L-btnToggleActivo">+ Agregar activo</span>
         </button>
+        <div id="formWrapActivo" style="display:none;margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-fn-nuevoActivo"></div>
+          <input type="text" id="activoNombre" placeholder="Nombre (ej. CDT Nu, Ahorros, Inmueble)..." style="margin-top:0;">
+          <div class="input-row">
+            <input type="number" id="activoMonto" placeholder="Monto ($)" min="0">
+            <select id="activoTipo" style="margin-top:10px;">
+              <option value="banco" id="L-fn-tipoBanco">Banco</option>
+              <option value="efectivo" id="L-fn-tipoEfectivo">Efectivo</option>
+              <option value="inversion" id="L-fn-tipoInversion">Inversión</option>
+              <option value="inmueble" id="L-fn-tipoInmueble">Inmueble / Propiedad</option>
+              <option value="vehiculo" id="L-fn-tipoVehiculo">Vehículo</option>
+            </select>
+          </div>
+          <button onclick="agregarActivo()" style="margin-top:10px;">
+            <span id="L-fn-btnAgregarActivo">+ Agregar activo</span>
+          </button>
+        </div>
       </div>
 
       <!-- FLUJO DE CAJA -->
@@ -679,45 +873,124 @@
         <p style="font-size:12px;color:var(--hint);margin:0 0 10px;" id="L-fn-ingresosDesc"></p>
         <div id="listaIngresos"></div>
         <div class="divider"></div>
-        <input type="text" id="ingresoNombre" style="margin-top:0;">
-        <div class="input-row">
-          <input type="number" id="ingresoMonto" min="0">
-          <select id="ingresoFrecuencia" style="margin-top:10px;">
-            <option value="mensual" id="L-fn-frecMensual"></option>
-            <option value="quincenal" id="L-fn-frecQuincenal"></option>
-            <option value="semanal" id="L-fn-frecSemanal"></option>
-          </select>
-        </div>
-        <button onclick="agregarIngreso()" style="margin-top:10px;">
-          <span id="L-fn-btnAgregarIngreso"></span>
+        <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapIngreso', this)">
+          <span id="L-btnToggleIngreso">+ Agregar ingreso</span>
         </button>
+        <div id="formWrapIngreso" style="display:none;margin-top:10px;">
+          <input type="text" id="ingresoNombre" placeholder="Nombre (ej. Salario, Arriendo, Freelance)..." style="margin-top:0;">
+          <div class="input-row">
+            <input type="number" id="ingresoMonto" placeholder="Monto ($)" min="0">
+            <select id="ingresoFrecuencia" style="margin-top:10px;">
+              <option value="mensual" id="L-fn-frecMensual">Mensual</option>
+              <option value="quincenal" id="L-fn-frecQuincenal">Quincenal</option>
+              <option value="semanal" id="L-fn-frecSemanal">Semanal</option>
+            </select>
+          </div>
+          <button onclick="agregarIngreso()" style="margin-top:10px;">
+            <span id="L-fn-btnAgregarIngreso">+ Agregar ingreso</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- ASISTENTE NOVI AI -->
-    <div class="seccion" id="sec-ia">
-      <div class="card" style="background:linear-gradient(135deg,#0a1a0f,#050d15);border:1px solid rgba(30,168,78,0.25);">
-        <h3><i data-lucide="bot" style="width:20px;height:20px;color:var(--verde);"></i> <span id="L-h-ia">Asistente NOVI AI</span></h3>
-        <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">
-          Tu asesor financiero personal con Inteligencia Artificial. Pregúntale sobre tus gastos, ahorros o evalúa tus compras futuras.
-        </p>
+    <!-- GASTOS COMPARTIDOS & FINANZAS EN PAREJA / HOGAR (FASE 6) -->
+    <div class="seccion" id="sec-compartido"></div>
 
-        <!-- Accesos rápidos NOVI AI -->
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          <button class="btn-gris" onclick="abrirSimuladorCompra()" style="font-size:12px;padding:8px 14px;background:rgba(30,168,78,0.15);color:var(--verde);border-color:rgba(30,168,78,0.3);">🛍️ Simulador de Compra</button>
-          <button class="btn-gris" onclick="enviarPromptIA('reporte')" style="font-size:12px;padding:8px 14px;">🤖 Diagnóstico Financiero</button>
+    <!-- PATRIMONIO NETO TOTAL, INVERSIONES & INTERÉS COMPUESTO (FASE 7) -->
+    <div class="seccion" id="sec-patrimonio"></div>
+
+    <!-- RADAR DE SUSCRIPCIONES ACTIVAS & GASTOS HORMIGA (FASE 9) -->
+    <div class="seccion" id="sec-suscripciones"></div>
+
+    <!-- ASISTENTE NOVI / FINO AI PREDICTIVO (GEMINI FULL-SCREEN CANVAS) -->
+    <div class="seccion" id="sec-ia">
+      <div class="gemini-chat-screen">
+        <!-- 1. BARRA SUPERIOR COMPACTA ESTILO GEMINI (42px) -->
+        <div class="gemini-top-bar" id="noviPersonalidadBar">
+          <button class="gemini-pers-chip activo" data-pers="analista" onclick="cambiarPersonalidadNovi('analista')">
+            Analista Pro
+          </button>
+          <button class="gemini-pers-chip" data-pers="roast" onclick="cambiarPersonalidadNovi('roast')">
+            Sin Filtro
+          </button>
+          <button class="gemini-pers-chip" data-pers="coach" onclick="cambiarPersonalidadNovi('coach')">
+            Coach Aliado
+          </button>
+          <button class="gemini-btn-predictivo" onclick="FinancialPredictor.togglePanelPredictivo()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg> <span>Panel Predictivo</span>
+          </button>
         </div>
 
-        <div id="iaChatBox" style="background:rgba(8,8,8,0.7);border:1px solid var(--border);border-radius:16px;padding:16px;min-height:220px;max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
-          <div class="ai-msg bot">
-            <div class="ai-msg-header">🤖 NOVI AI</div>
-            ¡Hola! Soy NOVI AI, tu asesor financiero personal. Puedo ayudarte a simular compras, analizar tu capacidad de ahorro o responder dudas sobre tu presupuesto. ¿En qué te colaboro hoy?
+        <!-- 2. LIENZO DE CONVERSACIÓN ABIERTO (SIN CAJAS ENCERRADAS) -->
+        <div id="iaChatBox" class="gemini-chat-canvas">
+          <div class="ai-msg bot gemini-msg-bot">
+            <div class="gemini-bot-header">
+              <span class="gemini-bot-sparkle">NOVI AI</span>
+              <span class="gemini-bot-badge">ANALISTA PRO</span>
+            </div>
+            <div class="gemini-bot-content">
+              ¡Hola! Soy NOVI AI, tu copiloto de inteligencia financiera ejecutiva. He sincronizado tus saldos bancarios en tiempo real, tu Burn Rate y tu salud predictiva. Puedes pedirme que anote un gasto, adjuntar la foto de una factura, o pedirme una estrategia financiera.
+            </div>
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="iaPrompt" placeholder="Ej: Quiero comprar un celular de $1.999.999..." style="margin-top:0;flex:1;" onkeydown="if(event.key==='Enter')enviarPromptIA()">
-          <button onclick="enviarPromptIA()" style="width:auto;padding:0 18px;margin-top:0;">Enviar ➔</button>
+        <!-- 3. BASE INFERIOR: CHIPS DE SUGERENCIAS + CÁPSULA GEMINI -->
+        <div class="gemini-bottom-bar">
+          <div class="gemini-quick-chips">
+            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Llegaré con dinero a fin de mes o tengo riesgo de sobregiro?')">
+              ¿Llegaré a fin de mes?
+            </button>
+            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('Audita mis gastos hormiga de este mes')">
+              Gastos hormiga
+            </button>
+            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Cómo organizar mi sueldo con la regla 50/30/20?')">
+              Regla 50/30/20
+            </button>
+            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Cuánto dinero seguro puedo gastar este fin de semana?')">
+              Presupuesto finde
+            </button>
+            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Qué recorte inteligente puedo hacer hoy?')">
+              Recorte inteligente
+            </button>
+          </div>
+
+          <div class="gemini-input-pill">
+            <input type="file" id="iaImgInput" accept="image/*" style="display:none;" onchange="procesarImagenChatIA(event)">
+            <input type="text" id="iaPrompt" placeholder="Pregúntale a NOVI..." onkeydown="if(event.key==='Enter')enviarPromptIA()">
+            <button id="btnAttachImageIA" class="gemini-pill-btn" onclick="abrirCamaraChatIA('iaImgInput')" title="Adjuntar foto o recibo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+            <button id="btnMicIA" class="gemini-pill-btn" onclick="iniciarDictadoVozIA()" title="Dictar por voz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+            <button id="btnEnviarChatIA" class="gemini-send-btn" onclick="enviarPromptIA()" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+          </div>
+        </div>
+
+        <!-- 4. MODAL / DRAWER COLAPSABLE: PANEL PREDICTIVO -->
+        <div id="panelPredictivoModal" class="gemini-predictivo-drawer" style="display:none;">
+          <div class="gemini-drawer-backdrop" onclick="FinancialPredictor.togglePanelPredictivo(false)"></div>
+          <div class="gemini-drawer-sheet">
+            <div class="gemini-drawer-handle"></div>
+            <div class="gemini-drawer-header">
+              <div style="display:flex;align-items:center;gap:8px;">
+                
+                <span style="font-size:15px;font-weight:900;color:var(--text);">Panel Predictivo & Métricas</span>
+              </div>
+              <button class="gemini-drawer-close" onclick="FinancialPredictor.togglePanelPredictivo(false)">✕</button>
+            </div>
+
+            <!-- TABS DEL PANEL PREDICTIVO -->
+            <div class="gemini-drawer-tabs">
+              <button class="gemini-drawer-tab activo" data-tab="health" onclick="FinancialPredictor.cambiarTabDrawer('health')">
+                Health
+              </button>
+              <button class="gemini-drawer-tab" data-tab="forecast" onclick="FinancialPredictor.cambiarTabDrawer('forecast')">
+                Fin de Mes
+              </button>
+              <button class="gemini-drawer-tab" data-tab="whatif" onclick="FinancialPredictor.cambiarTabDrawer('whatif')">
+                What-If
+              </button>
+            </div>
+
+            <div id="geminiDrawerBody" class="gemini-drawer-body"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -728,12 +1001,11 @@
         <h3 id="L-h-config"></h3>
 
         <!-- APARIENCIA -->
-        <div class="config-group-label">
-          <i data-lucide="sun" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Apariencia
+        <div class="config-group-label" id="L-grpApariencia">
+          <i data-lucide="sun" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Apariencia</span>
         </div>
 
         <div class="config-section">
-          <div class="config-title" id="L-temaTitle"></div>
           <div class="theme-toggle" onclick="toggleTema()">
             <span id="temaIcono" style="font-size:20px;"></span>
             <span class="toggle-label" id="temaLabel"></span>
@@ -745,15 +1017,15 @@
         </div>
 
         <div class="config-section">
-          <div class="config-title">
-            <i data-lucide="palette" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Color de acento
+          <div class="config-title" id="L-grpColorAcento">
+            <i data-lucide="palette" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Color de acento</span>
           </div>
           <div id="configPaletaContenido"></div>
         </div>
 
         <!-- CUENTA -->
-        <div class="config-group-label" style="margin-top:8px;">
-          <i data-lucide="users" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Cuenta y perfiles
+        <div class="config-group-label" id="L-grpCuentaPerfiles" style="margin-top:8px;">
+          <i data-lucide="users" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Cuenta y perfiles</span>
         </div>
 
         <div class="config-section">
@@ -763,44 +1035,47 @@
           <div class="divider"></div>
           <input type="text" id="nuevoPerfilNombre" style="margin-top:0;">
           <select id="nuevoPerfilEmoji" style="margin-top:9px;">
-            <option>👤</option>
-            <option>👩</option>
-            <option>👨</option>
-            <option>👫</option>
-            <option>🏠</option>
-            <option>💼</option>
-            <option>🎓</option>
-            <option>✈️</option>
+            <option>Yo</option>
+            <option>Ella</option>
+            <option>Él</option>
+            <option>Pareja</option>
+            <option>Casa</option>
+            <option>Trabajo</option>
+            <option>Estudio</option>
+            <option>Viaje</option>
           </select>
           <button onclick="crearPerfil()"><span id="L-crearPerfil"></span></button>
         </div>
 
         <!-- IDIOMA Y MONEDA -->
-        <div class="config-group-label" style="margin-top:8px;">
-          <i data-lucide="globe" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Idioma y moneda
+        <div class="config-group-label" id="L-grpIdiomaMoneda" style="margin-top:8px;">
+          <i data-lucide="globe" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Idioma y moneda</span>
         </div>
 
         <div class="config-section">
           <div class="config-title" id="L-idiomaTitle"></div>
           <div class="option-grid-2">
-            <div class="option-btn" id="opt-es" onclick="cambiarIdioma('es')">🇨🇴 Español</div>
-            <div class="option-btn" id="opt-en" onclick="cambiarIdioma('en')">🇺🇸 English</div>
+            <div class="option-btn" id="opt-es" onclick="cambiarIdioma('es')">Español</div>
+            <div class="option-btn" id="opt-en" onclick="cambiarIdioma('en')">English</div>
           </div>
         </div>
 
         <div class="config-section">
           <div class="config-title" id="L-monedaTitle"></div>
           <div class="option-grid-3">
-            <div class="option-btn" id="opt-COP" onclick="cambiarMoneda('COP')">🇨🇴<br><span style="font-size:11px;">Peso COP</span></div>
-            <div class="option-btn" id="opt-USD" onclick="cambiarMoneda('USD')">🇺🇸<br><span style="font-size:11px;">Dólar USD</span></div>
-            <div class="option-btn" id="opt-MXN" onclick="cambiarMoneda('MXN')">🇲🇽<br><span style="font-size:11px;">Peso MXN</span></div>
+            <div class="option-btn" id="opt-COP" onclick="cambiarMoneda('COP')"><span
+                style="font-size:11px;">Peso COP</span></div>
+            <div class="option-btn" id="opt-USD" onclick="cambiarMoneda('USD')"><span
+                style="font-size:11px;">Dólar USD</span></div>
+            <div class="option-btn" id="opt-MXN" onclick="cambiarMoneda('MXN')"><span
+                style="font-size:11px;">Peso MXN</span></div>
           </div>
           <div class="tasa-box" id="tasaBox"><span class="spinner"></span><span id="L-cargando"></span></div>
         </div>
 
         <!-- NOTIFICACIONES -->
-        <div class="config-group-label" style="margin-top:8px;">
-          <i data-lucide="bell" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Notificaciones
+        <div class="config-group-label" id="L-grpNotificaciones" style="margin-top:8px;">
+          <i data-lucide="bell" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Notificaciones</span>
         </div>
 
         <div class="config-section">
@@ -810,21 +1085,9 @@
             <span id="notifEstado" style="flex:1;"></span>
           </div>
           <button onclick="activarNotificaciones()"><span id="L-btnActivarNotif"></span></button>
-          
-          <div class="toggle-switch-wrap">
-            <div>
-              <div style="font-weight:800;font-size:13px;color:var(--text);">⚡ Auto-registro Bancario (Nequi, Bancos)</div>
-              <div style="font-size:11px;color:var(--hint);">Desactivado por defecto (opcional)</div>
-            </div>
-            <label class="switch-ui">
-              <input type="checkbox" id="toggleAutoNotifBancaria" onchange="toggleAutoNotifBancarias(this.checked)">
-              <span class="slider-ui"></span>
-            </label>
-          </div>
 
-          <button class="btn-gris" onclick="simularNotificacionBancaria()" style="margin-top:2px;border-color:rgba(168,85,247,0.3);color:#c084fc;">🧪 Probador de Notificación Bancaria (Nequi/Banco)</button>
-          <button class="btn-gris" onclick="verHistorialNotificacionesCapturadas()" style="margin-top:6px;">📋 Ver Notificaciones Capturadas</button>
-          <button class="btn-gris" onclick="probarNotificacion()" style="margin-top:6px;"><span id="L-btnProbarNotif"></span></button>
+          <button class="btn-gris" onclick="probarNotificacion()" style="margin-top:6px;"><span
+              id="L-btnProbarNotif"></span></button>
         </div>
 
         <div class="config-section">
@@ -832,7 +1095,8 @@
           <div style="font-size:13px;color:var(--text);margin-bottom:6px;" id="L-recuerdoHoraLabel"></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <input type="time" id="recuerdoHora" style="flex:1;margin-top:0;" value="21:00">
-            <button onclick="guardarRecordatorioHora()" class="btn-sm" style="width:auto;padding:11px 14px;margin-top:0;"><span id="L-recuerdoHoraBtn"></span></button>
+            <button onclick="guardarRecordatorioHora()" class="btn-sm"
+              style="width:auto;padding:11px 14px;margin-top:0;"><span id="L-recuerdoHoraBtn"></span></button>
           </div>
           <div class="notif-estado" style="margin-top:10px;">
             <div class="notif-dot gris" id="recuerdoHoraDot"></div>
@@ -862,21 +1126,85 @@
           </div>
         </div>
 
-        <!-- SEGURIDAD -->
-        <div class="config-group-label" style="margin-top:8px;">
-          <i data-lucide="shield" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Seguridad
+        <!-- AUTOMATIZACIÓN BANCARIA -->
+        <div class="config-group-label" id="L-grpAutomatizacion" style="margin-top:8px;">
+          <i data-lucide="zap"
+            style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:var(--teal);"></i><span>Automatización &amp; Notificaciones Bancarias</span>
         </div>
 
         <div class="config-section">
-          <div class="config-title">
-            <i data-lucide="lock" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Seguridad (PIN)
+          <div class="config-title" id="L-cfgDetectorTitulo">
+            <i data-lucide="bell-ring" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Detector de Pagos en Tiempo Real</span>
           </div>
-          <div id="configPinContenido"></div>
+          <div class="info-box" id="L-cfgDetectorDesc" style="margin-bottom:10px;">
+            Captura pagos de Bancolombia, Nequi, DaviPlata, Nu, BBVA, Mercado Pago y más de 20 bancos en segundo plano
+            con procesamiento 100% privado y local.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div
+              style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:12px;">
+              <div>
+                <strong style="font-size:13px;display:block;" id="L-cfgAutoRegTitulo">Auto-Registro Instantáneo</strong>
+                <span style="font-size:11px;color:var(--muted);" id="L-cfgAutoRegSub">Guarda automáticamente los pagos detectados sin
+                  preguntar</span>
+              </div>
+              <input type="checkbox" id="toggleAutoNotifBancaria" onchange="toggleAutoNotifBancarias(this.checked)"
+                style="width:20px;height:20px;accent-color:var(--teal);cursor:pointer;">
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-gris" onclick="solicitarPermisoLectorNotificaciones()"
+                style="flex:1;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+                <i data-lucide="shield-check" style="width:14px;height:14px;"></i> <span id="L-btnPermisosAndroid">Permisos Android</span>
+              </button>
+              <button class="btn-gris" onclick="abrirBandejaNotificacionesBancarias()"
+                style="flex:1;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+                <i data-lucide="history" style="width:14px;height:14px;"></i> <span id="L-btnBandejaNotifs">Bandeja &amp; Historial</span>
+              </button>
+            </div>
+            <div id="devBankTestingPanel" style="display:none;">
+              <button class="btn-gris" onclick="abrirSimuladorBancario()"
+                style="width:100%;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.06);color:#c084fc;">
+                <i data-lucide="flask-conical" style="width:14px;height:14px;"></i> Probar Notificaciones de Bancos (Nequi, Bancolombia...)
+              </button>
+            </div>
+            <button class="btn-gris" onclick="solicitarExclusionBateriaApp()"
+              style="width:100%;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.06);color:var(--verde);">
+              <i data-lucide="battery-charging" style="width:14px;height:14px;"></i> <span id="L-btnBateriaExclusion">Mantener activo en 2º plano (Sin límite de batería)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SEGURIDAD -->
+        <div class="config-group-label" id="L-grpSeguridad" style="margin-top:8px;">
+          <i data-lucide="shield" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:var(--verde);"></i><span>Seguridad y Privacidad</span>
         </div>
 
         <div class="config-section">
-          <div class="config-title" id="bioTitle"></div>
-          <div id="configBioContenido"></div>
+          <div class="config-title" id="L-cfgPinTitulo">
+            <i data-lucide="lock" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Seguridad (PIN)</span>
+          </div>
+          <div id="configPinContenido">
+            <div class="info-box" style="margin-bottom:10px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
+              Protege NOVYRA con <strong>PIN de 4 dígitos</strong> y <strong>cifrado AES-256</strong>. Nadie podrá ver tus cuentas aunque presten tu teléfono.
+            </div>
+            <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+              Activar PIN de Seguridad
+            </button>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <div class="config-title" id="bioTitle">
+            <i data-lucide="fingerprint" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#c084fc;"></i>Biometría (Huella / Face ID)
+          </div>
+          <div id="configBioContenido">
+            <div class="info-box" style="margin-bottom:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
+              Usa tu <strong>Huella Dactilar</strong>, <strong>Face ID</strong> o <strong>Windows Hello</strong> para desbloquear la app al instante sin digitar el PIN.
+            </div>
+            <button onclick="toggleBiometria()" class="btn-primary" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(168,85,247,0.3);">
+              Activar Desbloqueo Biométrico
+            </button>
+          </div>
         </div>
 
         <div class="config-section">
@@ -885,30 +1213,42 @@
           <div id="driveBotonesContenido"></div>
         </div>
 
-        <!-- DATOS -->
-        <div class="config-group-label" style="margin-top:8px;">
-          <i data-lucide="database" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Datos
+        <!-- DATOS & MIGRACIÓN -->
+        <div class="config-group-label" id="L-grpDatos" style="margin-top:8px;">
+          <i data-lucide="database" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Datos &amp; Migración Universal</span>
         </div>
 
         <div class="config-section">
-          <div class="config-title" id="L-csvTitle"></div>
-          <div class="info-box" id="L-csvDesc" style="margin-bottom:10px;"></div>
-          <input type="file" id="archivoCsv" accept=".csv,.txt" style="margin-top:0;" onchange="previsualizarCSV()">
-          <div id="csvPreview"></div>
-          <button class="btn-azul" onclick="importarCSV()" style="margin-top:10px;display:none;" id="btnImportarCSV"><span id="L-csvImportar"></span></button>
+          <div class="config-title" id="L-cfgMigrarTitulo">
+            <i data-lucide="upload-cloud"
+              style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Migrar o Importar Datos</span>
+          </div>
+          <div class="info-box" id="L-cfgMigrarDesc" style="margin-bottom:10px;">
+            Importa tu historial completo desde <strong>Monefy, Wallet, 1Money, Bluecoins, Spendee, Excel</strong> o
+            extractos bancarios en CSV con detección automática y prevención de duplicados.
+          </div>
+          <button class="btn-azul" onclick="UniversalImporter.abrirModal()"
+            style="font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span id="L-btnMigracionUniversal">Abrir Asistente de Migración Universal</span>
+          </button>
         </div>
 
         <div class="config-section">
           <div class="config-title" id="L-exportTitle"></div>
           <button onclick="exportarBackup()"><span id="L-exportar"></span></button>
-          <button class="btn-gris" onclick="exportarCSV()" style="margin-top:8px;"><span id="L-exportarCSV"></span></button>
-          <input type="file" id="archivoBackup" accept=".json" style="margin-top:10px;">
-          <button class="btn-gris" onclick="importarBackup()" style="margin-top:6px;"><span id="L-importar"></span></button>
+          <button class="btn-gris" onclick="exportarCSV()" style="margin-top:8px;"><span
+              id="L-exportarCSV"></span></button>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;" id="L-restaurarJsonLabel">Restaurar Copia JSON (.json)</div>
+            <input type="file" id="archivoBackup" accept=".json" style="margin-top:4px;">
+            <button class="btn-gris" onclick="importarBackup()" style="margin-top:6px;"><span
+                id="L-importar"></span></button>
+          </div>
         </div>
 
         <!-- AYUDA -->
-        <div class="config-group-label" style="margin-top:8px;">
-          <i data-lucide="help-circle" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i>Ayuda
+        <div class="config-group-label" id="L-grpAyuda" style="margin-top:8px;">
+          <i data-lucide="help-circle" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Ayuda</span>
         </div>
 
         <div class="config-section">
@@ -917,8 +1257,9 @@
         </div>
 
         <!-- ZONA DE PELIGRO -->
-        <div class="config-group-label" style="margin-top:8px;color:#e05252;">
-          <i data-lucide="alert-triangle" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#e05252;"></i>Zona de peligro
+        <div class="config-group-label" id="L-grpPeligro" style="margin-top:8px;color:#e05252;">
+          <i data-lucide="alert-triangle"
+            style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#e05252;"></i><span>Zona de peligro</span>
         </div>
 
         <div class="config-section">
@@ -934,7 +1275,8 @@
     <div id="sideDrawer" class="side-drawer">
       <div class="drawer-header">
         <div class="drawer-brand">
-          <div style="width:34px;height:34px;border-radius:10px;background:var(--verde-xs);display:flex;align-items:center;justify-content:center;border:1px solid rgba(34,197,94,0.3);">
+          <div
+            style="width:34px;height:34px;border-radius:10px;background:var(--verde-xs);display:flex;align-items:center;justify-content:center;border:1px solid rgba(34,197,94,0.3);">
             <i data-lucide="wallet" style="width:18px;height:18px;color:var(--verde);"></i>
           </div>
           <div>
@@ -961,53 +1303,73 @@
         </div>
 
         <div class="drawer-section-title" id="L-drawer-analisis">Análisis y Gestión</div>
-        <div class="drawer-item" id="drawer-item-pres" onclick="irA('pres')">
-          <i data-lucide="bar-chart-2"></i>
-          <span id="DL-pres">Presupuesto</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-trends" onclick="irA('trends')">
-          <i data-lucide="trending-up"></i>
-          <span id="DL-trends">Tendencias</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-cal" onclick="irA('cal')">
-          <i data-lucide="calendar"></i>
-          <span id="DL-cal">Calendario</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-finanzas" onclick="irA('finanzas')">
-          <i data-lucide="wallet"></i>
-          <span id="DL-finanzas">Finanzas</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-cuentas" onclick="irA('cuentas')">
-          <i data-lucide="credit-card"></i>
-          <span>Cuentas y Tarjetas</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-metas" onclick="irA('metas')">
-          <i data-lucide="target"></i>
-          <span id="DL-metas">Metas</span>
+        <div class="drawer-bento-grid">
+          <div class="drawer-item" id="drawer-item-pres" onclick="irA('pres')">
+            <i data-lucide="bar-chart-2"></i>
+            <span id="DL-pres">Presupuesto</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-trends" onclick="irA('trends')">
+            <i data-lucide="trending-up"></i>
+            <span id="DL-trends">Tendencias</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-cal" onclick="irA('cal')">
+            <i data-lucide="calendar"></i>
+            <span id="DL-cal">Calendario</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-finanzas" onclick="irA('finanzas')">
+            <i data-lucide="wallet"></i>
+            <span id="DL-finanzas">Finanzas</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-cuentas" onclick="irA('cuentas')">
+            <i data-lucide="credit-card"></i>
+            <span id="DL-cuentas">Cuentas &amp; TC</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-metas" onclick="irA('metas')">
+            <i data-lucide="target"></i>
+            <span id="DL-metas">Metas</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-compartido" onclick="irA('compartido')">
+            <i data-lucide="users"></i>
+            <span id="DL-compartido">Pareja / Grupo</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-suscripciones" onclick="irA('suscripciones')">
+            <i data-lucide="radio"></i>
+            <span id="DL-suscripciones">Suscripciones</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-notifs" onclick="cerrarDrawer(); abrirBandejaNotificacionesBancarias();" style="color:var(--verde);grid-column:span 2;">
+            <i data-lucide="zap"></i>
+            <span id="DL-notifs">Atrapador Bancario</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-patrimonio" onclick="irA('patrimonio')" style="display:none;">
+            <i data-lucide="trending-up"></i>
+            <span id="DL-patrimonio">Patrimonio &amp; Inversiones</span>
+          </div>
         </div>
 
         <div class="drawer-section-title" id="L-drawer-sistema">Sistema</div>
-        <div class="drawer-item" id="drawer-item-deudas" onclick="irA('deudas')">
-          <i data-lucide="hand-coins"></i>
-          <span id="DL-deudas">Deudas</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-perfiles" onclick="irA('perfiles')">
-          <i data-lucide="users"></i>
-          <span id="DL-perfiles">Perfiles</span>
-        </div>
-        <div class="drawer-item" id="drawer-item-config" onclick="irA('config')">
-          <i data-lucide="settings"></i>
-          <span id="DL-config">Configuración</span>
+        <div class="drawer-bento-grid">
+          <div class="drawer-item" id="drawer-item-deudas" onclick="irA('deudas')">
+            <i data-lucide="hand-coins"></i>
+            <span id="DL-deudas">Deudas</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-perfiles" onclick="irA('perfiles')">
+            <i data-lucide="users"></i>
+            <span id="DL-perfiles">Perfiles</span>
+          </div>
+          <div class="drawer-item" id="drawer-item-config" onclick="irA('config')" style="grid-column:span 2;">
+            <i data-lucide="settings"></i>
+            <span id="DL-config">Configuración</span>
+          </div>
         </div>
       </div>
 
       <div class="drawer-footer">
         <span>© 2026 NOVYRA</span>
-        <span class="version-badge">v3.1</span>
+        <span class="version-badge">v3.9</span>
       </div>
     </div>
 
-    <!-- BARRA INFERIOR MODERNA (5 ITEMS CON NOVI AI) -->
+    <!-- BARRA INFERIOR SOBRIA Y UNIFORME (5 BOTONES DE JERARQUÍA IDÉNTICA) -->
     <div class="bottom-nav">
       <div class="nav-btn activo" id="nav-inicio" onclick="irA('inicio')">
         <i data-lucide="home" style="width:20px;height:20px;"></i>
@@ -1017,9 +1379,9 @@
         <i data-lucide="list" style="width:20px;height:20px;"></i>
         <span class="nav-label" id="NL-historial">Historial</span>
       </div>
-      <div class="nav-btn" id="nav-ia" onclick="irA('ia')" style="color:var(--verde);">
-        <i data-lucide="bot" style="width:22px;height:22px;"></i>
-        <span class="nav-label" id="NL-ia" style="font-weight:800;color:var(--verde);">NOVI AI</span>
+      <div class="nav-btn" id="nav-ia" onclick="irA('ia')">
+        <i data-lucide="bot" style="width:20px;height:20px;"></i>
+        <span class="nav-label" id="NL-ia">NOVI AI</span>
       </div>
       <div class="nav-btn" id="nav-finanzas" onclick="irA('finanzas')">
         <i data-lucide="wallet" style="width:20px;height:20px;"></i>
@@ -1038,27 +1400,33 @@
     </div>
 
     <div id="toast"></div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- FOOTER -->
     <footer style="text-align:center;padding:20px 16px 100px;border-top:1px solid var(--border);margin-top:8px;">
-      <a id="btnDescargarApk" href="/downloads/NOVYRA-v3.1.apk" download
+      <a id="btnDescargarApk" href="../downloads/NOVYRA.apk" download="NOVYRA.apk"
         style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:16px;box-shadow:0 4px 14px rgba(34,197,94,.3);">
-        <i data-lucide="download" style="width:16px;height:16px;"></i> Descargar para Android
+        <i data-lucide="download" style="width:16px;height:16px;"></i> <span id="L-footerDescargarApk">Descargar para Android</span>
       </a>
       <p style="font-size:12px;color:var(--hint);margin:0 0 8px;">© 2026 NOVYRA · Cristian Gil</p>
       <div style="display:flex;justify-content:center;gap:16px;">
-        <span onclick="abrirModal('terminos')" style="font-size:12px;color:var(--verde);cursor:pointer;text-decoration:underline;">Términos y condiciones</span>
-        <span onclick="abrirModal('privacidad')" style="font-size:12px;color:var(--verde);cursor:pointer;text-decoration:underline;">Política de privacidad</span>
+        <span id="L-footerTerminos" onclick="abrirModal('terminos')"
+          style="font-size:12px;color:var(--verde);cursor:pointer;text-decoration:underline;">Términos y
+          condiciones</span>
+        <span id="L-footerPrivacidad" onclick="abrirModal('privacidad')"
+          style="font-size:12px;color:var(--verde);cursor:pointer;text-decoration:underline;">Política de
+          privacidad</span>
       </div>
     </footer>
 
     <!-- MODAL TÉRMINOS/PRIVACIDAD -->
-    <div id="modalLegal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9800;align-items:flex-end;justify-content:center;">
-      <div style="background:var(--card);border:1px solid var(--border2);border-radius:22px 22px 0 0;padding:24px 20px 40px;width:100%;max-width:430px;max-height:80vh;overflow-y:auto;">
+    <div id="modalLegal"
+      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9800;align-items:flex-end;justify-content:center;">
+      <div
+        style="background:var(--card);border:1px solid var(--border2);border-radius:22px 22px 0 0;padding:24px 20px 40px;width:100%;max-width:430px;max-height:80vh;overflow-y:auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
           <span id="modalLegalTitulo" style="font-size:16px;font-weight:800;color:var(--text);"></span>
-          <button onclick="cerrarModalLegal()" style="background:var(--input);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;color:var(--muted);margin:0;padding:0;box-shadow:none;">✕</button>
+          <button onclick="cerrarModalLegal()"
+            style="background:var(--input);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;color:var(--muted);margin:0;padding:0;box-shadow:none;">✕</button>
         </div>
         <div id="modalLegalContenido" style="font-size:13px;color:var(--muted);line-height:1.7;"></div>
       </div>
@@ -1079,7 +1447,8 @@
         <!-- Monto Hero Input Widget -->
         <div class="monto-hero-wrap">
           <span class="monto-hero-sym" id="monedaSym">$</span>
-          <input type="number" id="monto" min="0" placeholder="0" class="monto-hero-input" autocomplete="off" step="any">
+          <input type="number" id="monto" min="0" placeholder="0" class="monto-hero-input" autocomplete="off"
+            step="any">
         </div>
 
         <!-- Row: Fecha y Categoría Dropdown -->
@@ -1097,11 +1466,11 @@
         <!-- Row: Cuenta y Cuotas -->
         <div class="input-row" style="margin-top:8px;">
           <div style="flex:1;">
-            <div class="form-sublabel">Cuenta / Medio de Pago</div>
+            <div class="form-sublabel" id="L-gastoCuentaLabel">Cuenta / Medio de Pago</div>
             <select id="gastoCuenta" style="margin-top:2px;" onchange="evaluarMostrarCuotasGasto()"></select>
           </div>
           <div id="gastoCuotasWrap" style="display:none;width:110px;">
-            <div class="form-sublabel">Cuotas</div>
+            <div class="form-sublabel" id="L-gastoCuotasLabel">Cuotas</div>
             <input type="number" id="gastoCuotas" value="1" min="1" max="48" style="margin-top:2px;">
           </div>
         </div>
@@ -1119,31 +1488,36 @@
         <!-- Inline agregar nueva categoría -->
         <div id="nuevaCatRow" style="display:none;gap:8px;margin-top:8px;">
           <input type="text" id="nuevaCat" style="margin-top:0;flex:1;" placeholder="Nueva categoría custom...">
-          <button class="btn-gris btn-sm" onclick="agregarCategoria()" style="width:auto;margin-top:0;padding:0 14px;"><span id="L-addcat"></span></button>
+          <button class="btn-gris btn-sm" onclick="agregarCategoria()"
+            style="width:auto;margin-top:0;padding:0 14px;"><span id="L-addcat"></span></button>
         </div>
 
         <!-- Concepto / Nota -->
-        <textarea id="nota" rows="2" style="margin-top:12px;" placeholder="Nota o concepto (ej. Almuerzo con amigos)..." oninput="detectarAutoCategoria(this.value)"></textarea>
+        <textarea id="nota" rows="2" style="margin-top:12px;" placeholder="Nota o concepto (ej. Almuerzo con amigos)..."
+          oninput="detectarAutoCategoria(this.value)"></textarea>
 
         <!-- Etiquetas & Recibos -->
         <div style="margin-top:12px;">
           <div class="form-sublabel" id="L-etiquetaLabel">Etiqueta</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
             <span class="tag" id="et-ninguna" onclick="selEtiqueta('')">— Ninguna</span>
-            <span class="tag" id="et-necesario" onclick="selEtiqueta('necesario')">✅ Necesario</span>
-            <span class="tag" id="et-lujo" onclick="selEtiqueta('lujo')">💜 Lujo</span>
-            <span class="tag" id="et-urgente" onclick="selEtiqueta('urgente')">🔴 Urgente</span>
-            <span class="tag" id="et-ahorro" onclick="selEtiqueta('ahorro')">💙 Ahorro</span>
+            <span class="tag" id="et-necesario" onclick="selEtiqueta('necesario')">Necesario</span>
+            <span class="tag" id="et-lujo" onclick="selEtiqueta('lujo')">Lujo</span>
+            <span class="tag" id="et-urgente" onclick="selEtiqueta('urgente')">Urgente</span>
+            <span class="tag" id="et-ahorro" onclick="selEtiqueta('ahorro')">Ahorro</span>
           </div>
 
           <div class="foto-recibo-wrap">
-            <div class="form-sublabel" id="L-fotoLabel">📷 Foto del recibo (opcional)</div>
+            <div class="form-sublabel" id="L-fotoLabel">Foto del recibo (opcional)</div>
             <div class="foto-recibo-btns">
-              <button class="btn-gris" onclick="abrirCamara()" type="button">📷 <span id="L-fotoCamara">Cámara</span></button>
-              <button class="btn-gris" onclick="abrirGaleria()" type="button">🖼️ <span id="L-fotoGaleria">Galería</span></button>
+              <button class="btn-gris" onclick="abrirCamara()" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span
+                  id="L-fotoCamara">Cámara</span></button>
+              <button class="btn-gris" onclick="abrirGaleria()" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span
+                  id="L-fotoGaleria">Galería</span></button>
             </div>
             <input type="file" id="inputFoto" accept="image/*" style="display:none;" onchange="procesarFoto(event)">
-            <input type="file" id="inputCamara" accept="image/*" capture="environment" style="display:none;" onchange="procesarFoto(event)">
+            <input type="file" id="inputCamara" accept="image/*" capture="environment" style="display:none;"
+              onchange="procesarFoto(event)">
             <div id="fotoPreviewWrap" style="display:none;" class="foto-preview-wrap">
               <img id="fotoPreview" class="foto-preview" onclick="verFotoCompleta(this.src)">
               <button class="foto-delete" onclick="eliminarFotoTemp()">✕</button>
@@ -1152,7 +1526,8 @@
         </div>
 
         <!-- Submit Button -->
-        <button id="btnGasto" onclick="agregarGasto()" style="margin-top:16px;padding:14px;font-size:15px;border-radius:16px;">
+        <button id="btnGasto" onclick="agregarGasto()"
+          style="margin-top:16px;padding:14px;font-size:15px;border-radius:16px;">
           <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
           <span id="L-btnGasto">Guardar gasto</span>
         </button>
@@ -1160,108 +1535,161 @@
     </div>
 
     <!-- BOTÓN FLOTANTE REGISTRAR GASTO -->
-    <button class="btn-fab-agregar" onclick="abrirBottomSheetGasto()" aria-label="Registrar Gasto" title="Registrar Gasto">
+    <button class="btn-fab-agregar" onclick="abrirBottomSheetGasto()" aria-label="Registrar Gasto"
+      title="Registrar Gasto">
       <i data-lucide="plus" style="width:28px;height:28px;"></i>
     </button>
 
-    <!-- BOTÓN FLOTANTE IA -->
-    <button id="btnIAFlotante" class="btn-ia-flotante" onclick="toggleIAModal()" aria-label="Asistente NOVI AI">
+    <!-- BOTÓN FLOTANTE IA (DESACTIVADO EN FAVOR DE NOVI AI EN BARRA PRINCIPAL) -->
+    <button id="btnIAFlotante" class="btn-ia-flotante" onclick="toggleIAModal()" aria-label="Asistente NOVI AI" style="display:none !important;">
       <i data-lucide="bot"></i>
       <span class="btn-ia-badge"></span>
     </button>
 
-    <!-- MODAL IA FLOTANTE -->
-    <div id="modalIAFlotante" style="display:none;position:fixed;bottom:140px;right:16px;width:calc(100% - 32px);max-width:400px;background:#111111;border:1px solid rgba(255,255,255,0.07);border-radius:20px;z-index:4999;box-shadow:0 8px 32px rgba(0,0,0,.6);overflow:hidden;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.07);">
+    <!-- MODAL IA FLOTANTE (DESACTIVADO EN FAVOR DE #sec-ia) -->
+    <div id="modalIAFlotante"
+      style="display:none !important;position:fixed;bottom:140px;right:16px;width:calc(100% - 32px);max-width:400px;background:#111111;border:1px solid rgba(255,255,255,0.07);border-radius:20px;z-index:4999;box-shadow:0 8px 32px rgba(0,0,0,.6);overflow:hidden;">
+      <div
+        style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.07);">
         <div style="display:flex;align-items:center;gap:8px;">
           <i data-lucide="bot" style="width:18px;height:18px;color:#2db85a;"></i>
           <span style="font-size:14px;font-weight:800;color:#e8edf2;">NOVI AI</span>
         </div>
-        <button onclick="toggleIAModal()" style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;color:#7a8a99;display:flex;align-items:center;justify-content:center;padding:0;margin:0;box-shadow:none;">✕</button>
+        <button onclick="toggleIAModal()"
+          style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;color:#7a8a99;display:flex;align-items:center;justify-content:center;padding:0;margin:0;box-shadow:none;">✕</button>
       </div>
 
       <div style="display:flex;border-bottom:1px solid rgba(255,255,255,0.07);">
-        <button id="ia-tab-reporte2" onclick="iaTab2('reporte')" style="flex:1;padding:10px;border:none;background:rgba(34,197,94,0.12);color:#22c55e;font-size:11px;font-weight:700;cursor:pointer;margin:0;box-shadow:none;border-radius:0;border-bottom:2px solid #22c55e;">📊 Reporte</button>
-        <button id="ia-tab-chat2" onclick="iaTab2('chat')" style="flex:1;padding:10px;border:none;background:transparent;color:#7a8a99;font-size:12px;font-weight:700;cursor:pointer;margin:0;box-shadow:none;border-radius:0;border-bottom:2px solid transparent;">💬 Chat</button>
-        <button onclick="limpiarHistorialChat()" style="padding:6px 8px;border:none;background:transparent;color:#3d4d5c;font-size:11px;cursor:pointer;margin:0;box-shadow:none;border-radius:6px;transition:color .2s;width:auto;display:flex;align-items:center;justify-content:center;" title="Limpiar chat">
+        <button id="ia-tab-reporte2" onclick="iaTab2('reporte')"
+          style="flex:1;padding:10px;border:none;background:rgba(34,197,94,0.12);color:#22c55e;font-size:11px;font-weight:700;cursor:pointer;margin:0;box-shadow:none;border-radius:0;border-bottom:2px solid #22c55e;">Reporte</button>
+        <button id="ia-tab-chat2" onclick="iaTab2('chat')"
+          style="flex:1;padding:10px;border:none;background:transparent;color:#7a8a99;font-size:12px;font-weight:700;cursor:pointer;margin:0;box-shadow:none;border-radius:0;border-bottom:2px solid transparent;">Chat</button>
+        <button onclick="limpiarHistorialChat()"
+          style="padding:6px 8px;border:none;background:transparent;color:#3d4d5c;font-size:11px;cursor:pointer;margin:0;box-shadow:none;border-radius:6px;transition:color .2s;width:auto;display:flex;align-items:center;justify-content:center;"
+          title="Limpiar chat">
           <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
         </button>
-        <button id="ia-tab-pred2" onclick="iaTab2('predictivo')" style="flex:1;padding:10px;border:none;background:transparent;color:#7a8a99;font-size:11px;font-weight:700;cursor:pointer;margin:0;box-shadow:none;border-radius:0;border-bottom:2px solid transparent;">🔮 Predicción</button>
+        <button id="ia-tab-pred2" onclick="iaTab2('predictivo')"
+          style="flex:1;padding:10px;border:none;background:transparent;color:#7a8a99;font-size:11px;font-weight:700;cursor:pointer;margin:0;box-shadow:none;border-radius:0;border-bottom:2px solid transparent;">Predicción</button>
       </div>
 
       <div id="ia-panel-reporte2" style="padding:14px;">
-        <button id="btnReporteIA2" onclick="generarReporteIA2()" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin:0;box-shadow:0 4px 14px rgba(34,197,94,.25);">
-          🔍 Analizar mis finanzas
+        <button id="btnReporteIA2" onclick="generarReporteIA2()"
+          style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin:0;box-shadow:0 4px 14px rgba(34,197,94,.25);">
+          Analizar mis finanzas
         </button>
-        <div id="iaReporteContenido2" style="margin-top:12px;max-height:280px;overflow-y:auto;font-size:13px;color:#a0adb8;line-height:1.7;"></div>
+        <div id="iaReporteContenido2"
+          style="margin-top:12px;max-height:280px;overflow-y:auto;font-size:13px;color:#a0adb8;line-height:1.7;"></div>
       </div>
 
       <div id="ia-panel-chat2" style="display:none;padding:14px;">
-        <div id="iaChat2" style="height:220px;overflow-y:auto;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
-          <div style="padding:8px 12px;border-radius:10px;font-size:12px;background:#161616;border:1px solid rgba(255,255,255,0.07);color:#a0adb8;align-self:flex-start;">
-            🤖 ¡Hola! Soy FINO tu Asistente Virtual. ¿En qué te puedo ayudar con tus finanzas?
+        <div id="iaChat2"
+          style="height:220px;overflow-y:auto;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
+          <div
+            style="padding:8px 12px;border-radius:10px;font-size:12px;background:#161616;border:1px solid rgba(255,255,255,0.07);color:#a0adb8;align-self:flex-start;">
+            ¡Hola! Soy tu copiloto inteligente. ¿En qué te puedo ayudar con tus finanzas?
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:flex-end;">
-          <textarea id="iaChatInput2" placeholder="Pregúntame algo..." rows="1" onkeydown="iaChatKeydown2(event)" style="flex:1;margin:0;min-height:40px;max-height:100px;resize:none;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px;color:#e8edf2;font-size:13px;font-family:inherit;outline:none;"></textarea>
-          <button onclick="enviarMensajeIA2()" style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;font-size:16px;margin:0;padding:0;flex-shrink:0;box-shadow:none;">➤</button>
+          <input type="file" id="iaImgInput2" accept="image/*" style="display:none;" onchange="procesarImagenChatIA(event)">
+          <button onclick="abrirCamaraChatIA('iaImgInput2')" class="btn-gris" style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;cursor:pointer;" title="Adjuntar foto o recibo con Visión IA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+          <textarea id="iaChatInput2" placeholder="Pregúntame algo o 'Recuerda que...'..." rows="1" onkeydown="iaChatKeydown2(event)"
+            style="flex:1;margin:0;min-height:40px;max-height:100px;resize:none;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px;color:#e8edf2;font-size:13px;font-family:inherit;outline:none;"></textarea>
+          <button onclick="enviarMensajeIA2()"
+            style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;font-size:16px;margin:0;padding:0;flex-shrink:0;box-shadow:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
         </div>
-        <div style="font-size:10px;color:#3d4d5c;margin-top:6px;text-align:center;">⏳ Espera 10s entre consultas</div>
+        <div style="font-size:10px;color:#3d4d5c;margin-top:6px;text-align:center;">Asistente Inteligente NOVYRA
+        </div>
       </div>
 
       <div id="ia-panel-predictivo2" style="display:none;padding:14px;">
-        <button id="btnPredictivo" onclick="generarAnalisisPredictivo()" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin:0;box-shadow:0 4px 14px rgba(34,197,94,.25);display:flex;align-items:center;justify-content:center;gap:8px;">
+        <button id="btnPredictivo" onclick="generarAnalisisPredictivo()"
+          style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin:0;box-shadow:0 4px 14px rgba(34,197,94,.25);display:flex;align-items:center;justify-content:center;gap:8px;">
           <i data-lucide="brain" style="width:14px;height:14px;"></i>
           Predecir próximo mes
         </button>
-        <div id="iaPredictivoContenido" style="margin-top:12px;max-height:280px;overflow-y:auto;font-size:13px;color:#a0adb8;line-height:1.7;"></div>
-      </div>
-    </div>
-
-    <!-- SPLASH SCREEN -->
-    <div id="splashScreen" style="position:fixed;inset:0;background:#080808;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease;">
-      <div id="splashLogo" style="display:flex;flex-direction:column;align-items:center;gap:16px;animation:splashEntrada .6s ease both;">
-        <div style="width:90px;height:90px;border-radius:24px;background:linear-gradient(135deg,#1ea84e,#0e9e8e);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(30,168,78,.2);">
-          <i data-lucide="wallet" style="width:44px;height:44px;color:white;"></i>
-        </div>
-        <div style="font-size:42px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#1ea84e,#2db85a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">NOVYRA</div>
-        <div style="font-size:13px;color:#3d4d5c;font-weight:500;letter-spacing:1px;">Mejora tu vida</div>
-      </div>
-      <div style="position:absolute;bottom:60px;width:120px;height:2px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;">
-        <div id="splashBar" style="height:2px;width:0%;background:linear-gradient(90deg,#1ea84e,#2db85a);border-radius:2px;transition:width .05s linear;"></div>
+        <div id="iaPredictivoContenido"
+          style="margin-top:12px;max-height:280px;overflow-y:auto;font-size:13px;color:#a0adb8;line-height:1.7;"></div>
       </div>
     </div>
 
   </div>
 
   <!-- MODAL NUEVA CUENTA -->
-  <div id="modalNuevaCuenta" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.6);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <div style="font-size:16px;font-weight:800;color:var(--text);">Nueva Cuenta / Tarjeta</div>
+  <div id="modalNuevaCuenta"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.6);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-mncTitulo">Nueva Cuenta o Tarjeta Espejo</div>
         <button class="tut-close" onclick="cerrarModalNuevaCuenta()">✕</button>
       </div>
-      <div class="form-sublabel">Nombre de la cuenta</div>
-      <input type="text" id="cuentaNombre" placeholder="Ej. Bancolombia Ahorros, Tarjeta Nu..." style="margin-top:2px;">
-      
-      <div class="input-row" style="margin-top:10px;">
-        <div style="flex:1;">
-          <div class="form-sublabel">Tipo</div>
-          <select id="cuentaTipo" style="margin-top:2px;" onchange="toggleCamposTC()">
-            <option value="banco">🏦 Banco</option>
-            <option value="billetera">📱 Billetera Virtual (Nequi/Daviplata)</option>
-            <option value="efectivo">💵 Efectivo</option>
-            <option value="credito">💳 Tarjeta de Crédito</option>
-          </select>
-        </div>
-        <div style="flex:1;">
-          <div class="form-sublabel">Saldo Inicial</div>
-          <input type="number" id="cuentaSaldo" placeholder="0" min="0" style="margin-top:2px;">
+
+      <!-- SELLO ZERO-KNOWLEDGE VISIBLE -->
+      <div class="sello-privacidad-banner" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
+        
+        <div style="font-size:11px;color:#d1fae5;line-height:1.4;">
+          <strong style="color:#10b981;display:block;" id="L-mncSelloTitulo">100% Privado (Zero-Knowledge)</strong>
+          <span id="L-mncSelloDesc">NOVYRA nunca te pedirá claves, CVV ni los 16 dígitos de tu tarjeta. Funciona como un espejo inteligente.</span>
         </div>
       </div>
 
-      <div id="camposTCGroup" style="display:none;margin-top:10px;padding:12px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:14px;">
-        <div style="font-size:11px;font-weight:700;color:#c084fc;margin-bottom:8px;">💳 Ajustes de Tarjeta de Crédito</div>
+      <!-- PRESETS RÁPIDOS 1 TOQUE -->
+      <div class="presets-cuentas-wrap" style="margin-bottom:12px;">
+        <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;" id="L-mncPresetsLabel">Presets Rápidos a 1 Toque:</div>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;" class="no-scrollbar">
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nequi', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Nequi</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bancolombia', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Bancolombia</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('daviplata', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">DaviPlata</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nubank', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">NuBank</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bbva', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">BBVA</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('efectivo', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Efectivo</button>
+        </div>
+      </div>
+
+      <div class="form-sublabel" id="L-mncNombreLabel">Nombre de la cuenta</div>
+      <input type="text" id="cuentaNombre" placeholder="Ej. Bancolombia Ahorros, Tarjeta Nu..." style="margin-top:2px;">
+
+      <div class="input-row" style="margin-top:10px;">
+        <div style="flex:1;">
+          <div class="form-sublabel" id="L-mncTipoLabel">Tipo</div>
+          <select id="cuentaTipo" style="margin-top:2px;" onchange="toggleCamposTC()">
+            <option value="banco">Banco</option>
+            <option value="billetera">Billetera Digital</option>
+            <option value="efectivo">Efectivo</option>
+            <option value="credito">Tarjeta de Crédito</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <div class="form-sublabel" id="L-mncMonedaLabel">Moneda</div>
+          <select id="cuentaMoneda" style="margin-top:2px;">
+            <option value="COP">COP ($)</option>
+            <option value="USD">USD (US$)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="MXN">MXN (MX$)</option>
+            <option value="CLP">CLP (CLP$)</option>
+            <option value="ARS">ARS (ARS$)</option>
+            <option value="PEN">PEN (S/)</option>
+            <option value="BRL">BRL (R$)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="form-sublabel" id="L-mncSaldoLabel">Saldo Inicial / Disponible</div>
+        <input type="number" id="cuentaSaldo" placeholder="0" min="0" style="margin-top:2px;">
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="form-sublabel" id="L-mncUltimos4Label">Últimos 4 dígitos (Opcional, para auto-detectar notificaciones)</div>
+        <input type="text" id="cuentaUltimos4" maxlength="4" placeholder="Ej: 4821" style="margin-top:2px;">
+      </div>
+
+      <div id="camposTCGroup"
+        style="display:none;margin-top:10px;padding:12px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:14px;">
+        <div style="font-size:11px;font-weight:700;color:#c084fc;margin-bottom:8px;">Ajustes de Tarjeta de Crédito
+        </div>
         <div class="form-sublabel">Cupo Total</div>
         <input type="number" id="tcLimite" placeholder="Ej. 3000000" min="0" style="margin-top:2px;">
         <div class="input-row" style="margin-top:8px;">
@@ -1278,33 +1706,38 @@
         <input type="number" id="tcTasa" placeholder="Ej. 2.2" step="0.1" min="0" style="margin-top:2px;">
       </div>
 
-      <button onclick="agregarCuenta()" style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;">Guardar Cuenta</button>
+      <button onclick="agregarCuenta()" style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;"><span id="L-btnGuardarCuenta">Guardar Cuenta</span></button>
     </div>
   </div>
 
   <!-- MODAL TRANSFERIR ENTRE CUENTAS -->
-  <div id="modalTransferirCuentas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.6);">
+  <div id="modalTransferirCuentas"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <div style="font-size:16px;font-weight:800;color:var(--text);">💸 Transferir entre Cuentas</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-transfTitulo">Transferir entre Cuentas</div>
         <button class="tut-close" onclick="cerrarModalTransferencia()">✕</button>
       </div>
-      <div class="form-sublabel">Cuenta Origen (Sale dinero)</div>
+      <div class="form-sublabel" id="L-transfOrigenLabel">Cuenta Origen (Sale dinero)</div>
       <select id="transfOrigen" style="margin-top:2px;"></select>
-      
-      <div class="form-sublabel" style="margin-top:10px;">Cuenta Destino (Entra dinero)</div>
+
+      <div class="form-sublabel" style="margin-top:10px;" id="L-transfDestinoLabel">Cuenta Destino (Entra dinero)</div>
       <select id="transfDestino" style="margin-top:2px;"></select>
 
-      <div class="form-sublabel" style="margin-top:10px;">Monto a Transferir</div>
+      <div class="form-sublabel" style="margin-top:10px;" id="L-transfMontoLabel">Monto a Transferir</div>
       <input type="number" id="transfMonto" placeholder="Ej. 50000" min="0" style="margin-top:2px;">
 
-      <button onclick="realizarTransferenciaCuentas()" style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;font-weight:800;">Realizar Transferencia</button>
+      <button onclick="realizarTransferenciaCuentas()"
+        style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;font-weight:800;"><span id="L-btnRealizarTransf">Realizar Transferencia</span></button>
     </div>
   </div>
 
   <!-- MODAL EXTRACTO TC -->
-  <div id="modalExtractoTC" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6);">
+  <div id="modalExtractoTC"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div>
           <div style="font-size:16px;font-weight:800;color:var(--text);" id="extractoTitulo">Extracto Tarjeta</div>
@@ -1320,47 +1753,494 @@
   <div id="bannerNotifBancaria" class="notif-banner-detected" style="display:none;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:20px;">⚡</span>
+        
         <div>
           <div style="font-size:14px;font-weight:800;color:#22c55e;" id="notifBannerBanco">Notificación Bancaria</div>
           <div style="font-size:11px;color:var(--hint);" id="notifBannerTime">Detectado automáticamente</div>
         </div>
       </div>
-      <button onclick="cerrarBannerNotifBancaria()" style="background:rgba(255,255,255,0.06);border:none;width:26px;height:26px;border-radius:50%;color:var(--hint);cursor:pointer;">✕</button>
+      <button onclick="cerrarBannerNotifBancaria()"
+        style="background:rgba(255,255,255,0.06);border:none;width:26px;height:26px;border-radius:50%;color:var(--hint);cursor:pointer;">✕</button>
     </div>
     <div style="font-size:13px;color:var(--text);margin-bottom:10px;" id="notifBannerTexto">
-      Se detectó un gasto de <strong style="color:var(--verde);" id="notifBannerMonto">$0</strong> en <span id="notifBannerComercio">comercio</span>.
+      Se detectó un gasto de <strong style="color:var(--verde);" id="notifBannerMonto">$0</strong> en <span
+        id="notifBannerComercio">comercio</span>.
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <button onclick="confirmarGastoNotifDetectado()" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;padding:10px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;margin:0;">✅ Registrar ahora</button>
-      <button onclick="editarGastoNotifDetectado()" class="btn-gris" style="margin:0;padding:10px;font-size:12px;border-radius:12px;">✏️ Editar antes</button>
+      <button onclick="confirmarGastoNotifDetectado()"
+        style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;padding:10px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;margin:0;">✅
+        Registrar ahora</button>
+      <button onclick="editarGastoNotifDetectado()" class="btn-gris"
+        style="margin:0;padding:10px;font-size:12px;border-radius:12px;">Editar antes</button>
     </div>
   </div>
 
   <!-- MODAL HISTORIAL NOTIFICACIONES CAPTURADAS -->
-  <div id="modalNotifHistorial" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6);">
+  <div id="modalNotifHistorial"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div>
-          <div style="font-size:16px;font-weight:800;color:var(--text);">Notificaciones Bancarias Capturadas</div>
-          <div style="font-size:11px;color:var(--hint);">Historial de alertas detectadas en segundo plano</div>
+          <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-notifHistorialTitulo">Notificaciones Bancarias Capturadas</div>
+          <div style="font-size:11px;color:var(--hint);" id="L-notifHistorialSub">Historial de alertas detectadas en segundo plano</div>
         </div>
         <button class="tut-close" onclick="cerrarModalNotifHistorial()">✕</button>
       </div>
       <div id="listaNotifHistorial"></div>
+      <div style="margin-top:16px;text-align:center;border-top:1px solid var(--border);padding-top:12px;">
+        <button id="btnModoPruebaNotifs" class="btn-gris" onclick="abrirSimuladorBancario()"
+          style="font-size:11px;padding:6px 14px;margin:0 auto;color:var(--muted);background:transparent;border:1px dashed var(--border2);border-radius:10px;display:inline-flex;align-items:center;gap:6px;">
+          <span id="L-notifHistorialBtnPrueba">Modo Prueba / Diagnóstico</span>
+        </button>
+      </div>
     </div>
   </div>
 
+  <!-- MODAL SIMULADOR INTERACTIVO DE NOTIFICACIONES BANCARIAS v3.2 -->
+  <div id="modalSimuladorBancario"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9950;align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:var(--card);border:1px solid rgba(168,85,247,0.3);border-radius:24px;padding:24px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 12px 40px rgba(168,85,247,0.25);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div>
+          <div
+            style="font-size:17px;font-weight:900;background:linear-gradient(135deg,#c084fc,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+            Probador de Notificaciones Bancarias</div>
+          <div style="font-size:11px;color:var(--hint);">Simula auto-capturas a 1 tap en tiempo real</div>
+        </div>
+        <button class="tut-close" onclick="cerrarSimuladorBancario()">✕</button>
+      </div>
+
+      <div
+        style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;background:rgba(168,85,247,0.06);padding:10px 12px;border-radius:12px;border:1px dashed rgba(168,85,247,0.2);">
+        Toca cualquier banco a continuación para simular una compra real. NOVYRA interceptará el texto, extraerá el
+        monto y la tienda, y disparará la respuesta háptica y el banner inteligente.
+      </div>
+
+      <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:8px;">Presets Populares (1 Tap):</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('nequi')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#ec4899;">●</span>
+          <div><strong>Nequi</strong>
+            <div style="font-size:10px;color:var(--hint);">$35.000 (Juan Valdez)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('bancolombia')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#facc15;">●</span>
+          <div><strong>Bancolombia</strong>
+            <div style="font-size:10px;color:var(--hint);">$85.500 (Éxito)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('nu')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#a855f7;">●</span>
+          <div><strong>Nu Bank</strong>
+            <div style="font-size:10px;color:var(--hint);">$120.000 (Mercado Libre)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('daviplata')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#ef4444;">●</span>
+          <div><strong>DaviPlata</strong>
+            <div style="font-size:10px;color:var(--hint);">$22.000 (Rappi)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('bbva')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#2563eb;">●</span>
+          <div><strong>BBVA</strong>
+            <div style="font-size:10px;color:var(--hint);">$95.000 (El Corral)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('chase')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#0284c7;">●</span>
+          <div><strong>Chase Bank</strong>
+            <div style="font-size:10px;color:var(--hint);">$28.50 USD (Whole Foods)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('mercadopago')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#06b6d4;">●</span>
+          <div><strong>Mercado Pago</strong>
+            <div style="font-size:10px;color:var(--hint);">$42.000 (Primax)</div>
+          </div>
+        </button>
+        <button class="btn-gris" onclick="ejecutarSimulacionBanco('davivienda')"
+          style="text-align:left;padding:10px;font-size:12px;display:flex;align-items:center;gap:6px;margin:0;">
+          <span style="font-size:10px;font-weight:800;color:#dc2626;">●</span>
+          <div><strong>Davivienda</strong>
+            <div style="font-size:10px;color:var(--hint);">$150.000 (Falabella)</div>
+          </div>
+        </button>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
+        <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:6px;">Simulación Personalizada:</div>
+        <input type="text" id="simCustomTexto" placeholder="Ej. Pago realizado por $50000 en Cine Colombia"
+          style="margin-top:2px;font-size:12px;">
+        <button onclick="ejecutarSimulacionPersonalizada()"
+          style="margin-top:8px;padding:10px;font-size:12px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-weight:800;width:100%;">Probar Texto Personalizado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL OCR PREVIEW 1-TAP -->
+  <div id="modalOCRPreview" class="modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div class="modal-content"
+      style="background:#0d1322;border:1px solid rgba(255,255,255,0.1);border-radius:24px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
+
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:12px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;color:var(--verde);flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></div>
+          <div>
+            <h3 style="margin:0;font-size:15px;font-weight:800;color:#fff;" id="L-ocrTitulo">Escáner OCR de Recibo</h3>
+            <p style="margin:2px 0 0 0;font-size:11px;color:#94a3b8;" id="ocrEstadoTexto">Vision AI analizando recibo...</p>
+          </div>
+        </div>
+        <button onclick="cerrarModalOCR()"
+          style="width:32px;height:32px;min-width:32px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0;padding:0;box-shadow:none;flex-shrink:0;">✕</button>
+      </div>
+
+      <!-- PREVIEW IMAGE WITH LASER ANIMATION -->
+      <div
+        style="position:relative;width:100%;height:180px;border-radius:16px;overflow:hidden;background:#050811;margin-bottom:12px;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;">
+        <img id="ocrImagePreview" src="" style="width:100%;height:100%;object-fit:cover;opacity:0.85;">
+        <div id="ocrLaserLine" class="ocr-laser-line"></div>
+      </div>
+
+      <!-- TIMER INDICATOR & BOTÓN SALTAR / LLENAR RÁPIDO -->
+      <div id="ocrProgressWrap" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#94a3b8;">
+          <span class="spinner" style="width:14px;height:14px;"></span>
+          <span id="ocrTimerLabel">Analizando recibo con IA (0s)...</span>
+        </div>
+        <button id="ocrBtnSaltar" type="button" onclick="saltarOCRManual()" style="width:auto;margin:0;padding:6px 12px;border-radius:10px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#cbd5e1;cursor:pointer;">
+          Saltar / Llenar rápido
+        </button>
+      </div>
+
+      <!-- CARDS / EXTRACTED FORM FIELDS -->
+      <div id="ocrFormFields" style="display:none;flex-direction:column;gap:10px;">
+        <div>
+          <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrComercioLabel">Establecimiento /
+            Comercio</label>
+          <input type="text" id="ocrComercioInput" class="form-input"
+            style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrMontoLabel">Monto Total
+              Pagado</label>
+            <input type="number" id="ocrMontoInput" class="form-input"
+              style="background:#131a2b;border:1px solid rgba(34,197,94,0.3);color:#22c55e;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:900;">
+          </div>
+          <div>
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrFechaLabel">Fecha de
+              Compra</label>
+            <input type="date" id="ocrFechaInput" class="form-input"
+              style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrCatLabel">Categoría
+              Sugerida</label>
+            <select id="ocrCategoriaSelect" class="form-select"
+              style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;">
+              <option value="Comida">Comida</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Ocio">Ocio</option>
+              <option value="Salud">Salud</option>
+              <option value="Mercado">Mercado</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrMetodoLabel">Método de
+              Pago</label>
+            <select id="ocrMetodoSelect" class="form-select"
+              style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;">
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Bancolombia">Bancolombia</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- DESGLOSE DE ÍTEMS -->
+        <div id="ocrItemsContainer"
+          style="display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:10px;margin-top:4px;">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;" id="L-ocrItemsTitulo">Detalle de artículos
+            detectados:</div>
+          <div id="ocrItemsList" style="font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+
+        <!-- BOTONES ACCIÓN 1-TAP -->
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button onclick="cerrarModalOCR()" class="btn-outline"
+            style="flex:1;padding:10px;font-size:12px;border-radius:12px;"><span id="L-ocrBtnCancelar">Cancelar</span></button>
+          <button onclick="confirmarYGuardarGastoOCR()" class="btn-primary"
+            style="flex:2;padding:10px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+            <span id="L-ocrBtnConfirmar">Confirmar y Registrar</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL ABONAR A META DE AHORRO -->
+  <div id="modalAbonarMeta" class="modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div class="modal-content"
+      style="background:#0d1322;border:1px solid rgba(255,255,255,0.1);border-radius:24px;width:100%;max-width:380px;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div style="font-size:16px;font-weight:900;color:#fff;" id="abonarMetaNombre">Abonar a Meta</div>
+        <button onclick="cerrarModalAbonar()" class="tut-close" style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#94a3b8;">✕</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;" id="abonarMetaProgreso">Progreso de tu meta</p>
+      
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarMontoLabel">Monto a Abonar ($)</label>
+      <input type="number" id="abonarMonto" placeholder="0" min="1" style="width:100%;margin:0 0 12px;font-size:15px;font-weight:800;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:10px 14px;">
+      
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarCuentaLabel">Descontar de Cuenta (Opcional)</label>
+      <select id="abonarMetaCuentaSel" style="width:100%;margin:0 0 16px;font-size:12px;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;"></select>
+      
+      <div style="display:flex;gap:10px;">
+        <button onclick="cerrarModalAbonar()" class="btn-gris" style="flex:1;margin:0;padding:12px;font-size:13px;border-radius:12px;"><span id="L-abonarMetaBtnCancelar">Cancelar</span></button>
+        <button onclick="confirmarAbono()" class="btn-primary" style="flex:1;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;"><span id="L-abonarMetaBtnConfirmar">Confirmar</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ABONAR A DEUDA -->
+  <div id="modalAbonarDeuda" class="modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div class="modal-content"
+      style="background:#0d1322;border:1px solid rgba(255,255,255,0.1);border-radius:24px;width:100%;max-width:380px;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div style="font-size:16px;font-weight:900;color:#fff;" id="abonarDeudaNombre">Abonar a Deuda</div>
+        <button onclick="cerrarModalAbonarDeuda()" class="tut-close" style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#94a3b8;">✕</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;" id="abonarDeudaProgreso">Saldo pendiente</p>
+      
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarDeudaMontoLabel">Monto del Abono ($)</label>
+      <input type="number" id="abonarDeudaMonto" placeholder="0" min="1" style="width:100%;margin:0 0 12px;font-size:15px;font-weight:800;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:10px 14px;">
+      
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarDeudaCuentaLabel">Descontar de Cuenta</label>
+      <select id="abonarDeudaCuentaSel" style="width:100%;margin:0 0 12px;font-size:12px;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;"></select>
+
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px;">
+        <input type="checkbox" id="abonarDeudaRegistrarGasto" checked style="width:18px;height:18px;accent-color:var(--verde);cursor:pointer;margin:0;">
+        <label for="abonarDeudaRegistrarGasto" style="font-size:12px;color:#cbd5e1;cursor:pointer;margin:0;" id="L-abonarDeudaCheckLabel">Registrar abono como gasto en el historial</label>
+      </div>
+      
+      <div style="display:flex;gap:10px;">
+        <button onclick="cerrarModalAbonarDeuda()" class="btn-gris" style="flex:1;margin:0;padding:12px;font-size:13px;border-radius:12px;"><span id="L-abonarDeudaBtnCancelar">Cancelar</span></button>
+        <button onclick="confirmarAbonoDeuda()" class="btn-primary" style="flex:1;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;"><span id="L-abonarDeudaBtnConfirmar">Registrar Abono</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ONBOARDING DE TARJETAS DE CRÉDITO (GLASSMORPHISM & VOICE LOGGER) -->
+  <div id="modalOnboardingTC" class="modal-glass-overlay" style="display: none;">
+    <div class="modal-glass-card">
+      
+      <!-- CABECERA -->
+      <div class="modal-glass-header">
+        <div>
+          <h3 class="modal-glass-title" id="L-tcOnboardingTitulo">Nueva Tarjeta de Crédito Espejo</h3>
+          <p class="modal-glass-subtitle" id="L-tcOnboardingSub">Configuración rápida o asistida por IA</p>
+        </div>
+        <button type="button" class="btn-glass-close" onclick="cerrarModalTarjeta()" aria-label="Cerrar">✕</button>
+      </div>
+
+      <!-- SELLO ZERO-KNOWLEDGE VISIBLE -->
+      <div class="sello-privacidad-banner" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
+        
+        <div style="font-size:11px;color:#d1fae5;line-height:1.4;">
+          <strong style="color:#10b981;display:block;" id="L-tcOnboardingSelloTitulo">100% Privado (Zero-Knowledge)</strong>
+          <span id="L-tcOnboardingSelloDesc">Sin claves, CVV ni los 16 dígitos. NOVYRA solo refleja tu cupo y se sincroniza con alertas de compra.</span>
+        </div>
+      </div>
+
+      <!-- PRESETS RÁPIDOS 1 TOQUE -->
+      <div class="presets-cuentas-wrap" style="margin-bottom:12px;">
+        <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;" id="L-tcPresetsLabel">Presets Rápidos a 1 Toque:</div>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;" class="no-scrollbar">
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nubank', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">NuBank</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bancolombia', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Bancolombia</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bbva', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">BBVA</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('daviplata', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Davivienda</button>
+        </div>
+      </div>
+
+      <!-- BOTÓN MÁGICO DE IA (VOICE LOGGER) -->
+      <div class="magic-voice-container">
+        <button type="button" id="btnMagicVoiceTC" class="btn-magic-ai" onclick="activarVoiceLoggerTC()">
+          <span id="L-btnMagicVoiceTCTxt">Llenar con voz (IA)</span>
+        </button>
+        <div id="voiceStatusFeedback" class="voice-feedback-text" style="display: none;">
+          <em>Escuchando... Di: "Tarjeta Mastercard Bancolombia de 2 millones corta los 15"</em>
+        </div>
+      </div>
+
+      <!-- FORMULARIO -->
+      <form id="formTarjetaCredito" onsubmit="guardarTarjetaCredito(event)">
+        
+        <!-- NOMBRE DE LA TARJETA -->
+        <div class="form-group">
+          <label for="tcNombre" class="form-label" id="L-tcNombreLabel">Nombre de la Tarjeta</label>
+          <input 
+            type="text" 
+            id="tcNombre" 
+            class="form-input" 
+            placeholder="Ej. NuBank, BBVA Visa, Bancolombia Black" 
+            required 
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- ÚLTIMOS 4 DÍGITOS (OPCIONAL) -->
+        <div class="form-group">
+          <label for="tcUltimos4" class="form-label" id="L-tcUltimos4Label">Últimos 4 dígitos (Opcional, para auto-detectar notificaciones)</label>
+          <input 
+            type="text" 
+            id="tcUltimos4" 
+            class="form-input" 
+            maxlength="4" 
+            placeholder="Ej. 4821" 
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- CUPO TOTAL CON MÁSCARA MONETARIA -->
+        <div class="form-group">
+          <label for="tcCupoVisual" class="form-label" id="L-tcCupoLabel">Cupo Total Aprobado</label>
+          <input 
+            type="text" 
+            id="tcCupoVisual" 
+            class="form-input input-currency" 
+            placeholder="$ 0" 
+            required 
+            autocomplete="off"
+            oninput="aplicarMascaraMoneda(this)"
+          />
+          <input type="hidden" id="tcCupoReal" value="0" />
+        </div>
+
+        <!-- DÍA DE CORTE -->
+        <div class="form-group">
+          <label for="tcOnboardingDiaCorte" class="form-label" id="L-tcCorteLabel">Día de Corte Mensual</label>
+          <select id="tcOnboardingDiaCorte" class="form-select" required>
+            <option value="1">Día 1 de cada mes</option>
+            <option value="2">Día 2 de cada mes</option>
+            <option value="3">Día 3 de cada mes</option>
+            <option value="4">Día 4 de cada mes</option>
+            <option value="5">Día 5 de cada mes</option>
+            <option value="6">Día 6 de cada mes</option>
+            <option value="7">Día 7 de cada mes</option>
+            <option value="8">Día 8 de cada mes</option>
+            <option value="9">Día 9 de cada mes</option>
+            <option value="10">Día 10 de cada mes</option>
+            <option value="11">Día 11 de cada mes</option>
+            <option value="12">Día 12 de cada mes</option>
+            <option value="13">Día 13 de cada mes</option>
+            <option value="14">Día 14 de cada mes</option>
+            <option value="15" selected>Día 15 de cada mes</option>
+            <option value="16">Día 16 de cada mes</option>
+            <option value="17">Día 17 de cada mes</option>
+            <option value="18">Día 18 de cada mes</option>
+            <option value="19">Día 19 de cada mes</option>
+            <option value="20">Día 20 de cada mes</option>
+            <option value="21">Día 21 de cada mes</option>
+            <option value="22">Día 22 de cada mes</option>
+            <option value="23">Día 23 de cada mes</option>
+            <option value="24">Día 24 de cada mes</option>
+            <option value="25">Día 25 de cada mes</option>
+            <option value="26">Día 26 de cada mes</option>
+            <option value="27">Día 27 de cada mes</option>
+            <option value="28">Día 28 de cada mes</option>
+            <option value="29">Día 29 de cada mes</option>
+            <option value="30">Día 30 de cada mes</option>
+            <option value="31">Día 31 de cada mes</option>
+          </select>
+        </div>
+
+        <!-- COLOR DEL PLÁSTICO (RADIO BUTTONS VISUALES) -->
+        <div class="form-group">
+          <label class="form-label" id="L-tcColorLabel">Color del Plástico</label>
+          <div class="color-radio-group">
+            
+            <label class="color-radio-label" title="Negro Carbón">
+              <input type="radio" name="tcColor" value="#0f172a" checked />
+              <span class="color-swatch swatch-negro"></span>
+            </label>
+
+            <label class="color-radio-label" title="Morado Nu">
+              <input type="radio" name="tcColor" value="#a855f7" />
+              <span class="color-swatch swatch-morado"></span>
+            </label>
+
+            <label class="color-radio-label" title="Dorado / Gold">
+              <input type="radio" name="tcColor" value="#eab308" />
+              <span class="color-swatch swatch-dorado"></span>
+            </label>
+
+            <label class="color-radio-label" title="Azul BBVA">
+              <input type="radio" name="tcColor" value="#2563eb" />
+              <span class="color-swatch swatch-azul"></span>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="cerrarModalTarjeta()"><span id="L-tcBtnCancelar">Cancelar</span></button>
+          <button type="submit" class="btn-submit"><span id="L-tcBtnGuardar">Guardar Tarjeta</span></button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- LIBRERÍAS EXTERNAS LOCALES -->
+  <script src="js/lib/html2canvas.min.js?v=3.9"></script>
+
   <!-- SCRIPT MODULES EN ORDEN CORRECTO -->
-  <script src="js/config.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/security.js"></script>
-  <script src="js/novi-ai.js"></script>
-  <script src="js/drive-sync.js"></script>
-  <script src="js/services/notification-parser.js"></script>
-  <script src="js/features/accounts-credit.js"></script>
-  <script src="js/finances-debts.js"></script>
-  <script src="js/app-core.js"></script>
+  <script src="js/icons.js?v=3.9"></script>
+  <script src="js/config.js?v=3.9"></script>
+  <script src="js/state.js?v=3.9"></script>
+  <script src="js/security.js?v=3.9"></script>
+  <script src="js/novi-ai.js?v=3.9"></script>
+  <script src="js/drive-sync.js?v=3.9"></script>
+  <script src="js/services/ocrService.js?v=3.9"></script>
+  <script src="js/services/notification-parser.js?v=3.9"></script>
+  <script src="js/features/accounts-credit.js?v=3.9"></script>
+  <script src="js/finances-debts.js?v=3.9"></script>
+  <script src="js/features/budget.js?v=3.9"></script>
+  <script src="js/features/gamification.js?v=3.9"></script>
+  <script src="js/features/reports.js?v=3.9"></script>
+  <script src="js/features/universalImporter.js?v=3.9"></script>
+  <script src="js/features/quickInputNLP.js?v=3.9"></script>
+  <script src="js/features/sharedExpenses.js?v=3.9"></script>
+  <script src="js/features/investments-networth.js?v=3.9"></script>
+  <script src="js/features/voiceExpenseLogger.js?v=3.9"></script>
+  <script src="js/features/subscriptionsRadar.js?v=3.9"></script>
+  <script src="js/features/financialPredictor.js?v=3.9"></script>
+  <script src="js/app-core.js?v=3.9"></script>
 </body>
 
 </html>
