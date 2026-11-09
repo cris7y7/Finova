@@ -798,43 +798,44 @@ function renderConfigPin() {
   if (!cont) return;
   const es = typeof idioma === "undefined" || idioma === "es";
   const timeoutSel = localStorage.getItem("pinTimeoutMin") || "5";
+  const ico = (name, size = 14) => typeof window.svgIcon === "function" ? window.svgIcon(name, size) : "";
 
   if (pinActivo()) {
     cont.innerHTML = `
-      <div class="pin-config-card" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:10px;">
+      <div class="pin-config-card" style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;">
         
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);">
-          <span style="font-size:13px;font-weight:800;color:#fff;"> ${es ? "PIN + Cifrado AES-256" : "PIN + AES-256"}</span>
-          <span style="color:var(--verde);font-size:12px;font-weight:800;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:8px;">${es ? "Activo " : "Active "}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+          <span style="font-size:12.5px;font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:6px;">${ico("lock", 14)} ${es ? "PIN + Cifrado AES-256" : "PIN + AES-256"}</span>
+          <span style="color:var(--verde);font-size:11px;font-weight:800;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:8px;">${es ? "Activo" : "Active"}</span>
         </div>
 
         <!-- TIEMPO AUTO-BLOQUEO -->
-        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);">
-          <div style="font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">⏱️ ${es ? "Tiempo de Auto-Bloqueo:" : "Auto-Lock Timeout:"}</div>
-          <select onchange="cambiarPinTimeout(this.value)" style="margin:0;font-size:12px;padding:6px 10px;width:100%;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:10px;">
-            <option value="0" ${timeoutSel === "0" ? "selected" : ""}>⚡ ${es ? "Inmediato al salir" : "Immediate on exit"}</option>
-            <option value="1" ${timeoutSel === "1" ? "selected" : ""}>⏱️ 1 ${es ? "minuto de inactividad" : "minute"}</option>
-            <option value="5" ${timeoutSel === "5" ? "selected" : ""}>⏱️ 5 ${es ? "minutos (recomendado)" : "minutes (recommended)"}</option>
-            <option value="15" ${timeoutSel === "15" ? "selected" : ""}>⏱️ 15 ${es ? "minutos" : "minutes"}</option>
+        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+          <div style="font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:5px;display:flex;align-items:center;gap:6px;">${ico("clock", 13)} ${es ? "Tiempo de Auto-Bloqueo:" : "Auto-Lock Timeout:"}</div>
+          <select onchange="cambiarPinTimeout(this.value)" style="margin:0;font-size:12px;padding:7px 10px;width:100%;border-radius:10px;">
+            <option value="0" ${timeoutSel === "0" ? "selected" : ""}>${es ? "Inmediato al salir" : "Immediate on exit"}</option>
+            <option value="1" ${timeoutSel === "1" ? "selected" : ""}>1 ${es ? "minuto de inactividad" : "minute"}</option>
+            <option value="5" ${timeoutSel === "5" ? "selected" : ""}>5 ${es ? "minutos (recomendado)" : "minutes (recommended)"}</option>
+            <option value="15" ${timeoutSel === "15" ? "selected" : ""}>15 ${es ? "minutos" : "minutes"}</option>
           </select>
         </div>
 
         <!-- MODO PRIVACIDAD / FLAG_SECURE -->
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-size:12px;font-weight:700;color:#cbd5e1;">🙈 ${es ? "Modo Incógnito" : "Privacy Mode"}</div>
-            <div style="font-size:10px;color:#94a3b8;">${es ? "Oculta saldos en pantalla" : "Mask balances"}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;">${ico("eye_off", 13)} ${es ? "Modo Incógnito" : "Privacy Mode"}</div>
+            <div style="font-size:10.5px;color:var(--hint);">${es ? "Oculta saldos en pantalla" : "Mask balances"}</div>
           </div>
-          <button class="btn-sm btn-gris" onclick="toggleModoIncognito()" style="font-size:11.5px;padding:5px 10px;margin:0;">
-            ${(typeof modoIncognito !== "undefined" && modoIncognito) ? 'Oculto 🙈' : 'Visible 👁️'}
+          <button class="btn-sm btn-gris" onclick="toggleModoIncognito()" style="font-size:11.5px;padding:5px 10px;margin:0;display:inline-flex;align-items:center;gap:5px;">
+            ${(typeof modoIncognito !== "undefined" && modoIncognito) ? `${ico("eye_off", 12)} Oculto` : `${ico("eye", 12)} Visible`}
           </button>
         </div>
 
       </div>
 
       <div style="display:flex;gap:8px;">
-        <button onclick="mostrarPinLock('set')" class="btn-gris" style="flex:1;margin:0;padding:10px;font-size:12px;">🔄 ${es ? "Cambiar PIN" : "Change PIN"}</button>
-        <button onclick="desactivarPin()" class="btn-peligro" style="flex:1;margin:0;padding:10px;font-size:12px;">🔓 ${es ? "Desactivar PIN" : "Disable PIN"}</button>
+        <button onclick="mostrarPinLock('set')" class="btn-gris" style="flex:1;margin:0;padding:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">${ico("refresh", 13)} ${es ? "Cambiar PIN" : "Change PIN"}</button>
+        <button onclick="desactivarPin()" class="btn-peligro" style="flex:1;margin:0;padding:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">${ico("unlock", 13)} ${es ? "Desactivar PIN" : "Disable PIN"}</button>
       </div>
     `;
   } else {
@@ -844,8 +845,8 @@ function renderConfigPin() {
           ? "Protege NOVYRA con <strong>PIN de 4 dígitos</strong>, <strong>cifrado AES-256</strong> y <strong>Clave Maestra de 8 dígitos</strong>."
           : "Protect NOVYRA with a <strong>4-digit PIN</strong>, <strong>AES-256 encryption</strong> and <strong>8-digit Master Key</strong>."}
       </div>
-      <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
-         ${es ? "Activar PIN de Seguridad" : "Enable Security PIN"}
+      <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;display:inline-flex;align-items:center;justify-content:center;gap:7px;">
+        ${ico("lock", 14)} ${es ? "Activar PIN de Seguridad" : "Enable Security PIN"}
       </button>
     `;
   }
@@ -857,14 +858,15 @@ function renderConfigBio() {
   const es = typeof idioma === "undefined" || idioma === "es";
   const activa = bioActiva();
   const pinOk = pinActivo();
+  const ico = (name, size = 14) => typeof window.svgIcon === "function" ? window.svgIcon(name, size) : "";
 
   if (!pinOk) {
     cont.innerHTML = `
-      <div class="info-box" style="margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:12px;font-size:11.5px;color:#94a3b8;">
+      <div class="info-box" style="margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);padding:10px 12px;border-radius:12px;font-size:11.5px;color:var(--hint);">
         ${es ? "Primero debes activar tu PIN de seguridad arriba para habilitar el desbloqueo biométrico." : "Enable your Security PIN first to activate biometrics."}
       </div>
-      <button onclick="mostrarPinLock('set')" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12.5px;border-color:rgba(168,85,247,0.3);color:#c084fc;">
-        🧬 ${es ? "Activar PIN primero para Biometría" : "Enable PIN first for Biometrics"}
+      <button onclick="mostrarPinLock('set')" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12px;border-color:rgba(168,85,247,0.3);color:#c084fc;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        ${ico("shield", 14)} ${es ? "Activar PIN primero para Biometría" : "Enable PIN first for Biometrics"}
       </button>
     `;
     return;
@@ -872,16 +874,16 @@ function renderConfigBio() {
 
   if (activa) {
     cont.innerHTML = `
-      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(34,197,94,0.3);border-radius:16px;padding:14px;margin-bottom:10px;">
+      <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(16,185,129,0.3);border-radius:14px;padding:14px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div style="font-size:13px;font-weight:800;color:#fff;">🧬 ${es ? "Huella Dactilar / Face ID" : "Fingerprint / Face ID"}</div>
-          <span style="color:var(--verde);font-size:12px;font-weight:800;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:8px;">${es ? "Habilitado " : "Enabled "}</span>
+          <div style="font-size:12.5px;font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:6px;">${ico("shield", 14)} ${es ? "Huella Dactilar / Face ID" : "Fingerprint / Face ID"}</div>
+          <span style="color:var(--verde);font-size:11px;font-weight:800;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:8px;">${es ? "Habilitado" : "Enabled"}</span>
         </div>
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">
+        <div style="font-size:11px;color:var(--hint);margin-bottom:10px;">
           ${es ? "Desbloquea NOVYRA al instante con el sensor de tu teléfono Android." : "Unlock NOVYRA instantly using your Android biometric sensor."}
         </div>
-        <button onclick="desactivarBiometria()" class="btn-peligro" style="width:100%;margin:0;padding:10px;font-size:12px;">
-          🔓 ${es ? "Desactivar Desbloqueo Biométrico" : "Disable Biometrics"}
+        <button onclick="desactivarBiometria()" class="btn-peligro" style="width:100%;margin:0;padding:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+          ${ico("unlock", 13)} ${es ? "Desactivar Desbloqueo Biométrico" : "Disable Biometrics"}
         </button>
       </div>
     `;
@@ -892,8 +894,8 @@ function renderConfigBio() {
           ? "Desbloquea NOVYRA con tu <strong>Huella Dactilar</strong> o <strong>Face ID</strong> en Android sin tener que digitar el PIN."
           : "Unlock NOVYRA with your <strong>Fingerprint</strong> or <strong>Face ID</strong> in Android without typing your PIN."}
       </div>
-      <button onclick="activarBiometria()" class="btn-primary" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(168,85,247,0.3);">
-        🧬 ${es ? "Activar Desbloqueo Biométrico" : "Enable Biometrics"}
+      <button onclick="activarBiometria()" class="btn-primary" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;">
+        ${ico("shield", 14)} ${es ? "Activar Desbloqueo Biométrico" : "Enable Biometrics"}
       </button>
     `;
   }

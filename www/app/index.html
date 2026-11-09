@@ -18,12 +18,12 @@
     manifest-src 'self' blob:;
   ">
 
-  <script src="js/icons.js?v=4.0"></script>
-  <script src="js/lib/lucide.min.js?v=4.0"></script>
-  <script src="js/lib/chart.umd.min.js?v=4.0"></script>
-  <script src="js/lib/jspdf.umd.min.js?v=4.0"></script>
-  <script src="js/lib/html2canvas.min.js?v=4.0"></script>
-  <script src="js/lib/jspdf.plugin.autotable.min.js?v=4.0"></script>
+  <script src="js/icons.js?v=4.1"></script>
+  <script src="js/lib/lucide.min.js?v=4.1"></script>
+  <script src="js/lib/chart.umd.min.js?v=4.1"></script>
+  <script src="js/lib/jspdf.umd.min.js?v=4.1"></script>
+  <script src="js/lib/html2canvas.min.js?v=4.1"></script>
+  <script src="js/lib/jspdf.plugin.autotable.min.js?v=4.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NOVYRA">
   <title>NOVYRA</title>
-  <link rel="stylesheet" href="css/styles.css?v=4.0">
+  <link rel="stylesheet" href="css/styles.css?v=4.1">
 </head>
 
 <body>
@@ -1049,289 +1049,418 @@
       </div>
     </div>
 
-    <!-- CONFIG -->
+    <!-- CONFIG · REDISEÑO EJECUTIVO INTEGRAL (LINEAR / REVOLUT ULTRA) -->
     <div class="seccion" id="sec-config">
-      <div class="card">
-        <h3 id="L-h-config"></h3>
+      <div class="settings-exec-container">
 
-        <!-- ACCESO RÁPIDO AL EXTENSION HUB DESDE CONFIGURACIÓN -->
-        <div class="config-section" style="margin-bottom:14px;">
-          <div class="drawer-item drawer-item-hub-featured" onclick="irA('extensiones')" style="margin:0;">
-            <div class="drawer-hub-left">
-              <span class="drawer-hub-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              </span>
-              <span>Extensiones (Hub Modular)</span>
+        <!-- CABECERA EJECUTIVA -->
+        <div class="settings-exec-hero">
+          <div class="settings-exec-hero-left">
+            <div class="settings-exec-hero-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </div>
-            <span id="configExtBadge" class="drawer-ext-badge">5/7 activas</span>
+            <div>
+              <h3 id="L-h-config" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.02em;">Ajustes</h3>
+              <span class="settings-exec-hero-sub">Centro de Control · NOVYRA Titanium OS</span>
+            </div>
+          </div>
+          <span class="settings-version-pill">v4.0 PRO</span>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- GRUPO 1: NUBE Y PERFILES (Bóveda Google Drive & Perfiles) -->
+        <!-- ========================================================== -->
+        <div class="settings-group-header" id="L-grpCuentaPerfiles">
+          <span>BÓVEDA GOOGLE DRIVE &amp; PERFILES</span>
+        </div>
+        <div class="settings-group-card">
+          <!-- Google Drive Cloud Sync Status -->
+          <div class="settings-card-block settings-drive-block">
+            <div class="settings-row-top">
+              <div class="settings-icon-box" style="color:#38bdf8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div class="config-title" id="L-driveTitle" style="margin:0;font-size:14px;font-weight:800;">Respaldo en Google Drive</div>
+                <div style="font-size:11px;color:var(--hint);">Sincronización cifrada multi-dispositivo en tiempo real</div>
+              </div>
+            </div>
+            <div id="driveEstadoContenido" style="margin-top:10px;"></div>
+            <div id="driveBotonesContenido" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- Selector y Gestor de Perfiles Activos -->
+          <div class="settings-card-block" style="border-top:1px solid var(--border);">
+            <div class="settings-row-top" style="margin-bottom:10px;">
+              <div class="settings-icon-box" style="color:#10b981;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div class="config-title" id="L-h-perfiles" style="margin:0;font-size:14px;font-weight:800;">Perfiles Financieros</div>
+                <p style="font-size:11px;color:var(--hint);margin:2px 0 0 0;" id="L-perfilesDesc">Separa gastos personales, hogar o negocios</p>
+              </div>
+            </div>
+            <div id="listaPerfiles"></div>
+            <div class="settings-profile-creator">
+              <input type="text" id="nuevoPerfilNombre" placeholder="Nombre del nuevo perfil..." style="margin:0;flex:1.4;">
+              <select id="nuevoPerfilEmoji" style="margin:0;flex:0.9;">
+                <option>Yo</option>
+                <option>Ella</option>
+                <option>Él</option>
+                <option>Pareja</option>
+                <option>Casa</option>
+                <option>Trabajo</option>
+                <option>Estudio</option>
+                <option>Viaje</option>
+              </select>
+              <button onclick="crearPerfil()" class="settings-btn-inline"><span id="L-crearPerfil">Crear</span></button>
+            </div>
           </div>
         </div>
 
-        <!-- APARIENCIA -->
-        <div class="config-group-label" id="L-grpApariencia">
-          <i data-lucide="sun" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Apariencia</span>
+        <!-- ========================================================== -->
+        <!-- GRUPO 2: ECOSISTEMA Y AUTOMATIZACIÓN (Módulos & Radar)     -->
+        <!-- ========================================================== -->
+        <div class="settings-group-header" id="L-grpAutomatizacion">
+          <span>MÓDULOS &amp; RADAR</span>
+        </div>
+        <div class="settings-group-card">
+          <!-- Fila 1: NOVYRA Extension Hub -->
+          <div class="settings-nav-row" onclick="irA('extensiones')">
+            <div class="settings-icon-box" style="color:#10b981;border-color:rgba(16,185,129,0.28);background:rgba(16,185,129,0.08);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <div class="settings-nav-body">
+              <div class="settings-nav-title">NOVYRA Extension Hub</div>
+              <div class="settings-nav-sub">Activa o desactiva módulos nativos a medida (0 KB extra)</div>
+            </div>
+            <span id="configExtBadge" class="drawer-ext-badge" style="margin-right:6px;">5/7 activas</span>
+            <span class="settings-chevron">›</span>
+          </div>
+
+          <!-- Fila 2: Configuración de NOVI AI & Voz -->
+          <div class="settings-nav-row" onclick="irA('ia')">
+            <div class="settings-icon-box" style="color:#38bdf8;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+            </div>
+            <div class="settings-nav-body">
+              <div class="settings-nav-title">Configuración de NOVI AI &amp; Voz</div>
+              <div class="settings-nav-sub">Asistente financiero conversacional, Vision-OCR 2.0 y comandos de voz</div>
+            </div>
+            <span class="settings-chevron">›</span>
+          </div>
+
+          <!-- Fila 3: Atrapador Bancario Automático + Controles Nativos -->
+          <div class="settings-nav-row" onclick="abrirBandejaNotificacionesBancarias()" style="border-bottom:none;">
+            <div class="settings-icon-box" style="color:#10b981;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="settings-nav-body">
+              <div class="settings-nav-title" id="L-cfgDetectorTitulo">Atrapador Bancario Automático</div>
+              <div class="settings-nav-sub" id="L-cfgDetectorDesc">Radar en 2° plano para Nequi, Bancolombia, Nu, DaviPlata, BBVA y Gmail</div>
+            </div>
+            <span class="settings-chevron">›</span>
+          </div>
+
+          <div class="settings-card-block" style="padding-top:4px;">
+            <div class="settings-sub-row">
+              <div style="flex:1;padding-right:10px;">
+                <strong style="font-size:13px;display:block;color:var(--text);" id="L-cfgAutoRegTitulo">Auto-Registro Instantáneo</strong>
+                <span style="font-size:11px;color:var(--hint);" id="L-cfgAutoRegSub">Guarda automáticamente los pagos detectados y fusiona recibos de correo (90s)</span>
+              </div>
+              <input type="checkbox" id="toggleAutoNotifBancaria" onchange="toggleAutoNotifBancarias(this.checked)"
+                style="width:20px;height:20px;accent-color:var(--verde);cursor:pointer;flex-shrink:0;">
+            </div>
+            <div class="settings-grid-2" style="margin-top:10px;">
+              <button class="btn-gris settings-action-btn" onclick="solicitarPermisoLectorNotificaciones()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span id="L-btnPermisosAndroid">Permisos Android</span>
+              </button>
+              <button class="btn-gris settings-action-btn" onclick="abrirBandejaNotificacionesBancarias()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="L-btnBandejaNotifs">Bandeja &amp; Historial</span>
+              </button>
+            </div>
+            <div id="devBankTestingPanel" style="display:none;margin-top:8px;">
+              <button class="btn-gris settings-action-btn" onclick="abrirSimuladorBancario()"
+                style="width:100%;border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.06);color:#c084fc;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Probar Notificaciones de Bancos (Nequi, Bancolombia...)</span>
+              </button>
+            </div>
+            <button class="btn-gris settings-action-btn" onclick="solicitarExclusionBateriaApp()"
+              style="width:100%;margin-top:8px;border-color:rgba(16,185,129,0.28);background:rgba(16,185,129,0.06);color:var(--verde);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><polyline points="11 9 8 12 12 12 9 15"/></svg>
+              <span id="L-btnBateriaExclusion">Mantener activo en 2º plano (Sin límite de batería)</span>
+            </button>
+          </div>
         </div>
 
-        <div class="config-section">
-          <div class="theme-toggle" onclick="toggleTema()">
-            <span id="temaIcono" style="font-size:20px;"></span>
-            <span class="toggle-label" id="temaLabel"></span>
-            <div style="flex:1;"></div>
+        <!-- ========================================================== -->
+        <!-- GRUPO 3: PREFERENCIAS Y APARIENCIA (Personalización)       -->
+        <!-- ========================================================== -->
+        <div class="settings-group-header" id="L-grpApariencia">
+          <span>PERSONALIZACIÓN</span>
+        </div>
+        <div class="settings-group-card">
+          <!-- Tema Visual -->
+          <div class="settings-row" onclick="toggleTema()" style="cursor:pointer;">
+            <div class="settings-row-left">
+              <div class="settings-icon-box" id="temaIcono" style="color:#f59e0b;"></div>
+              <div>
+                <div class="settings-nav-title">Tema Visual</div>
+                <div class="settings-nav-sub" id="temaLabel">Modo Oscuro Obsidiana</div>
+              </div>
+            </div>
             <div class="toggle-track" id="temaTrack">
               <div class="toggle-thumb"></div>
             </div>
           </div>
-        </div>
 
-        <div class="config-section">
-          <div class="config-title" id="L-grpColorAcento">
-            <i data-lucide="palette" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Color de acento</span>
+          <!-- Paleta Color de Acento -->
+          <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
+            <div class="config-title" id="L-grpColorAcento" style="font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              <span>Color de acento</span>
+            </div>
+            <div id="configPaletaContenido"></div>
           </div>
-          <div id="configPaletaContenido"></div>
-        </div>
 
-        <!-- CUENTA -->
-        <div class="config-group-label" id="L-grpCuentaPerfiles" style="margin-top:8px;">
-          <i data-lucide="users" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Cuenta y perfiles</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-h-perfiles"></div>
-          <p style="font-size:13px;color:var(--hint);margin:0 0 12px;" id="L-perfilesDesc"></p>
-          <div id="listaPerfiles"></div>
-          <div class="divider"></div>
-          <input type="text" id="nuevoPerfilNombre" style="margin-top:0;">
-          <select id="nuevoPerfilEmoji" style="margin-top:9px;">
-            <option>Yo</option>
-            <option>Ella</option>
-            <option>Él</option>
-            <option>Pareja</option>
-            <option>Casa</option>
-            <option>Trabajo</option>
-            <option>Estudio</option>
-            <option>Viaje</option>
-          </select>
-          <button onclick="crearPerfil()"><span id="L-crearPerfil"></span></button>
-        </div>
-
-        <!-- IDIOMA Y MONEDA -->
-        <div class="config-group-label" id="L-grpIdiomaMoneda" style="margin-top:8px;">
-          <i data-lucide="globe" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Idioma y moneda</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-idiomaTitle"></div>
-          <div class="option-grid-2">
-            <div class="option-btn" id="opt-es" onclick="cambiarIdioma('es')">Español</div>
-            <div class="option-btn" id="opt-en" onclick="cambiarIdioma('en')">English</div>
-          </div>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-monedaTitle"></div>
-          <div class="option-grid-3">
-            <div class="option-btn" id="opt-COP" onclick="cambiarMoneda('COP')"><span
-                style="font-size:11px;">Peso COP</span></div>
-            <div class="option-btn" id="opt-USD" onclick="cambiarMoneda('USD')"><span
-                style="font-size:11px;">Dólar USD</span></div>
-            <div class="option-btn" id="opt-MXN" onclick="cambiarMoneda('MXN')"><span
-                style="font-size:11px;">Peso MXN</span></div>
-          </div>
-          <div class="tasa-box" id="tasaBox"><span class="spinner"></span><span id="L-cargando"></span></div>
-        </div>
-
-        <!-- NOTIFICACIONES -->
-        <div class="config-group-label" id="L-grpNotificaciones" style="margin-top:8px;">
-          <i data-lucide="bell" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Notificaciones</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-notifTitle"></div>
-          <div class="notif-estado">
-            <div class="notif-dot gris" id="notifDot"></div>
-            <span id="notifEstado" style="flex:1;"></span>
-          </div>
-          <button onclick="activarNotificaciones()"><span id="L-btnActivarNotif"></span></button>
-
-          <button class="btn-gris" onclick="probarNotificacion()" style="margin-top:6px;"><span
-              id="L-btnProbarNotif"></span></button>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-recuerdoTitle"></div>
-          <div style="font-size:13px;color:var(--text);margin-bottom:6px;" id="L-recuerdoHoraLabel"></div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input type="time" id="recuerdoHora" style="flex:1;margin-top:0;" value="21:00">
-            <button onclick="guardarRecordatorioHora()" class="btn-sm"
-              style="width:auto;padding:11px 14px;margin-top:0;"><span id="L-recuerdoHoraBtn"></span></button>
-          </div>
-          <div class="notif-estado" style="margin-top:10px;">
-            <div class="notif-dot gris" id="recuerdoHoraDot"></div>
-            <span id="recuerdoHoraEstado" style="flex:1;font-size:12px;"></span>
-          </div>
-          <div style="font-size:13px;color:var(--text);margin:14px 0 6px;" id="L-recuerdo24hLabel"></div>
-          <div class="option-grid-2">
-            <div class="option-btn" id="opt-24h-on" onclick="toggle24h(true)"></div>
-            <div class="option-btn" id="opt-24h-off" onclick="toggle24h(false)"></div>
-          </div>
-          <div class="notif-estado" style="margin-top:10px;">
-            <div class="notif-dot gris" id="recuerdo24hDot"></div>
-            <span id="recuerdo24hEstado" style="flex:1;font-size:12px;"></span>
-          </div>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-resumenSemanalTitle"></div>
-          <div style="font-size:13px;color:var(--text);margin-bottom:8px;" id="L-resumenSemanalDesc"></div>
-          <div class="option-grid-2">
-            <div class="option-btn" id="opt-resumen-on" onclick="toggleResumenSemanal(true)"></div>
-            <div class="option-btn" id="opt-resumen-off" onclick="toggleResumenSemanal(false)"></div>
-          </div>
-          <div class="notif-estado" style="margin-top:10px;">
-            <div class="notif-dot gris" id="resumenSemanalDot"></div>
-            <span id="resumenSemanalEstado" style="flex:1;font-size:12px;"></span>
-          </div>
-        </div>
-
-        <!-- AUTOMATIZACIÓN BANCARIA -->
-        <div class="config-group-label" id="L-grpAutomatizacion" style="margin-top:8px;">
-          <i data-lucide="zap"
-            style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:var(--teal);"></i><span>Automatización &amp; Notificaciones Bancarias</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-cfgDetectorTitulo">
-            <i data-lucide="bell-ring" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Detector de Pagos en Tiempo Real</span>
-          </div>
-          <div class="info-box" id="L-cfgDetectorDesc" style="margin-bottom:10px;">
-            Captura pagos de Bancolombia, Nequi, DaviPlata, Nu, BBVA, Mercado Pago y más de 20 bancos en segundo plano
-            con procesamiento 100% privado y local.
-          </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div
-              style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:12px;">
-              <div>
-                <strong style="font-size:13px;display:block;" id="L-cfgAutoRegTitulo">Auto-Registro Instantáneo</strong>
-                <span style="font-size:11px;color:var(--muted);" id="L-cfgAutoRegSub">Guarda automáticamente los pagos detectados sin
-                  preguntar</span>
+          <!-- Idioma de la Interfaz -->
+          <div class="settings-row" id="L-grpIdiomaMoneda">
+            <div class="settings-row-left">
+              <div class="settings-icon-box" style="color:#38bdf8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               </div>
-              <input type="checkbox" id="toggleAutoNotifBancaria" onchange="toggleAutoNotifBancarias(this.checked)"
-                style="width:20px;height:20px;accent-color:var(--teal);cursor:pointer;">
+              <div>
+                <div class="settings-nav-title" id="L-idiomaTitle">Idioma</div>
+                <div class="settings-nav-sub">Lenguaje de la interfaz</div>
+              </div>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn-gris" onclick="solicitarPermisoLectorNotificaciones()"
-                style="flex:1;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
-                <i data-lucide="shield-check" style="width:14px;height:14px;"></i> <span id="L-btnPermisosAndroid">Permisos Android</span>
+            <div class="settings-segmented">
+              <div class="option-btn settings-seg-btn" id="opt-es" onclick="cambiarIdioma('es')">ES</div>
+              <div class="option-btn settings-seg-btn" id="opt-en" onclick="cambiarIdioma('en')">EN</div>
+            </div>
+          </div>
+
+          <!-- Moneda Principal -->
+          <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
+            <div class="settings-row-top" style="margin-bottom:10px;">
+              <div class="settings-icon-box" style="color:#10b981;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div class="config-title" id="L-monedaTitle" style="margin:0;font-size:13.5px;font-weight:700;">Moneda Principal</div>
+                <div style="font-size:11px;color:var(--hint);">Divisa base y conversión TRM en vivo</div>
+              </div>
+            </div>
+            <div class="option-grid-3">
+              <div class="option-btn" id="opt-COP" onclick="cambiarMoneda('COP')"><span style="font-size:11px;font-weight:700;">COP · Peso</span></div>
+              <div class="option-btn" id="opt-USD" onclick="cambiarMoneda('USD')"><span style="font-size:11px;font-weight:700;">USD · Dólar</span></div>
+              <div class="option-btn" id="opt-MXN" onclick="cambiarMoneda('MXN')"><span style="font-size:11px;font-weight:700;">MXN · Peso</span></div>
+            </div>
+            <div class="tasa-box" id="tasaBox" style="margin-top:8px;"><span class="spinner"></span><span id="L-cargando"></span></div>
+          </div>
+
+          <!-- Presupuesto Base y Alertas de Límite Diario -->
+          <div class="settings-nav-row" onclick="irA('presupuesto')">
+            <div class="settings-icon-box" style="color:#f59e0b;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div class="settings-nav-body">
+              <div class="settings-nav-title">Presupuesto Base y Límite Diario</div>
+              <div class="settings-nav-sub">Configura techos por categoría y alertas de ritmo de gasto</div>
+            </div>
+            <span class="settings-chevron">›</span>
+          </div>
+
+          <!-- Recordatorios y Alertas Inteligentes -->
+          <div class="settings-card-block" id="L-grpNotificaciones">
+            <div class="config-title" id="L-notifTitle" style="font-size:13px;font-weight:700;margin-bottom:6px;">Estado de Alertas Push</div>
+            <div class="notif-estado">
+              <div class="notif-dot gris" id="notifDot"></div>
+              <span id="notifEstado" style="flex:1;font-size:12px;"></span>
+            </div>
+            <div class="settings-grid-2" style="margin-top:8px;">
+              <button onclick="activarNotificaciones()" class="settings-action-btn" style="margin:0;"><span id="L-btnActivarNotif">Activar alertas</span></button>
+              <button class="btn-gris settings-action-btn" onclick="probarNotificacion()" style="margin:0;"><span id="L-btnProbarNotif">Probar alerta</span></button>
+            </div>
+
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div class="config-title" id="L-recuerdoTitle" style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Recordatorio Diario</div>
+              <div style="font-size:11.5px;color:var(--hint);margin-bottom:6px;" id="L-recuerdoHoraLabel"></div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="time" id="recuerdoHora" style="flex:1;margin-top:0;" value="21:00">
+                <button onclick="guardarRecordatorioHora()" class="btn-sm settings-btn-inline" style="width:auto;margin:0;"><span id="L-recuerdoHoraBtn">Guardar</span></button>
+              </div>
+              <div class="notif-estado" style="margin-top:8px;">
+                <div class="notif-dot gris" id="recuerdoHoraDot"></div>
+                <span id="recuerdoHoraEstado" style="flex:1;font-size:11.5px;"></span>
+              </div>
+
+              <div style="font-size:12px;color:var(--text);margin:12px 0 6px;font-weight:600;" id="L-recuerdo24hLabel"></div>
+              <div class="option-grid-2">
+                <div class="option-btn" id="opt-24h-on" onclick="toggle24h(true)"></div>
+                <div class="option-btn" id="opt-24h-off" onclick="toggle24h(false)"></div>
+              </div>
+              <div class="notif-estado" style="margin-top:8px;">
+                <div class="notif-dot gris" id="recuerdo24hDot"></div>
+                <span id="recuerdo24hEstado" style="flex:1;font-size:11.5px;"></span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div class="config-title" id="L-resumenSemanalTitle" style="font-size:12.5px;font-weight:700;margin-bottom:4px;"></div>
+              <div style="font-size:11.5px;color:var(--hint);margin-bottom:8px;" id="L-resumenSemanalDesc"></div>
+              <div class="option-grid-2">
+                <div class="option-btn" id="opt-resumen-on" onclick="toggleResumenSemanal(true)"></div>
+                <div class="option-btn" id="opt-resumen-off" onclick="toggleResumenSemanal(false)"></div>
+              </div>
+              <div class="notif-estado" style="margin-top:8px;">
+                <div class="notif-dot gris" id="resumenSemanalDot"></div>
+                <span id="resumenSemanalEstado" style="flex:1;font-size:11.5px;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- GRUPO 4: SEGURIDAD Y PRIVACIDAD (Protección)               -->
+        <!-- ========================================================== -->
+        <div class="settings-group-header" id="L-grpSeguridad">
+          <span>PROTECCIÓN</span>
+        </div>
+        <div class="settings-group-card">
+          <!-- Modo Privacidad (Ocultar saldos) -->
+          <div class="settings-row" onclick="if(typeof toggleModoIncognito==='function') toggleModoIncognito();" style="cursor:pointer;">
+            <div class="settings-row-left">
+              <div class="settings-icon-box" style="color:#94a3b8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+              </div>
+              <div>
+                <div class="settings-nav-title">Modo Privacidad (Ocultar Saldos)</div>
+                <div class="settings-nav-sub">Enmascara cifras sensibles con <span style="font-family:monospace;">$ ••••••</span> en lugares públicos</div>
+              </div>
+            </div>
+            <span class="settings-pill-action">Alternar</span>
+          </div>
+
+          <!-- PIN de Seguridad -->
+          <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
+            <div class="settings-row-top" style="margin-bottom:10px;">
+              <div class="settings-icon-box" style="color:#10b981;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div class="config-title" id="L-cfgPinTitulo" style="margin:0;font-size:13.5px;font-weight:700;">Seguridad (PIN &amp; Cifrado AES-256)</div>
+                <div style="font-size:11px;color:var(--hint);">Bloqueo criptográfico de bóveda local</div>
+              </div>
+            </div>
+            <div id="configPinContenido">
+              <div class="info-box" style="margin-bottom:10px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
+                Protege NOVYRA con <strong>PIN de 4 dígitos</strong> y <strong>cifrado AES-256</strong>. Nadie podrá ver tus cuentas aunque presten tu teléfono.
+              </div>
+              <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+                Activar PIN de Seguridad
               </button>
-              <button class="btn-gris" onclick="abrirBandejaNotificacionesBancarias()"
-                style="flex:1;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
-                <i data-lucide="history" style="width:14px;height:14px;"></i> <span id="L-btnBandejaNotifs">Bandeja &amp; Historial</span>
+            </div>
+          </div>
+
+          <!-- Biometría (Huella / Face ID) -->
+          <div class="settings-card-block">
+            <div class="settings-row-top" style="margin-bottom:10px;">
+              <div class="settings-icon-box" style="color:#a855f7;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div class="config-title" id="bioTitle" style="margin:0;font-size:13.5px;font-weight:700;">Biometría (Huella / Face ID)</div>
+                <div style="font-size:11px;color:var(--hint);">Autenticación biométrica instantánea</div>
+              </div>
+            </div>
+            <div id="configBioContenido">
+              <div class="info-box" style="margin-bottom:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
+                Usa tu <strong>Huella Dactilar</strong>, <strong>Face ID</strong> o <strong>Windows Hello</strong> para desbloquear la app al instante sin digitar el PIN.
+              </div>
+              <button onclick="toggleBiometria()" class="btn-primary" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;">
+                Activar Desbloqueo Biométrico
               </button>
             </div>
-            <div id="devBankTestingPanel" style="display:none;">
-              <button class="btn-gris" onclick="abrirSimuladorBancario()"
-                style="width:100%;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.06);color:#c084fc;">
-                <i data-lucide="flask-conical" style="width:14px;height:14px;"></i> Probar Notificaciones de Bancos (Nequi, Bancolombia...)
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- GRUPO 5: DATOS, EXPORTACIÓN Y SISTEMA (Gestión de Datos)   -->
+        <!-- ========================================================== -->
+        <div class="settings-group-header" id="L-grpDatos">
+          <span>GESTIÓN DE DATOS</span>
+        </div>
+        <div class="settings-group-card">
+          <!-- Exportar e Importar en Grid 1fr 1fr -->
+          <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
+            <div class="config-title" id="L-exportTitle" style="font-size:13px;font-weight:700;margin-bottom:10px;">Exportación e Importación Rápida</div>
+            <div class="settings-grid-2">
+              <button onclick="exportarBackup()" class="settings-action-btn" style="margin:0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span id="L-exportar">Backup JSON</span>
+              </button>
+              <button class="btn-gris settings-action-btn" onclick="exportarCSV()" style="margin:0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                <span id="L-exportarCSV">Exportar CSV / Excel</span>
               </button>
             </div>
-            <button class="btn-gris" onclick="solicitarExclusionBateriaApp()"
-              style="width:100%;margin:0;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.06);color:var(--verde);">
-              <i data-lucide="battery-charging" style="width:14px;height:14px;"></i> <span id="L-btnBateriaExclusion">Mantener activo en 2º plano (Sin límite de batería)</span>
-            </button>
-          </div>
-        </div>
 
-        <!-- SEGURIDAD -->
-        <div class="config-group-label" id="L-grpSeguridad" style="margin-top:8px;">
-          <i data-lucide="shield" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:var(--verde);"></i><span>Seguridad y Privacidad</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-cfgPinTitulo">
-            <i data-lucide="lock" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Seguridad (PIN)</span>
-          </div>
-          <div id="configPinContenido">
-            <div class="info-box" style="margin-bottom:10px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
-              Protege NOVYRA con <strong>PIN de 4 dígitos</strong> y <strong>cifrado AES-256</strong>. Nadie podrá ver tus cuentas aunque presten tu teléfono.
+            <!-- Migración Universal -->
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div class="config-title" id="L-cfgMigrarTitulo" style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Migrar o Importar Datos</div>
+              <div style="font-size:11.5px;color:var(--hint);margin-bottom:8px;line-height:1.45;" id="L-cfgMigrarDesc">
+                Importa desde <strong>Monefy, Wallet, 1Money, Spendee, Excel</strong> o extractos bancarios CSV con prevención de duplicados.
+              </div>
+              <button class="btn-azul settings-action-btn" onclick="UniversalImporter.abrirModal()" style="width:100%;margin:0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span id="L-btnMigracionUniversal">Abrir Asistente de Migración Universal</span>
+              </button>
             </div>
-            <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
-              Activar PIN de Seguridad
-            </button>
-          </div>
-        </div>
 
-        <div class="config-section">
-          <div class="config-title" id="bioTitle">
-            <i data-lucide="fingerprint" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#c084fc;"></i>Biometría (Huella / Face ID)
-          </div>
-          <div id="configBioContenido">
-            <div class="info-box" style="margin-bottom:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
-              Usa tu <strong>Huella Dactilar</strong>, <strong>Face ID</strong> o <strong>Windows Hello</strong> para desbloquear la app al instante sin digitar el PIN.
+            <!-- Restaurar JSON -->
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;" id="L-restaurarJsonLabel">Restaurar Copia JSON (.json)</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="file" id="archivoBackup" accept=".json" style="margin:0;flex:1;font-size:11.5px;">
+                <button class="btn-gris settings-btn-inline" onclick="importarBackup()" style="margin:0;width:auto;"><span id="L-importar">Restaurar</span></button>
+              </div>
             </div>
-            <button onclick="toggleBiometria()" class="btn-primary" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(168,85,247,0.3);">
-              Activar Desbloqueo Biométrico
-            </button>
+          </div>
+
+          <!-- Guía Interactiva & Ayuda -->
+          <div class="settings-row" id="L-grpAyuda">
+            <div class="settings-row-left">
+              <div class="settings-icon-box" style="color:#38bdf8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+              </div>
+              <div>
+                <div class="settings-nav-title" id="L-tutTitle">Recorrido Interactivo</div>
+                <div class="settings-nav-sub">Guía rápida de funciones clave de NOVYRA</div>
+              </div>
+            </div>
+            <button class="btn-gris settings-btn-inline" onclick="abrirTutorial()" style="width:auto;margin:0;"><span id="L-tutBtn">Ver tutorial</span></button>
+          </div>
+
+          <!-- Reinicio Protegido (Zona de Peligro) -->
+          <div class="settings-card-block settings-danger-zone" id="L-grpPeligro">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <div class="config-title" id="L-peligroTitle" style="margin:0;font-size:12.5px;font-weight:700;color:#ef4444;">Restablecer Datos Locales</div>
+                <div style="font-size:11px;color:var(--hint);">Borra los registros de este dispositivo de forma protegida</div>
+              </div>
+              <button class="btn-peligro settings-btn-danger" onclick="confirmarReset()" style="width:auto;margin:0;"><span id="L-resetBtn">Borrar todo</span></button>
+            </div>
           </div>
         </div>
 
-        <div class="config-section">
-          <div class="config-title" id="L-driveTitle"></div>
-          <div id="driveEstadoContenido"></div>
-          <div id="driveBotonesContenido"></div>
-        </div>
-
-        <!-- DATOS & MIGRACIÓN -->
-        <div class="config-group-label" id="L-grpDatos" style="margin-top:8px;">
-          <i data-lucide="database" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Datos &amp; Migración Universal</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-cfgMigrarTitulo">
-            <i data-lucide="upload-cloud"
-              style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Migrar o Importar Datos</span>
-          </div>
-          <div class="info-box" id="L-cfgMigrarDesc" style="margin-bottom:10px;">
-            Importa tu historial completo desde <strong>Monefy, Wallet, 1Money, Bluecoins, Spendee, Excel</strong> o
-            extractos bancarios en CSV con detección automática y prevención de duplicados.
-          </div>
-          <button class="btn-azul" onclick="UniversalImporter.abrirModal()"
-            style="font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
-            <span id="L-btnMigracionUniversal">Abrir Asistente de Migración Universal</span>
-          </button>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-exportTitle"></div>
-          <button onclick="exportarBackup()"><span id="L-exportar"></span></button>
-          <button class="btn-gris" onclick="exportarCSV()" style="margin-top:8px;"><span
-              id="L-exportarCSV"></span></button>
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
-            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;" id="L-restaurarJsonLabel">Restaurar Copia JSON (.json)</div>
-            <input type="file" id="archivoBackup" accept=".json" style="margin-top:4px;">
-            <button class="btn-gris" onclick="importarBackup()" style="margin-top:6px;"><span
-                id="L-importar"></span></button>
-          </div>
-        </div>
-
-        <!-- AYUDA -->
-        <div class="config-group-label" id="L-grpAyuda" style="margin-top:8px;">
-          <i data-lucide="help-circle" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;"></i><span>Ayuda</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-tutTitle"></div>
-          <button class="btn-gris" onclick="abrirTutorial()"><span id="L-tutBtn"></span></button>
-        </div>
-
-        <!-- ZONA DE PELIGRO -->
-        <div class="config-group-label" id="L-grpPeligro" style="margin-top:8px;color:#e05252;">
-          <i data-lucide="alert-triangle"
-            style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#e05252;"></i><span>Zona de peligro</span>
-        </div>
-
-        <div class="config-section">
-          <div class="config-title" id="L-peligroTitle"></div>
-          <button class="btn-peligro" onclick="confirmarReset()"><span id="L-resetBtn"></span></button>
+        <!-- PIE DE SISTEMA EJECUTIVO -->
+        <div class="settings-system-footer">
+          <div class="settings-system-brand">NOVYRA v4.0 · Titanium OS</div>
+          <div class="settings-system-meta">Arquitectura Modular Zero-Latency · Cifrado Local AES-256</div>
         </div>
 
       </div>
@@ -1853,23 +1982,29 @@
     </div>
   </div>
 
-  <!-- MODAL HISTORIAL NOTIFICACIONES CAPTURADAS -->
+  <!-- MODAL HISTORIAL NOTIFICACIONES CAPTURADAS (STEALTH OBSIDIAN) -->
   <div id="modalNotifHistorial"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9900;align-items:center;justify-content:center;padding:16px;">
-    <div
-      style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.6);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div>
-          <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-notifHistorialTitulo">Notificaciones Bancarias Capturadas</div>
-          <div style="font-size:11px;color:var(--hint);" id="L-notifHistorialSub">Historial de alertas detectadas en segundo plano</div>
+    style="display:none;position:fixed;inset:0;background:rgba(5,7,11,0.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:9900;align-items:center;justify-content:center;padding:16px;">
+    <div class="radar-obsidian-modal"
+      style="background:#0b0f17;border:1px solid #1e293b;border-radius:18px;padding:22px;width:100%;max-width:450px;max-height:86vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.75);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:#111722;border:1px solid #1e293b;display:flex;align-items:center;justify-content:center;color:#10b981;flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--text);letter-spacing:-0.01em;" id="L-notifHistorialTitulo">Atrapador Bancario</div>
+            <div style="font-size:11px;color:#64748b;" id="L-notifHistorialSub">Deduplicación cruzada 90s · Normalizador POS</div>
+          </div>
         </div>
         <button class="tut-close" onclick="cerrarModalNotifHistorial()">✕</button>
       </div>
       <div id="listaNotifHistorial"></div>
-      <div style="margin-top:16px;text-align:center;border-top:1px solid var(--border);padding-top:12px;">
+      <div style="margin-top:16px;text-align:center;border-top:1px solid #1e293b;padding-top:12px;">
         <button id="btnModoPruebaNotifs" class="btn-gris" onclick="abrirSimuladorBancario()"
-          style="font-size:11px;padding:6px 14px;margin:0 auto;color:var(--muted);background:transparent;border:1px dashed var(--border2);border-radius:10px;display:inline-flex;align-items:center;gap:6px;">
-          <span id="L-notifHistorialBtnPrueba">Modo Prueba / Diagnóstico</span>
+          style="font-size:11px;padding:7px 14px;margin:0 auto;color:#94a3b8;background:#111722;border:1px solid #1e293b;border-radius:10px;display:inline-flex;align-items:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="L-notifHistorialBtnPrueba">Simulador / Diagnóstico de Bancos</span>
         </button>
       </div>
     </div>
@@ -2052,6 +2187,8 @@
               <option value="Efectivo">Efectivo</option>
               <option value="Nequi">Nequi</option>
               <option value="Bancolombia">Bancolombia</option>
+              <option value="Nu">Nu</option>
+              <option value="Daviplata">DaviPlata</option>
             </select>
           </div>
         </div>
@@ -2295,31 +2432,31 @@
   </div>
 
   <!-- LIBRERÍAS EXTERNAS LOCALES -->
-  <script src="js/lib/html2canvas.min.js?v=4.0"></script>
+  <script src="js/lib/html2canvas.min.js?v=4.1"></script>
 
   <!-- SCRIPT MODULES EN ORDEN CORRECTO -->
-  <script src="js/icons.js?v=4.0"></script>
-  <script src="js/config.js?v=4.0"></script>
-  <script src="js/state.js?v=4.0"></script>
-  <script src="js/security.js?v=4.0"></script>
-  <script src="js/features/extensions-manager.js?v=4.0"></script>
-  <script src="js/novi-ai.js?v=4.0"></script>
-  <script src="js/drive-sync.js?v=4.0"></script>
-  <script src="js/services/ocrService.js?v=4.0"></script>
-  <script src="js/services/notification-parser.js?v=4.0"></script>
-  <script src="js/features/accounts-credit.js?v=4.0"></script>
-  <script src="js/finances-debts.js?v=4.0"></script>
-  <script src="js/features/budget.js?v=4.0"></script>
-  <script src="js/features/gamification.js?v=4.0"></script>
-  <script src="js/features/reports.js?v=4.0"></script>
-  <script src="js/features/universalImporter.js?v=4.0"></script>
-  <script src="js/features/quickInputNLP.js?v=4.0"></script>
-  <script src="js/features/sharedExpenses.js?v=4.0"></script>
-  <script src="js/features/investments-networth.js?v=4.0"></script>
-  <script src="js/features/voiceExpenseLogger.js?v=4.0"></script>
-  <script src="js/features/subscriptionsRadar.js?v=4.0"></script>
-  <script src="js/features/financialPredictor.js?v=4.0"></script>
-  <script src="js/app-core.js?v=4.0"></script>
+  <script src="js/icons.js?v=4.1"></script>
+  <script src="js/config.js?v=4.1"></script>
+  <script src="js/state.js?v=4.1"></script>
+  <script src="js/security.js?v=4.1"></script>
+  <script src="js/features/extensions-manager.js?v=4.1"></script>
+  <script src="js/novi-ai.js?v=4.1"></script>
+  <script src="js/drive-sync.js?v=4.1"></script>
+  <script src="js/services/ocrService.js?v=4.1"></script>
+  <script src="js/services/notification-parser.js?v=4.1"></script>
+  <script src="js/features/accounts-credit.js?v=4.1"></script>
+  <script src="js/finances-debts.js?v=4.1"></script>
+  <script src="js/features/budget.js?v=4.1"></script>
+  <script src="js/features/gamification.js?v=4.1"></script>
+  <script src="js/features/reports.js?v=4.1"></script>
+  <script src="js/features/universalImporter.js?v=4.1"></script>
+  <script src="js/features/quickInputNLP.js?v=4.1"></script>
+  <script src="js/features/sharedExpenses.js?v=4.1"></script>
+  <script src="js/features/investments-networth.js?v=4.1"></script>
+  <script src="js/features/voiceExpenseLogger.js?v=4.1"></script>
+  <script src="js/features/subscriptionsRadar.js?v=4.1"></script>
+  <script src="js/features/financialPredictor.js?v=4.1"></script>
+  <script src="js/app-core.js?v=4.1"></script>
 </body>
 
 </html>

@@ -795,8 +795,11 @@ function renderPerfiles() {
     let rawG = localStorage.getItem(keyG);
     let gs = (JSON.parse(rawG || "[]")).length;
     let esA = p.id === actual;
+    let avatarContent = (typeof reemplazarEmojisA3D === "function" && p.emoji)
+      ? reemplazarEmojisA3D(String(p.emoji))
+      : (typeof window.svgIcon === "function" ? window.svgIcon("user", 16) : (p.emoji || "Yo"));
     html += `<div class="perfil-item ${esA ? "activo-perfil" : ""}" onclick="activarPerfil('${p.id}')">
-<div class="perfil-avatar">${p.emoji}</div>
+<div class="perfil-avatar">${avatarContent}</div>
 <div class="perfil-info">
   <div class="perfil-nombre">${p.nombre}${esA ? ` <span style="color:var(--verde);font-size:11px;">(${T("perfilActivo")})</span>` : ""}</div>
   <div class="perfil-sub">${T("perfilGastos", gs)}</div>
@@ -808,13 +811,13 @@ ${perfiles.length > 1 && !esA ? `<div class="perfil-acciones"><span class="elimi
   if (cont2) cont2.innerHTML = html;
   let pA = perfiles.find(p => p.id === actual);
   let badge = document.getElementById("perfilActualBadge");
-  if (badge) { badge.innerText = pA ? `${pA.emoji} ${pA.nombre}` : ""; badge.style.display = perfiles.length > 1 ? "inline-block" : "none"; }
+  if (badge) { badge.innerText = pA ? `${pA.nombre}` : ""; badge.style.display = perfiles.length > 1 ? "inline-block" : "none"; }
 }
 function crearPerfil() {
   let nomInput = document.getElementById("nuevoPerfilNombreSec") || document.getElementById("nuevoPerfilNombre");
   let emojiInput = document.getElementById("nuevoPerfilEmojiSec") || document.getElementById("nuevoPerfilEmoji");
   let nom = nomInput ? nomInput.value.trim() : "";
-  let emoji = emojiInput ? emojiInput.value : "👤";
+  let emoji = emojiInput ? emojiInput.value : "Yo";
   if (!nom) return toast(T("tPerfilNomVacio"), "warn");
 
   guardarDatosPerfil();

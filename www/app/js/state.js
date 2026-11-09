@@ -246,7 +246,11 @@ function aplicarTema() {
   document.body.classList.toggle("claro", esC);
   let track = document.getElementById("temaTrack"), icono = document.getElementById("temaIcono"), label = document.getElementById("temaLabel");
   if (track) track.classList.toggle("on", esC);
-  if (icono) icono.innerText = esC ? "☀️" : "🌙";
+  if (icono) {
+    icono.innerHTML = esC
+      ? (typeof window.svgIcon === "function" ? window.svgIcon("sun", 18) : "")
+      : (typeof window.svgIcon === "function" ? window.svgIcon("moon", 18) : "");
+  }
   if (label && typeof T === "function") label.innerText = esC ? T("temaClaro") : T("temaOscuro");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", esC ? "#f1f5f9" : "#020617");
@@ -298,19 +302,21 @@ function renderTasas(fallback) {
   let htmlRows = "";
   if (moneda === "COP") {
     htmlRows = `
-<div class="tasa-row"><span class="tasa-key">🇺🇸 1 USD →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
-<div class="tasa-row"><span class="tasa-key">🇲🇽 1 MXN →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>`;
+<div class="tasa-row"><span class="tasa-key">USD · 1 Dólar →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
+<div class="tasa-row"><span class="tasa-key">MXN · 1 Peso →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>`;
   } else if (moneda === "USD") {
     htmlRows = `
-<div class="tasa-row"><span class="tasa-key">🇨🇴 1 USD →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
-<div class="tasa-row"><span class="tasa-key">🇲🇽 1 USD →</span><span class="tasa-val">$${rateUsdMxn.toLocaleString("es-MX")} MXN</span></div>`;
+<div class="tasa-row"><span class="tasa-key">COP · 1 USD →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
+<div class="tasa-row"><span class="tasa-key">MXN · 1 USD →</span><span class="tasa-val">$${rateUsdMxn.toLocaleString("es-MX")} MXN</span></div>`;
   } else if (moneda === "MXN") {
     htmlRows = `
-<div class="tasa-row"><span class="tasa-key">🇨🇴 1 MXN →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>
-<div class="tasa-row"><span class="tasa-key">🇺🇸 1 MXN →</span><span class="tasa-val">$${rateMxnUsd} USD</span></div>`;
+<div class="tasa-row"><span class="tasa-key">COP · 1 MXN →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>
+<div class="tasa-row"><span class="tasa-key">USD · 1 MXN →</span><span class="tasa-val">$${rateMxnUsd} USD</span></div>`;
   }
 
-  let note = fallback ? `<div class="tasa-nota">⚠️ ${T("tasaFallback")}</div>` : `<div class="tasa-nota">✅ ${T("tasasTitle")}</div>`;
+  let note = fallback
+    ? `<div class="tasa-nota" style="display:flex;align-items:center;gap:6px;">${typeof window.svgIcon === "function" ? window.svgIcon("alert", 13) : ""}<span>${T("tasaFallback")}</span></div>`
+    : `<div class="tasa-nota" style="display:flex;align-items:center;gap:6px;color:var(--verde);">${typeof window.svgIcon === "function" ? window.svgIcon("check", 13) : ""}<span>${T("tasasTitle")}</span></div>`;
   box.innerHTML = `<div class="tasa-row"><span class="tasa-key">${T("monedaActual")}</span><span class="tasa-val" style="color:var(--verde);font-weight:700;">${moneda}</span></div>
 ${htmlRows}
 ${note}`;
@@ -545,7 +551,7 @@ function aplicarIdioma() {
   if (typeof lucide !== "undefined") lucide.createIcons();
 
   const bioTitleEl = document.getElementById("bioTitle");
-  if (bioTitleEl) bioTitleEl.innerHTML = `<i data-lucide="fingerprint" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#c084fc;"></i>${idioma === "es" ? "👆 Biometría (Huella / Face ID)" : "👆 Biometrics"}`;
+  if (bioTitleEl) bioTitleEl.innerHTML = `${idioma === "es" ? "Biometría (Huella / Face ID)" : "Biometrics (Fingerprint / Face ID)"}`;
   if (typeof renderConfigPin === "function") renderConfigPin();
   if (typeof renderConfigBio === "function") renderConfigBio();
 

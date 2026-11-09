@@ -468,17 +468,25 @@ public class BankNotificationService extends NotificationListenerService {
             }
         }
 
+        boolean esFusionCruzada90s = false;
         synchronized (recentTxList) {
             recentTxList.removeIf(rt -> (now - rt.timestamp) > 900000L);
             for (RecentTx rt : recentTxList) {
                 boolean sameCus = !cus.isEmpty() && cus.equalsIgnoreCase(rt.cus);
                 boolean sameAmountWithin15Min = (parsedMonto > 0 && rt.amount == parsedMonto);
+                boolean sameAmountWithin90Sec = sameAmountWithin15Min && ((now - rt.timestamp) <= 90000L);
                 if (sameCus || sameAmountWithin15Min) {
+                    // Permitir paso en ventana de 90s si es comprobante de correo/operador para fusionar el comercio específico en JS sin duplicar cobro
+                    if (sameAmountWithin90Sec && (isEmailPackage(packageName) || isCarrierPackage(packageName) || esComprobantePagoEmail(combined))) {
+                        esFusionCruzada90s = true;
+                        Log.d(TAG, "🔄 [Fusión Cruzada 90s] Comprobante enriquecido admitido para actualizar comercio. Monto: " + parsedMonto);
+                        break;
+                    }
                     Log.d(TAG, "🛡️ [Deduplicación 15 Min] Duplicado reciente descartado. Monto: " + parsedMonto + ", CUS: " + cus);
                     return;
                 }
             }
-            if (parsedMonto > 0 || !cus.isEmpty()) {
+            if (!esFusionCruzada90s && (parsedMonto > 0 || !cus.isEmpty())) {
                 recentTxList.add(new RecentTx(now, parsedMonto, cus));
             }
         }
@@ -510,6 +518,7 @@ public class BankNotificationService extends NotificationListenerService {
                 json.put("sinMonto", false);
                 json.put("autoRegistrado", true);
                 json.put("requiereConfirmacion", false);
+                json.put("posibleFusion90s", esFusionCruzada90s);
 
                 // Asignar banco espejo exacto si el comprobante especifica "Pagaste con Nequi / Bancolombia / DaviPlata"
                 if (combinedNorm.contains("pagaste con nequi") || combinedNorm.contains("con nequi") || (isEmailPackage(packageName) && combinedNorm.contains("nequi"))) {
@@ -529,11 +538,15 @@ public class BankNotificationService extends NotificationListenerService {
                 guardarNotificacionEnDisco(this, payload);
 
                 // 3. Vibración háptica de confirmación de captura
-                vibrarRespuestaHaptica();
+                if (!esFusionCruzada90s) {
+                    vibrarRespuestaHaptica();
+                }
 
-                // 4. Actualización en tiempo real del Widget de escritorio en 2º plano
-                actualizarWidgetDesdeSegundoPlano(uniqueId, parsedMonto, title, text);
-                NOVYRAWidget.forzarActualizacion(this);
+                // 4. Actualización en tiempo real del Widget de escritorio en 2º plano (evitar doble resta si es fusión 90s)
+                if (!esFusionCruzada90s) {
+                    actualizarWidgetDesdeSegundoPlano(uniqueId, parsedMonto, title, text);
+                    NOVYRAWidget.forzarActualizacion(this);
+                }
 
                 // 5. Solo si MainActivity está visible, disparar señal ligera para que JS drene la cola
                 if (MainActivity.isActivityVisible) {

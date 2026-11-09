@@ -1660,9 +1660,15 @@ async function procesarImagenChatIA(event) {
   ].filter(Boolean);
 
   let optimizada = null;
-  if (typeof OCRService !== "undefined" && typeof OCRService.optimizarImagen === "function") {
+  if (typeof OCRService !== "undefined" && typeof OCRService.optimizarImagenParaOCR === "function") {
     try {
-      optimizada = await OCRService.optimizarImagen(file, 960);
+      optimizada = await OCRService.optimizarImagenParaOCR(file, 1280);
+    } catch (e) {
+      console.warn("Error optimizando imagen chat:", e);
+    }
+  } else if (typeof OCRService !== "undefined" && typeof OCRService.optimizarImagen === "function") {
+    try {
+      optimizada = await OCRService.optimizarImagen(file, 1280);
     } catch (e) {
       console.warn("Error optimizando imagen chat:", e);
     }
@@ -1671,12 +1677,12 @@ async function procesarImagenChatIA(event) {
 
   // Mostrar mensaje usuario con thumbnail
   const uDivHtml = '<div class="ai-msg user" style="padding:10px 14px;border-radius:14px;font-size:13px;background:rgba(34,197,94,0.15);color:#22c55e;align-self:flex-end;max-width:85%;border:1px solid rgba(34,197,94,0.25);">' +
-    '<strong>' + (isEn ? "You:" : "Tú:") + '</strong> 📷 ' + (isEn ? "Attached photo" : "Foto adjuntada") + '<br>' +
+    '<strong>' + (isEn ? "You:" : "Tú:") + '</strong> ' + (isEn ? "Attached receipt / photo" : "Comprobante / Foto adjuntada") + '<br>' +
     (imgUrl ? '<img src="' + imgUrl + '" style="max-width:180px;max-height:140px;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,0.2);display:block;">' : '') +
     '</div>';
 
-  const loadDivHtml = '<div class="ai-msg bot cargando-temp" style="padding:10px 14px;border-radius:14px;font-size:13px;background:#111827;border:1px solid rgba(255,255,255,0.08);color:#94a3b8;align-self:flex-start;">🤖 <em>' +
-    (isEn ? "NOVI Vision analyzing photo with Multi-Modal AI (<7s)..." : "NOVI Vision analizando foto con IA Multimodal (<7s)...") +
+  const loadDivHtml = '<div class="ai-msg bot cargando-temp" style="padding:10px 14px;border-radius:14px;font-size:13px;background:#111827;border:1px solid rgba(255,255,255,0.08);color:#94a3b8;align-self:flex-start;"><em>' +
+    (isEn ? "NOVI Vision-OCR 2.0 analyzing receipt (<1.5s)..." : "NOVI Vision-OCR 2.0 analizando comprobante (<1.5s)...") +
     '</em></div>';
 
   chatContainers.forEach(function(c) {
@@ -1714,14 +1720,15 @@ async function procesarImagenChatIA(event) {
     const comercio = (resultadoOCR.comercio && resultadoOCR.comercio !== "Recibo de Compra") ? resultadoOCR.comercio : "Recibo / Comprobante";
     const monto = resultadoOCR.montoTotal;
     const cat = resultadoOCR.categoria || "Compras";
-    const metodo = (resultadoOCR.metodoPago || "efectivo").toLowerCase();
+    const metodoRaw = resultadoOCR.metodoPago || "Efectivo";
+    const metodo = metodoRaw.toLowerCase();
 
-    const esComprobante = /nequi|bancolombia|daviplata|transferencia|comprobante|tirilla|factura|supermercado|exito|d1|olimpica|restaurante/i.test(comercio) || (resultadoOCR.items && resultadoOCR.items.length > 0);
+    const esComprobante = /nequi|bancolombia|daviplata|nu|transferencia|comprobante|tirilla|factura|supermercado|exito|d1|ara|olimpica|restaurante|crepes|terpel|primax/i.test(comercio + " " + metodoRaw) || (resultadoOCR.items && resultadoOCR.items.length > 0);
 
     if (esComprobante || comercio !== "Recibo / Comprobante") {
       respuestaTexto = isEn
-        ? "**Comprobante / Recibo Detectado** I analyzed your image in <3 seconds. Found **" + comercio + "** for **" + fmt(monto) + "** (" + cat + ").\n\nWould you like to log this expense in 1 tap?\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]"
-        : "**¡Recibo / Comprobante Detectado!** Analicé tu imagen con Visión IA en tiempo récord. Detecté **" + comercio + "** por **" + fmt(monto) + "** (" + cat + ").\n\n¿Deseas registrar este gasto en tu perfil en 1 toque?\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]";
+        ? "**Receipt / Voucher Detected** Analyzed with Vision-OCR 2.0. Found **" + comercio + "** for **" + fmt(monto) + "** (" + cat + " · Account: **" + metodoRaw + "**).\n\nWould you like to log this expense in 1 tap?\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]"
+        : "**¡Recibo / Comprobante Detectado!** Analicé tu imagen con Vision-OCR 2.0. Detecté **" + comercio + "** por **" + fmt(monto) + "** (Categoría: **" + cat + "** · Medio/Cuenta: **" + metodoRaw + "**).\n\n¿Deseas registrar este gasto en tu perfil en 1 toque?\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]";
     } else {
       const pctDisp = dispReal > 0 ? Math.round((monto / dispReal) * 100) : 100;
       const colorBarra = pctDisp > 50 ? "#ef4444" : pctDisp > 20 ? "#f59e0b" : "#22c55e";

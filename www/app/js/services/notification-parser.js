@@ -39,8 +39,227 @@ const BANCOS_SUPPORTED = {
 // Cache en memoria para deduplicación instantánea
 const _cacheNotificacionesProcesadas = new Map();
 
-// ── Deduplicación Temporal de 15 Minutos (900.000 ms) por Monto y CUS ──
-const _txRecientes15Min = []; // { monto: number, cus: string, timestamp: number }
+// ── Deduplicación Temporal de 15 Minutos (900.000 ms) y Fusión Cruzada 90 Segundos ──
+const _txRecientes15Min = []; // { monto: number, cus: string, timestamp: number, comercio: string }
+
+/**
+ * Determina si el nombre de un comercio capturado es genérico (ej: "PSE", "Pago", "Compra Nequi")
+ * y por tanto puede ser enriquecido por un correo de confirmación que llega segundos después.
+ */
+function esComercioGenericoBancario(comercio) {
+  if (!comercio) return true;
+  const c = String(comercio).trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (c.length <= 3 && c !== "d1" && c !== "ara" && c !== "kfc" && c !== "wom" && c !== "epm" && c !== "etb") {
+    return true;
+  }
+  const genericos = [
+    "pse", "pago", "pago pse", "pago exitoso", "pago por pse", "compra",
+    "compra nequi", "compra bancolombia", "compra daviplata", "compra davivienda",
+    "compra nu bank", "compra nu", "compra bbva", "compra banco",
+    "transferencia", "transferencia enviada", "envio nequi", "transaccion",
+    "transaccion aprobada", "comercio", "pago aprobado"
+  ];
+  return genericos.includes(c) || /^compra\s+(?:en\s+)?(?:nequi|bancolombia|daviplata|davivienda|nu|bbva|banco)/i.test(c);
+}
+window.esComercioGenericoBancario = esComercioGenericoBancario;
+
+/**
+ * Normalizador de Comercios Bancarios (`normalizarComercioBancario`):
+ * Limpia códigos basura de datáfonos (ej. "COMPRA EN *DLOCAL*SPOTIFY BOGOTA CO" -> "Spotify",
+ * "KOBA COLOMBIA S A S" -> "Tiendas D1", "JERONIMO MARTINS" -> "Tiendas Ara",
+ * "UBER *TRIP HELP.UBER" -> "Uber", "DL *RAPPI" -> "Rappi",
+ * "COMCEL / CLARO" -> "Claro", "COLOMBIA TELECOM / MOVISTAR" -> "Movistar")
+ * y asigna automáticamente la categoría correcta (Suscripciones, Mercado, Transporte, Comida, Servicios).
+ */
+function normalizarComercioBancario(comercioRaw, textoCompleto = "", infoBancoNombre = "") {
+  let raw = String(comercioRaw || "").trim();
+  const combinado = `${raw} ${textoCompleto || ""}`.toUpperCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  // 1. Limpiar prefijos y sufijos basura de datáfonos / pasarelas POS
+  let limpio = raw
+    .replace(/^(?:COMPRA\s+EN|PAGO\s+EN|PAGASTE\s+EN|COMPRASTE\s+EN|CARGO\s+EN)\s+/i, "")
+    .replace(/\*?DLOCAL\*?/gi, " ")
+    .replace(/\bDL\s*\*\s*/gi, " ")
+    .replace(/\b(?:PAYU|WOMPI|BOLD|REDEBAN|CREDIBANCO|MERCADOPAGO|MP|STRIPE|EBANX|PPRO)\s*\*\s*/gi, " ")
+    .replace(/\b(?:BOGOTA|MEDELLIN|CALI|BARRANQUILLA|CARTAGENA|BUCARAMANGA|PEREIRA|MANIZALES|SANTA\s+MARTA|IBAGUE|CUCUTA|VILLAVICENCIO|PASTO|MONTERIA|ARMENIA|NEIVA|POPAYAN|SINCELEJO|VALLEDUPAR|TUNJA|RIOHACHA)(?:\s+D\.?C\.?)?(?:\s+CO(?:L)?)?\s*$/gi, "")
+    .replace(/\b(?:S\s*A\s*S|S\.A\.S\.?|S\.A\.?|LTDA\.?|BIC)\b/gi, "")
+    .replace(/\bCO\s*$/i, "")
+    .replace(/[\*\_\#]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // 2. Diccionario de Reglas de Normalización de Marcas y Categorías
+  const REGLAS_NORMALIZACION = [
+    // Suscripciones
+    { regex: /SPOTIFY/, comercio: "Spotify", categoria: "Suscripciones" },
+    { regex: /NETFLIX/, comercio: "Netflix", categoria: "Suscripciones" },
+    { regex: /YOUTUBE|GOOGLE\s*\*?\s*YOUTUBE/, comercio: "YouTube Premium", categoria: "Suscripciones" },
+    { regex: /OPENAI|CHATGPT/, comercio: "ChatGPT", categoria: "Suscripciones" },
+    { regex: /DISNEY\s*PLUS|DISNEY\+|\bDISNEY\b/, comercio: "Disney+", categoria: "Suscripciones" },
+    { regex: /HBO\s*MAX|\bHBO\b|\bMAX\.COM\b/, comercio: "Max (HBO)", categoria: "Suscripciones" },
+    { regex: /AMAZON\s*PRIME|PRIME\s*VIDEO/, comercio: "Amazon Prime", categoria: "Suscripciones" },
+    { regex: /APPLE\.COM\/BILL|ICLOUD|APPLE\s*SERVICES/, comercio: "Apple / iCloud", categoria: "Suscripciones" },
+    { regex: /CANVA/, comercio: "Canva", categoria: "Suscripciones" },
+    { regex: /CRUNCHYROLL/, comercio: "Crunchyroll", categoria: "Suscripciones" },
+    { regex: /PARAMOUNT/, comercio: "Paramount+", categoria: "Suscripciones" },
+    { regex: /MICROSOFT\s*\*?\s*365|XBOX\s*GAME\s*PASS/, comercio: "Microsoft / Xbox", categoria: "Suscripciones" },
+    { regex: /PLAYSTATION\s*NETWORK|SONY\s*PLAYSTATION/, comercio: "PlayStation", categoria: "Suscripciones" },
+
+    // Mercado y Supermercados
+    { regex: /KOBA\s*COLOMBIA|TIENDAS\s*D1|\bKOBA\b|\bD1\b/, comercio: "Tiendas D1", categoria: "Mercado" },
+    { regex: /JERONIMO\s*MARTINS|TIENDAS\s*ARA|\bARA\b/, comercio: "Tiendas Ara", categoria: "Mercado" },
+    { regex: /ALMACENES\s*EXITO|GRUPO\s*EXITO|\bEXITO\b/, comercio: "Éxito", categoria: "Mercado" },
+    { regex: /SUPERTIENDAS.*OLIMPICA|\bOLIMPICA\b/, comercio: "Olímpica", categoria: "Mercado" },
+    { regex: /\bCARULLA\b/, comercio: "Carulla", categoria: "Mercado" },
+    { regex: /CENCOSUD|\bJUMBO\b/, comercio: "Jumbo", categoria: "Mercado" },
+    { regex: /ALKOSTO|ALKOMPRAR|CORBETA/, comercio: "Alkosto", categoria: "Mercado" },
+    { regex: /MAKRO\b/, comercio: "Makro", categoria: "Mercado" },
+    { regex: /PRICESMART/, comercio: "PriceSmart", categoria: "Mercado" },
+    { regex: /\bOXXO\b/, comercio: "Oxxo", categoria: "Mercado" },
+
+    // Comida / Delivery / Restaurantes
+    { regex: /UBER\s*\*?\s*EATS|HELP\.UBER.*EATS/, comercio: "Uber Eats", categoria: "Comida" },
+    { regex: /\bRAPPI\b|DL\s*\*?\s*RAPPI/, comercio: "Rappi", categoria: "Comida" },
+    { regex: /DIDI\s*FOOD/, comercio: "DiDi Food", categoria: "Comida" },
+    { regex: /CREPES\s*(?:&|Y|AND)\s*WAFFLES/, comercio: "Crepes & Waffles", categoria: "Comida" },
+    { regex: /JUAN\s*VALDEZ|PROCACOL/, comercio: "Juan Valdez", categoria: "Comida" },
+    { regex: /EL\s*CORRAL|\bIRCC\b/, comercio: "El Corral", categoria: "Comida" },
+    { regex: /ARCOS\s*DORADOS|MCDONALD/, comercio: "McDonald's", categoria: "Comida" },
+    { regex: /\bKFC\b|KENTUCKY\s*FRIED/, comercio: "KFC", categoria: "Comida" },
+    { regex: /STARBUCKS/, comercio: "Starbucks", categoria: "Comida" },
+    { regex: /FRISBY/, comercio: "Frisby", categoria: "Comida" },
+    { regex: /DOMINO'?S|DOMINOS/, comercio: "Domino's Pizza", categoria: "Comida" },
+    { regex: /TOSTAO|BBI\s*COLOMBIA/, comercio: "Tostao'", categoria: "Comida" },
+
+    // Transporte y Combustible
+    { regex: /UBER\s*\*?\s*TRIP|HELP\.UBER|\bUBER\b/, comercio: "Uber", categoria: "Transporte" },
+    { regex: /\bDIDI\b/, comercio: "DiDi", categoria: "Transporte" },
+    { regex: /\bCABIFY\b/, comercio: "Cabify", categoria: "Transporte" },
+    { regex: /\bINDRIVE\b/, comercio: "inDrive", categoria: "Transporte" },
+    { regex: /ORGANIZACION\s*TERPEL|\bTERPEL\b|EDS\s*TERPEL/, comercio: "Terpel", categoria: "Transporte" },
+    { regex: /\bPRIMAX\b|EDS\s*PRIMAX/, comercio: "Primax", categoria: "Transporte" },
+    { regex: /\bTEXACO\b|EDS\s*TEXACO/, comercio: "Texaco", categoria: "Transporte" },
+    { regex: /\bBIOMAX\b|EDS\s*BIOMAX/, comercio: "Biomax", categoria: "Transporte" },
+    { regex: /FLYPASS|GOPASS|PEAJE/, comercio: "Peaje / Flypass", categoria: "Transporte" },
+
+    // Servicios Públicos y Telecomunicaciones
+    { regex: /COMCEL|\bCLARO\b|MI\s*CLARO/, comercio: "Claro", categoria: "Servicios" },
+    { regex: /COLOMBIA\s*TELECOM|TELEFONICA|\bMOVISTAR\b/, comercio: "Movistar", categoria: "Servicios" },
+    { regex: /\bTIGO\b|UNE\s*EPM/, comercio: "Tigo", categoria: "Servicios" },
+    { regex: /\bWOM\b/, comercio: "WOM", categoria: "Servicios" },
+    { regex: /\bETB\b/, comercio: "ETB", categoria: "Servicios" },
+    { regex: /ENEL|CODENSA/, comercio: "Enel Codensa", categoria: "Servicios" },
+    { regex: /\bEPM\b|EMPRESAS\s*PUBLICAS/, comercio: "EPM", categoria: "Servicios" },
+    { regex: /\bVANTI\b|GAS\s*NATURAL/, comercio: "Vanti", categoria: "Servicios" },
+    { regex: /AIR-?E\b|AFINIA\b|CELSIA\b|TRIPLE\s*A\b|ACUEDUCTO/, comercio: null, categoria: "Servicios" }
+  ];
+
+  const fuenteRegla = `${limpio} ${raw}`.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (const regla of REGLAS_NORMALIZACION) {
+    if (regla.regex.test(fuenteRegla) || (esComercioGenericoBancario(limpio) && regla.regex.test(combinado))) {
+      const esRecarga = /RECARGA/i.test(combinado) && regla.categoria === "Servicios";
+      const esPagoServicio = /(?:COMPROBANTE\s+DE\s+PAGO|FACTURA|PAGASTE|LISTO\s+TU\s+PAGO)/i.test(combinado) &&
+        (regla.comercio === "Movistar" || regla.comercio === "Claro" || regla.comercio === "Tigo" || regla.comercio === "WOM" || regla.comercio === "ETB");
+      let nombreFinal = regla.comercio || limpio || raw;
+      if (esRecarga && regla.comercio) {
+        nombreFinal = `Recarga ${regla.comercio}`;
+      } else if (esPagoServicio && regla.comercio && !/^Pago\s+/i.test(nombreFinal)) {
+        nombreFinal = `Pago ${regla.comercio}`;
+      }
+      return {
+        comercio: nombreFinal,
+        categoria: regla.categoria,
+        toString() { return this.comercio; }
+      };
+    }
+  }
+
+  // Formatear limpio si quedó en mayúsculas puras largas
+  if (limpio && limpio.length > 3 && limpio === limpio.toUpperCase() && !/^(?:PSE|D1|KFC|WOM|EPM|ETB|BBVA)$/.test(limpio)) {
+    limpio = limpio.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+  }
+
+  return {
+    comercio: limpio || raw || (infoBancoNombre ? `Compra ${infoBancoNombre}` : "Compra"),
+    categoria: null,
+    toString() { return this.comercio; }
+  };
+}
+window.normalizarComercioBancario = normalizarComercioBancario;
+
+/**
+ * Deduplicación Inteligente Cruzada (App Bancaria + Correo de Confirmación):
+ * Ventana temporal de 90 segundos por mismo monto exacto:
+ * Si la app bancaria (ej. Nequi) reporta un pago de $10.000 (con comercio genérico "PSE" o "Pago")
+ * y segundos después entra el correo de Gmail ("Comprobante de Pago Movistar ... Pagaste con Nequi $10.000"),
+ * en lugar de crear un segundo gasto duplicado, fusiona/actualiza la descripción del gasto recién creado
+ * con el comercio más específico ("Pago Movistar") o ignora el duplicado.
+ */
+function fusionarOIgnorarDuplicado90Segundos(parsedItem, timestamp = Date.now()) {
+  if (!parsedItem || !parsedItem.monto || parsedItem.monto <= 0) return null;
+  const now = timestamp || Date.now();
+  const ventana90s = 90 * 1000; // 90 segundos exactos
+  const monto = Number(parsedItem.monto);
+  const nuevoComercio = (parsedItem.comercio || "").trim();
+  const nuevoEsEspecifico = !esComercioGenericoBancario(nuevoComercio);
+
+  if (typeof gastos !== "undefined" && Array.isArray(gastos)) {
+    for (let i = 0; i < gastos.length; i++) {
+      const g = gastos[i];
+      if (!g || !g.fecha) continue;
+      const gTime = new Date(g.fecha).getTime();
+      if (isNaN(gTime)) continue;
+      const diff = Math.abs(now - gTime);
+      if (diff <= ventana90s && Math.abs(Number(g.monto) - monto) < 1) {
+        // Encontrado gasto con mismo monto exacto dentro de la ventana de 90 segundos
+        const notaActual = String(g.nota || "").replace(/\s*\(\*\d{4}\).*$/, "").trim();
+        const actualEsGenerico = esComercioGenericoBancario(notaActual);
+
+        if (actualEsGenerico && nuevoEsEspecifico) {
+          // FUSIONAR / ACTUALIZAR la descripción y categoría del gasto recién creado con el comercio específico
+          g.nota = `${nuevoComercio}${parsedItem.tarjeta ? " (" + parsedItem.tarjeta + ")" : ""}${parsedItem.notaExtra ? " " + parsedItem.notaExtra : ""}`;
+          if (parsedItem.categoria && parsedItem.categoria !== "Otros") {
+            g.categoria = parsedItem.categoria;
+          }
+
+          // Actualizar también en el historial del radar
+          try {
+            const keyHist = typeof claveP === "function" ? claveP("notif_historial") : "novyra_notif_historial";
+            const hist = JSON.parse(localStorage.getItem(keyHist) || "[]");
+            const hMatch = hist.find(h => Math.abs((Number(h.monto) || 0) - monto) < 1 && Math.abs(new Date(h.fecha || 0).getTime() - gTime) <= ventana90s);
+            if (hMatch) {
+              hMatch.comercio = nuevoComercio;
+              if (parsedItem.categoria && parsedItem.categoria !== "Otros") {
+                hMatch.categoria = parsedItem.categoria;
+              }
+              localStorage.setItem(keyHist, JSON.stringify(hist));
+            }
+          } catch (eH) {}
+
+          if (typeof guardarDatosPerfil === "function") guardarDatosPerfil();
+          else if (typeof guardar === "function") guardar();
+          if (typeof mostrar === "function") mostrar();
+          if (typeof actualizarResumen === "function") actualizarResumen();
+          if (typeof renderGastos === "function") renderGastos();
+          if (typeof actualizarListaModalBandeja === "function") actualizarListaModalBandeja();
+
+          if (typeof toast === "function") {
+            toast(`Comercio detallado actualizado: ${nuevoComercio}`, "info");
+          }
+          console.log(`🔄 [Deduplicación Cruzada 90s] Gasto fusionado con comercio específico: "${notaActual}" -> "${nuevoComercio}"`);
+          return { accion: "fusionado", gasto: g };
+        }
+
+        console.log(`🛡️ [Deduplicación Cruzada 90s] Duplicado de mismo monto ($${monto}) en <90s ignorado.`);
+        return { accion: "ignorado", gasto: g };
+      }
+    }
+  }
+  return null;
+}
+window.fusionarOIgnorarDuplicado90Segundos = fusionarOIgnorarDuplicado90Segundos;
 
 function esDuplicadoReciente15Min(monto, cus, timestamp = Date.now()) {
   if (!monto && !cus) return false;
@@ -80,11 +299,12 @@ function esDuplicadoReciente15Min(monto, cus, timestamp = Date.now()) {
   return false;
 }
 
-function registrarTransaccionReciente15Min(monto, cus, timestamp = Date.now()) {
+function registrarTransaccionReciente15Min(monto, cus, timestamp = Date.now(), comercio = "") {
   _txRecientes15Min.push({
     monto: Number(monto) || 0,
     cus: (cus || "").trim().toLowerCase(),
-    timestamp: timestamp || Date.now()
+    timestamp: timestamp || Date.now(),
+    comercio: comercio || ""
   });
 }
 
@@ -771,26 +991,42 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
     cus = matchCus[1].trim().toLowerCase();
   }
 
+  // 5c. Normalizador Inteligente de Comercios Bancarios y Datáfonos
+  let categoriaNormalizada = null;
+  if (!esEnvioNequiSinMonto && tipoTransaccion !== "reverso") {
+    const normRes = normalizarComercioBancario(comercio, fullText, infoBanco.nombre);
+    if (normRes && normRes.comercio) {
+      comercio = normRes.comercio;
+    }
+    if (normRes && normRes.categoria) {
+      categoriaNormalizada = normRes.categoria;
+    }
+  }
+
   // 6. Categoría Semántica y B2B
-  let categoriaSugerida = (tipoTransaccion === "venta") ? "Ventas" : "Otros";
+  let categoriaSugerida = categoriaNormalizada || ((tipoTransaccion === "venta") ? "Ventas" : "Otros");
   const textoParaCat = (comercio + " " + fullText).toLowerCase();
 
   const DICCIONARIO_CATEGORIAS_NOTIF = {
     Ventas: ["bold", "wompi", "datafono", "datáfono", "venta", "cliente", "factura", "point", "pos", "treinta", "sumup", "cobro"],
-    Comida: ["comida", "alimentos", "alimentacion", "supermercado", "mercado", "restaurante", "exito", "éxito", "jumbo", "olimpica", "olímpica", "d1", "ara", "oxxo", "carulla", "almuerzo", "cena", "mcdonalds", "kfc", "dominos", "rappi", "ifood", "uber eats", "starbucks", "juan valdez", "burger", "pizzeria", "crepes", "helado", "panaderia"],
-    Transporte: ["transporte", "gasolina", "combustible", "terpel", "primax", "texaco", "esso", "uber", "didi", "cabify", "indrive", "taxi", "peaje", "metro", "bus", "parqueadero", "estacionamiento", "fuel", "gas"],
-    Servicios: ["servicios", "luz", "agua", "gas", "enel", "epm", "vanti", "claro", "tigo", "movistar", "wom", "internet", "celular", "streaming", "netflix", "spotify", "hbo", "disney", "prime", "apple.com", "google", "utilities", "bills", "chatgpt"],
-    Ocio: ["ocio", "entretenimiento", "cine", "cinecolombia", "cinemark", "procinal", "bar", "discoteca", "licores", "juegos", "playstation", "xbox", "steam", "viajes", "avianca", "latam", "despegar", "booking", "airbnb", "mercado libre"],
+    Suscripciones: ["spotify", "netflix", "youtube", "chatgpt", "openai", "disney", "hbo", "max.com", "amazon prime", "prime video", "apple.com/bill", "icloud", "canva", "crunchyroll", "xbox", "playstation"],
+    Mercado: ["tiendas d1", "koba", "tiendas ara", "jeronimo martins", "almacenes exito", "éxito", "exito", "olimpica", "olímpica", "carulla", "jumbo", "cencosud", "alkosto", "makro", "pricesmart", "supermercado", "mercado", "oxxo"],
+    Comida: ["comida", "alimentos", "alimentacion", "restaurante", "almuerzo", "cena", "mcdonalds", "kfc", "dominos", "rappi", "ifood", "uber eats", "didi food", "starbucks", "juan valdez", "burger", "pizzeria", "crepes", "el corral", "frisby", "helado", "panaderia", "tostao"],
+    Transporte: ["transporte", "gasolina", "combustible", "terpel", "primax", "texaco", "biomax", "esso", "uber", "didi", "cabify", "indrive", "taxi", "peaje", "flypass", "metro", "bus", "parqueadero", "estacionamiento", "fuel", "gas"],
+    Servicios: ["servicios", "luz", "agua", "gas", "enel", "codensa", "epm", "vanti", "claro", "comcel", "tigo", "movistar", "colombia telecom", "wom", "etb", "internet", "celular", "streaming", "utilities", "bills"],
+    Ocio: ["ocio", "entretenimiento", "cine", "cinecolombia", "cinemark", "procinal", "bar", "discoteca", "licores", "juegos", "steam", "viajes", "avianca", "latam", "despegar", "booking", "airbnb", "mercado libre"],
     Salud: ["salud", "farmacia", "drogueria", "cruz verde", "farmatodo", "pasteur", "medico", "droguera", "san vicente", "colsanitas", "sura", "gym", "smart fit", "bodytech", "fitness"],
     Educacion: ["educacion", "universidad", "colegio", "cursos", "platzi", "udemy", "coursera", "libros", "panamericana", "libreria"],
     Hogar: ["hogar", "homecenter", "easy", "arriendo", "alquiler", "renta", "ikea", "sodimac", "mantenimiento", "reparaciones"],
     Ropa: ["ropa", "zara", "stradivarius", "bershka", "h&m", "arturo calle", "tennis", "falabella", "mattelsa", "koaj", "calzado", "zapatos"]
   };
 
-  for (const [catName, keywords] of Object.entries(DICCIONARIO_CATEGORIAS_NOTIF)) {
-    if (keywords.some(kw => textoParaCat.includes(kw))) {
-      categoriaSugerida = catName;
-      break;
+  if (!categoriaNormalizada) {
+    for (const [catName, keywords] of Object.entries(DICCIONARIO_CATEGORIAS_NOTIF)) {
+      if (keywords.some(kw => textoParaCat.includes(kw))) {
+        categoriaSugerida = catName;
+        break;
+      }
     }
   }
 
@@ -837,8 +1073,19 @@ window.recibirNotificacionBancariaNativa = function (payload, esPrueba = false) 
     }
 
     if (!esPrueba) {
-      // 1. Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto y CUS
       const itemTimestamp = parsedItem.fecha ? new Date(parsedItem.fecha).getTime() : Date.now();
+
+      // 0. Deduplicación Inteligente Cruzada en ventana temporal de 90 segundos (App Bancaria + Correo de Confirmación)
+      const resultadoFusion90s = fusionarOIgnorarDuplicado90Segundos(parsedItem, itemTimestamp);
+      if (resultadoFusion90s) {
+        if (rawId) {
+          marcarIdNotificacionProcesado(rawId);
+          confirmarHandshakeAndroid(rawId);
+        }
+        return;
+      }
+
+      // 1. Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto y CUS
       if (esDuplicadoReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp)) {
         console.log("🛡️ [Deduplicación 15 Min] Notificación duplicada por monto/CUS omitida:", parsedItem.monto, parsedItem.cus);
         if (rawId) {
@@ -847,7 +1094,7 @@ window.recibirNotificacionBancariaNativa = function (payload, esPrueba = false) 
         }
         return;
       }
-      registrarTransaccionReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp);
+      registrarTransaccionReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp, parsedItem.comercio);
 
       // 2. Deduplicación en ventana de tiempo de 10 min por firma
       const fMin = Math.floor(Date.now() / (10 * 60 * 1000));
@@ -1023,15 +1270,24 @@ window.recibirLoteNotificacionesBancariasNativas = function (lote) {
         parsedItem.id = rawId;
       }
 
-      // Guárdala SIEMPRE en el array persistente de Historial Capturado en localStorage
-      guardarNotificacionHistorial(parsedItem);
-
       const yaProcesado = rawId && esIdNotificacionYaProcesado(rawId);
       const fStr = parsedItem.fecha ? new Date(parsedItem.fecha).toDateString() : new Date().toDateString();
       const firma = `${parsedItem.entidad}_${parsedItem.tipo}_${parsedItem.monto}_${parsedItem.comercio.slice(0, 15)}_${fStr}`;
+      const itemTimestamp = parsedItem.fecha ? new Date(parsedItem.fecha).getTime() : Date.now();
+
+      // 0. Deduplicación Inteligente Cruzada en ventana temporal de 90 segundos
+      const resultadoFusion90s = fusionarOIgnorarDuplicado90Segundos(parsedItem, itemTimestamp);
+      if (resultadoFusion90s) {
+        if (rawId) marcarIdNotificacionProcesado(rawId);
+        const idFinal = parsedItem.id || rawId;
+        if (idFinal && !idsConfirmados.includes(idFinal)) idsConfirmados.push(idFinal);
+        return;
+      }
+
+      // Guárdala en el array persistente de Historial Capturado en localStorage
+      guardarNotificacionHistorial(parsedItem);
 
       // Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto y CUS
-      const itemTimestamp = parsedItem.fecha ? new Date(parsedItem.fecha).getTime() : Date.now();
       const esDuplicado15 = esDuplicadoReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp);
       if (esDuplicado15) {
         console.log("🛡️ [Deduplicación 15 Min] Lote omitió transacción duplicada por monto/CUS:", parsedItem.monto, parsedItem.cus);
@@ -1040,7 +1296,7 @@ window.recibirLoteNotificacionesBancariasNativas = function (lote) {
         if (idFinal && !idsConfirmados.includes(idFinal)) idsConfirmados.push(idFinal);
         return;
       }
-      registrarTransaccionReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp);
+      registrarTransaccionReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp, parsedItem.comercio);
 
       if (parsedItem.sinMonto || parsedItem.tipo === "envio_nequi_sin_monto" || parsedItem.monto <= 0) {
         if (!yaProcesado) {
@@ -1328,78 +1584,96 @@ function obtenerHistorialNotificaciones() {
 function actualizarListaModalBandeja() {
   const cont = document.getElementById("bandejaNotifItemsList");
   const countEl = document.getElementById("bandejaNotifContador");
+  const statCountEl = document.getElementById("radarStatGastosCount");
+  const statMontoEl = document.getElementById("radarStatGastosMonto");
   if (!cont) return;
 
   const historial = obtenerHistorialNotificaciones();
-  const fmt = typeof fmtMoneda === "function" ? fmtMoneda : (v) => `$${v.toLocaleString()}`;
+  const fmt = typeof fmtMoneda === "function" ? fmtMoneda : (v) => `$${Number(v || 0).toLocaleString()}`;
   const esEn = (typeof idioma !== "undefined" && idioma === "en");
+  const iconFn = typeof window.svgIcon === "function"
+    ? window.svgIcon
+    : () => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
 
   if (countEl) countEl.innerText = `(${historial.length})`;
 
+  const totalAtrapados = historial.filter(h => (Number(h.monto) || 0) > 0 && h.tipo !== "declinada").length;
+  const sumaAtrapados = historial.reduce((acc, h) => {
+    if (h && h.tipo !== "declinada" && h.tipo !== "reverso" && (Number(h.monto) || 0) > 0) {
+      return acc + (Number(h.monto) || 0);
+    }
+    return acc;
+  }, 0);
+  if (statCountEl) statCountEl.innerText = String(totalAtrapados);
+  if (statMontoEl) statMontoEl.innerText = fmt(sumaAtrapados);
+
   if (!historial.length) {
     cont.innerHTML = `
-      <div style="padding:24px;text-align:center;color:var(--muted);font-size:12px;background:rgba(255,255,255,0.01);border-radius:14px;border:1px dashed rgba(255,255,255,0.08);">
-        ${esEn ? 'No bank notifications captured yet. When you make purchases, sales, or transfers, they will appear here instantly.' : 'Aún no hay notificaciones bancarias registradas. Cuando realices compras, ventas en datáfonos o transferencias, aparecerán aquí al instante.'}
+      <div style="padding:24px 18px;text-align:center;color:#94a3b8;font-size:12px;background:#111722;border-radius:14px;border:1px dashed #1e293b;">
+        <div style="color:#64748b;margin-bottom:8px;display:flex;justify-content:center;">${iconFn("radar", 24)}</div>
+        ${esEn ? 'No bank notifications captured yet. When you make purchases, sales, or transfers, they will appear here instantly.' : 'Aún no hay notificaciones bancarias registradas. Cuando realices compras, pagos por PSE o transferencias, aparecerán aquí al instante.'}
       </div>
     `;
     return;
   }
 
   cont.innerHTML = historial.map((n) => {
-    const fFmt = new Date(n.fecha || Date.now()).toLocaleDateString(esEn ? 'en-US' : 'es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    let badgeColor = "rgba(34,197,94,0.15)";
-    let badgeTxt = esEn ? "Auto-logged ⚡" : "Auto-registrado ⚡";
-    let badgeTxtColor = "var(--verde)";
+    const fFmt = new Date(n.fecha || Date.now()).toLocaleDateString(esEn ? "en-US" : "es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    let badgeColor = "rgba(16,185,129,0.14)";
+    let badgeTxt = esEn ? "Auto-logged" : "Auto-registrado";
+    let badgeTxtColor = "#10b981";
     const esSinMonto = (n.sinMonto === true || n.tipo === "envio_nequi_sin_monto" || (n.monto === 0 && (n.entidad === "Nequi" || (n.comercio && n.comercio.toLowerCase().includes("nequi")))));
 
     if (esSinMonto || n.estado === "pendiente") {
-      badgeColor = "rgba(236,72,153,0.18)";
-      badgeTxt = esEn ? "Pending amount ✏️" : "Pendiente de monto ✏️";
+      badgeColor = "rgba(236,72,153,0.16)";
+      badgeTxt = esEn ? "Pending amount" : "Pendiente monto";
       badgeTxtColor = "#ec4899";
     } else if (n.tipo === "declinada") {
       badgeColor = "rgba(239,68,68,0.15)";
-      badgeTxt = esEn ? "Declined ✕" : "Declinada ✕";
+      badgeTxt = esEn ? "Declined" : "Declinada";
       badgeTxtColor = "#ef4444";
     } else if (n.tipo === "reverso") {
       badgeColor = "rgba(56,189,248,0.15)";
-      badgeTxt = esEn ? "Reversed 🔄" : "Reversado 🔄";
+      badgeTxt = esEn ? "Reversed" : "Reversado";
       badgeTxtColor = "#38bdf8";
     } else if (n.tipo === "transfiya_pendiente") {
       badgeColor = "rgba(245,158,11,0.15)";
-      badgeTxt = esEn ? "Pending 12h ⚡" : "Pendiente 12h ⚡";
+      badgeTxt = esEn ? "Pending 12h" : "Pendiente 12h";
       badgeTxtColor = "#f59e0b";
     } else if (n.tipo === "venta") {
       badgeColor = "rgba(168,85,247,0.15)";
-      badgeTxt = esEn ? "B2B Sale 🏪" : "Venta B2B 🏪";
+      badgeTxt = esEn ? "B2B Sale" : "Venta B2B";
       badgeTxtColor = "#c084fc";
     }
 
+    const colorEntidad = n.colorBanco || "#10b981";
+
     return `
-      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;animation:slideUp 0.2s ease;">
-        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-          <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
-            ${n.iconoBanco || '🏦'}
+      <div class="radar-notif-item" style="background:#111722;border:1px solid #1e293b;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;animation:slideUp 0.2s ease;">
+        <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;">
+          <div style="width:36px;height:36px;border-radius:10px;background:#0b0f17;border:1px solid #1e293b;color:${colorEntidad};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            ${iconFn("bank", 17)}
           </div>
           <div style="min-width:0;flex:1;">
-            <div style="font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              ${n.comercio}
+            <div style="font-size:13px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(n.comercio)}
             </div>
-            <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">
-              ${n.entidad} • ${fFmt} • <span style="color:var(--verde);">${n.categoria}</span>${n.notaExtra ? ` • <span style="color:#38bdf8;font-weight:700;">${n.notaExtra}</span>` : ''}
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+              ${escapeHtml(n.entidad)} · ${fFmt} · <span style="color:#10b981;font-weight:600;">${escapeHtml(n.categoria)}</span>${n.notaExtra ? ` · <span style="color:#38bdf8;font-weight:600;">${escapeHtml(n.notaExtra)}</span>` : ""}
             </div>
-            ${n.mensajeEspecial ? `<div style="font-size:10px;color:${badgeTxtColor};margin-top:3px;font-weight:700;">${n.mensajeEspecial}</div>` : ''}
+            ${n.mensajeEspecial ? `<div style="font-size:10px;color:${badgeTxtColor};margin-top:3px;font-weight:600;">${escapeHtml(n.mensajeEspecial.replace(/^[^\wÁÉÍÓÚáéíóú¡¿]+/, ""))}</div>` : ""}
           </div>
         </div>
 
         <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
           ${esSinMonto ? `
             <span style="font-size:10px;padding:2px 7px;border-radius:6px;background:${badgeColor};color:${badgeTxtColor};font-weight:700;">${badgeTxt}</span>
-            <button onclick="abrirModalCompletarMontoNequi('${escapeHtml(n.id)}')" style="margin:0;padding:5px 9px;font-size:11px;font-weight:800;border-radius:8px;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(236,72,153,0.3);">
-              💜 ${esEn ? 'Enter amount' : 'Ingresar monto'}
+            <button onclick="abrirModalCompletarMontoNequi('${escapeHtml(n.id)}')" style="margin:0;padding:5px 10px;font-size:11px;font-weight:700;border-radius:8px;background:rgba(236,72,153,0.16);border:1px solid rgba(236,72,153,0.4);color:#f472b6;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+              ${esEn ? "Enter amount" : "Ingresar monto"}
             </button>
           ` : `
-            <div style="font-size:14px;font-weight:900;color:#fff;">${fmt(n.monto)}</div>
-            <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:${badgeColor};color:${badgeTxtColor};font-weight:700;">${badgeTxt}</span>
+            <div style="font-size:14px;font-weight:800;color:#f8fafc;font-variant-numeric:tabular-nums;">${fmt(n.monto)}</div>
+            <span style="font-size:10px;padding:2px 7px;border-radius:6px;background:${badgeColor};color:${badgeTxtColor};font-weight:700;">${badgeTxt}</span>
           `}
         </div>
       </div>
@@ -1426,7 +1700,7 @@ window.ejecutarEscaneoManualNotificaciones = function () {
       window.sincronizarColaNotificacionesNativas();
     }
     if (typeof toast === "function") {
-      toast("Barra de estado escaneada 📡", "info");
+      toast("Barra de estado escaneada", "info");
     }
     setTimeout(() => {
       if (typeof abrirBandejaNotificacionesBancarias === "function") {
@@ -1445,7 +1719,7 @@ window.cerrarModalNotifHistorial = function () {
   if (m2) m2.style.display = "none";
 };
 
-// ── Bandeja de Entrada & Diagnóstico de Notificaciones en Vivo ─────────
+// ── Bandeja de Entrada & Diagnóstico de Notificaciones en Vivo (Stealth Obsidian) ─────────
 function abrirBandejaNotificacionesBancarias() {
   try {
     if (typeof window.sincronizarColaNotificacionesNativas === "function") {
@@ -1460,7 +1734,7 @@ function abrirBandejaNotificacionesBancarias() {
     const div = document.createElement("div");
     div.id = "modalNotifHistorial";
     div.className = "modal-overlay";
-    div.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);z-index:999999;display:none;align-items:center;justify-content:center;padding:16px;";
+    div.style.cssText = "position:fixed;inset:0;background:rgba(4,7,13,0.86);backdrop-filter:blur(12px);z-index:999999;display:none;align-items:center;justify-content:center;padding:16px;";
     document.body.appendChild(div);
     modal = div;
   }
@@ -1492,86 +1766,128 @@ function abrirBandejaNotificacionesBancarias() {
 
   const autoRegistrarActivo = localStorage.getItem("autoNotifBancariasActivo") !== "false";
   const esEn = (typeof idioma !== "undefined" && idioma === "en");
+  const iconFn = typeof window.svgIcon === "function"
+    ? window.svgIcon
+    : () => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
+
+  const historial = obtenerHistorialNotificaciones();
+  const totalAtrapados = historial.filter(h => (Number(h.monto) || 0) > 0 && h.tipo !== "declinada").length;
+  const fmt = typeof fmtMoneda === "function" ? fmtMoneda : (v) => `$${Number(v || 0).toLocaleString()}`;
+  const sumaAtrapados = historial.reduce((acc, h) => {
+    if (h && h.tipo !== "declinada" && h.tipo !== "reverso" && (Number(h.monto) || 0) > 0) {
+      return acc + (Number(h.monto) || 0);
+    }
+    return acc;
+  }, 0);
 
   modal.innerHTML = `
-    <div class="modal-card card" style="max-width:480px;width:100%;background:#0a0e1a;border:1px solid rgba(255,255,255,0.12);border-radius:26px;padding:22px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+    <div class="modal-card card radar-obsidian-modal" style="max-width:480px;width:100%;background:#0b0f17;border:1px solid #1e293b;border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
       
+      <!-- CABECERA STEALTH OBSIDIAN -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">
-            ⚡
+        <div style="display:flex;align-items:center;gap:11px;">
+          <div style="width:38px;height:38px;border-radius:11px;background:#111722;border:1px solid rgba(16,185,129,0.3);color:#10b981;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            ${iconFn("radar", 19)}
           </div>
           <div>
-            <h3 style="margin:0;font-size:16px;font-weight:900;color:#fff;">${esEn ? 'Bank Radar & Notifications' : 'Radar Bancario & Notificaciones'}</h3>
-            <div style="font-size:11px;color:var(--muted);">${esEn ? 'Automatic detection from banks, POS & SMS' : 'Captura automática de bancos, datáfonos y SMS'}</div>
+            <h3 style="margin:0;font-size:15.5px;font-weight:800;color:#f8fafc;letter-spacing:-0.01em;">${esEn ? "Bank Notification Catcher" : "Atrapador Bancario Automático"}</h3>
+            <div style="font-size:11px;color:#94a3b8;">${esEn ? "Zero-Knowledge local capture · Banks, POS & Gmail" : "Captura local Zero-Knowledge · Bancos, PSE y Correo"}</div>
           </div>
         </div>
-        <button onclick="cerrarModalNotifHistorial()" class="btn-sm btn-gris" style="margin:0;width:32px;height:32px;padding:0;border-radius:50%;cursor:pointer;">✕</button>
+        <button onclick="cerrarModalNotifHistorial()" class="btn-sm btn-gris" style="margin:0;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;cursor:pointer;background:#111722;border:1px solid #1e293b;color:#94a3b8;">✕</button>
       </div>
 
-      <!-- TARJETA COMPACTA: ESTADO DEL RADAR EN VIVO -->
-      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px;margin-bottom:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div style="font-size:12.5px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px;">
-            <span>📡</span> ${esEn ? 'Live Radar Status' : 'Estado del Radar en Vivo'}
+      <!-- TARJETA PRINCIPAL DE ESTADO: RADAR ACTIVO EN 2° PLANO + CONTADOR -->
+      <div style="background:#111722;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:11px;font-weight:700;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;display:inline-block;"></span>
+            <span>${esEn ? "Radar Active in Background" : "Radar Activo en 2° Plano"}</span>
           </div>
-          <span style="font-size:11px;color:var(--muted);font-weight:700;">
-            ${esEn ? 'In queue:' : 'En cola:'} <strong style="color:${diag.pendientesEnCola > 0 ? 'var(--verde)' : 'var(--muted)'};">${diag.pendientesEnCola}</strong>
+          <span style="font-size:11px;color:#64748b;font-weight:700;">
+            ${esEn ? "Queue:" : "En cola:"} <strong style="color:${diag.pendientesEnCola > 0 ? "#10b981" : "#94a3b8"};">${diag.pendientesEnCola}</strong>
           </span>
         </div>
 
-        ${!diag.permisoConcedido ? `
+        <!-- MÉTRICAS DE GASTOS ATRAPADOS AUTOMÁTICAMENTE -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="background:#0b0f17;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:700;">${esEn ? "Auto-Caught Expenses" : "Gastos Atrapados"}</div>
+            <div id="radarStatGastosCount" style="font-size:18px;font-weight:800;color:#f8fafc;margin-top:2px;font-variant-numeric:tabular-nums;">${totalAtrapados}</div>
+          </div>
+          <div style="background:#0b0f17;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:700;">${esEn ? "Total Volume" : "Volumen Detectado"}</div>
+            <div id="radarStatGastosMonto" style="font-size:16px;font-weight:800;color:#10b981;margin-top:3px;font-variant-numeric:tabular-nums;">${fmt(sumaAtrapados)}</div>
+          </div>
+        </div>
+
+        <!-- BANCOS COMPATIBLES -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;font-weight:700;margin-bottom:6px;">${esEn ? "Compatible Banks & Wallets" : "Bancos y Comprobantes Compatibles"}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Nequi</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Bancolombia</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">DaviPlata</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Nu Colombia</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">BBVA</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">PSE · Gmail/Outlook</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#10b981;font-weight:700;">+20</span>
+          </div>
+        </div>
+
+        ${!diag.permisoConcedido && window.Android ? `
           <button onclick="if(typeof solicitarPermisoLectorNotificaciones === 'function') solicitarPermisoLectorNotificaciones(); else if(window.Android && window.Android.abrirConfiguracionPermisoNotificaciones) window.Android.abrirConfiguracionPermisoNotificaciones();"
             class="btn-primary"
-            style="width:100%;background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;font-weight:800;padding:10px 12px;border-radius:12px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px 0;">
-            ${esEn ? '⚠️ Android Permission Needed: Tap to Enable' : '⚠️ Falta Permiso en Android: Toca aquí para activarlo'}
+            style="width:100%;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-weight:700;padding:10px 12px;border-radius:11px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px 0;">
+            ${iconFn("shield", 15)}
+            <span>${esEn ? "Android Permission Needed: Tap to Enable" : "Permiso Android requerido: Toca para activar"}</span>
           </button>
-        ` : (!diag.servicioConectado ? `
-          <button onclick="if(window.Android && window.Android.forzarReconexionListener){ window.Android.forzarReconexionListener(); if(typeof toast==='function') toast(esEn ? 'Reconnecting listener...' : 'Intentando reconectar listener nativo...','info'); setTimeout(abrirBandejaNotificacionesBancarias, 600); }"
+        ` : (!diag.servicioConectado && window.Android ? `
+          <button onclick="if(window.Android && window.Android.forzarReconexionListener){ window.Android.forzarReconexionListener(); if(typeof toast==='function') toast(esEn ? 'Reconnecting listener...' : 'Reconectando listener nativo...','info'); setTimeout(abrirBandejaNotificacionesBancarias, 600); }"
             class="btn-gris"
-            style="width:100%;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);color:#fcd34d;font-weight:800;padding:10px 12px;border-radius:12px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px 0;">
-            ${esEn ? '🔄 Service Standby: Tap to Reconnect' : '🔄 Servicio en espera: Toca para Reconectar'}
+            style="width:100%;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fcd34d;font-weight:700;padding:10px 12px;border-radius:11px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px 0;">
+            ${iconFn("refresh", 15)}
+            <span>${esEn ? "Service Standby: Tap to Reconnect" : "Servicio en espera: Toca para Reconectar"}</span>
           </button>
-        ` : `
-          <div style="background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.35);color:#86efac;font-weight:800;padding:8px 12px;border-radius:12px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;">
-            ${esEn ? '🟢 Radar Active & Listening in Background' : '🟢 Radar Activo y Escuchando en 2º Plano'}
-          </div>
-        `)}
+        ` : "")}
 
         ${diag.permisoConcedido && !diag.bateriaExcluida ? `
           <button onclick="solicitarExclusionBateriaApp()"
             class="btn-primary"
-            style="width:100%;background:linear-gradient(135deg,rgba(34,197,94,0.22),rgba(16,185,129,0.18));border:1px solid rgba(34,197,94,0.45);color:#86efac;font-weight:800;padding:10px 12px;border-radius:12px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px 0;">
-            ${esEn ? '⚡ Optimize Background in 1 Tap (Recommended)' : '⚡ Optimizar 2º Plano en 1 Toque (Recomendado)'}
+            style="width:100%;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-weight:700;padding:10px 12px;border-radius:11px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px 0;">
+            ${iconFn("zap", 15)}
+            <span>${esEn ? "Optimize Background in 1 Tap" : "Optimizar 2° Plano sin restricción de batería"}</span>
           </button>
-        ` : ''}
+        ` : ""}
 
-        <div style="background:rgba(0,0,0,0.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:var(--text2);word-break:break-word;">
-          <span style="color:var(--muted);font-size:10px;display:block;margin-bottom:2px;font-weight:700;">${esEn ? 'Last signal seen by system:' : 'Última señal vista por el sistema:'}</span>
-          <span style="font-family:monospace;font-size:10.5px;color:#cbd5e1;line-height:1.4;">${escapeHtml(diag.ultimaNotifCruda || (esEn ? 'No notifications captured yet' : 'Ninguna notificación capturada aún por el sistema'))}</span>
+        <div style="background:#0b0f17;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:#94a3b8;word-break:break-word;">
+          <span style="color:#64748b;font-size:10px;display:block;margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">${esEn ? "Last signal captured:" : "Última señal procesada:"}</span>
+          <span style="font-family:monospace;font-size:10.5px;color:#cbd5e1;line-height:1.4;">${escapeHtml(diag.ultimaNotifCruda || (esEn ? "Listening in real time..." : "Escuchando notificaciones bancarias en tiempo real..."))}</span>
         </div>
 
+        <!-- BOTÓN LIMPIO DE ESCANEO INMEDIATO CON ICONO VECTORIAL SVG -->
         <button onclick="ejecutarEscaneoManualNotificaciones()"
           class="btn-gris"
-          style="width:100%;margin:0;font-size:11.5px;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#e2e8f0;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
-          ${esEn ? '🔄 Scan status bar now' : '🔄 Escanear barra de estado ahora'}
+          style="width:100%;margin:0;font-size:12px;font-weight:700;padding:10px 14px;border-radius:11px;background:#0b0f17;border:1px solid #1e293b;color:#f8fafc;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <span style="color:#10b981;display:inline-flex;">${iconFn("refresh", 15)}</span>
+          <span>${esEn ? "Scan status bar now" : "Escanear barra de estado ahora"}</span>
         </button>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;">
           <div>
-            <div style="font-size:12px;font-weight:700;color:#fff;">${esEn ? 'Expense Auto-Logging' : 'Auto-Registro de Gastos'}</div>
-            <div style="font-size:10px;color:var(--muted);">${esEn ? 'Save without confirmation popup' : 'Guardar sin confirmación emergente'}</div>
+            <div style="font-size:12px;font-weight:700;color:#f8fafc;">${esEn ? "Instant Expense Auto-Logging" : "Auto-Registro Instantáneo"}</div>
+            <div style="font-size:10.5px;color:#64748b;">${esEn ? "90s smart cross-deduplication active" : "Deduplicación cruzada 90s activa"}</div>
           </div>
-          <button onclick="toggleAutoRegistroNotif()" class="btn-sm ${autoRegistrarActivo ? 'btn-verde' : 'btn-gris'}" style="margin:0;font-size:11px;padding:4px 10px;cursor:pointer;">
-            ${autoRegistrarActivo ? (esEn ? 'Enabled ⚡' : 'Activado ⚡') : (esEn ? 'Manual ✋' : 'Manual ✋')}
+          <button onclick="toggleAutoRegistroNotif()" class="btn-sm ${autoRegistrarActivo ? "btn-verde" : "btn-gris"}" style="margin:0;font-size:11px;padding:5px 12px;min-height:30px;cursor:pointer;">
+            ${autoRegistrarActivo ? (esEn ? "Active" : "Activo") : (esEn ? "Manual" : "Manual")}
           </button>
         </div>
       </div>
 
       <!-- LISTA DE NOTIFICACIONES CAPTURADAS -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:13px;color:#fff;">${esEn ? 'Captured History' : 'Historial Capturado'} <span id="bandejaNotifContador"></span></strong>
-        <button onclick="limpiarHistorialNotificaciones()" class="btn-sm btn-gris" style="margin:0;font-size:10.5px;padding:4px 8px;cursor:pointer;">${esEn ? 'Clear' : 'Vaciar'}</button>
+        <strong style="font-size:12.5px;color:#f8fafc;text-transform:uppercase;letter-spacing:0.05em;">${esEn ? "Captured History" : "Historial Capturado"} <span id="bandejaNotifContador" style="color:#10b981;"></span></strong>
+        <button onclick="limpiarHistorialNotificaciones()" class="btn-sm btn-gris" style="margin:0;font-size:10.5px;padding:4px 10px;min-height:28px;cursor:pointer;background:#111722;border:1px solid #1e293b;">${esEn ? "Clear" : "Vaciar"}</button>
       </div>
 
       <div id="bandejaNotifItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
