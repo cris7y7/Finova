@@ -17,6 +17,19 @@ const BANCOS_SUPPORTED = {
   falabella: { nombre: "Banco Falabella", icono: "💚", color: "#16a34a", pkg: "cl.falabella.bancofalabella" },
   bogota: { nombre: "Banco de Bogotá", icono: "🔵", color: "#0284c7", pkg: "com.bancodebogota.bancamovil" },
   scotiabank: { nombre: "Scotiabank Colpatria", icono: "🔴", color: "#b91c1c", pkg: "com.scotiabank.colpatria" },
+  popular: { nombre: "Banco Popular", icono: "🟢", color: "#15803d", pkg: "com.bancopopular.bancamovil" },
+  avvillas: { nombre: "Banco AV Villas", icono: "🔴", color: "#dc2626", pkg: "com.avvillas.bancamovil" },
+  occidente: { nombre: "Banco de Occidente", icono: "🔵", color: "#1d4ed8", pkg: "com.bancodeoccidente.bancamovil" },
+  cajasocial: { nombre: "Banco Caja Social", icono: "🟦", color: "#0369a1", pkg: "com.bancocajasocial.bancamovil" },
+  dale: { nombre: "dale!", icono: "❤️", color: "#e11d48", pkg: "co.com.dale" },
+  movii: { nombre: "MOVii", icono: "🩷", color: "#db2777", pkg: "com.movii.app" },
+  uala: { nombre: "Ualá", icono: "🔵", color: "#3b82f6", pkg: "ar.com.uala" },
+  pibank: { nombre: "Pibank", icono: "🩵", color: "#0891b2", pkg: "co.pibank.app" },
+  littio: { nombre: "Littio", icono: "🟣", color: "#7c3aed", pkg: "com.littio" },
+  global66: { nombre: "Global66", icono: "🟢", color: "#10b981", pkg: "com.global66" },
+  dolarapp: { nombre: "DolarApp", icono: "💵", color: "#22c55e", pkg: "com.dolarapp" },
+  breb: { nombre: "Bre-B", icono: "⚡", color: "#06b6d4", pkg: "bre-b" },
+  gwallet: { nombre: "Google Wallet", icono: "💳", color: "#38bdf8", pkg: "com.google.android.apps.walletnfcrel" },
   santander: { nombre: "Santander", icono: "🔴", color: "#e11d48", pkg: "com.santander.app" },
   banorte: { nombre: "Banorte", icono: "🔴", color: "#eb0029", pkg: "com.banorte.movil" },
   banamex: { nombre: "Citibanamex", icono: "🔵", color: "#002d72", pkg: "com.banamex.movil" },
@@ -57,12 +70,44 @@ function esComercioGenericoBancario(comercio) {
     "pse", "pago", "pago pse", "pago exitoso", "pago por pse", "compra",
     "compra nequi", "compra bancolombia", "compra daviplata", "compra davivienda",
     "compra nu bank", "compra nu", "compra bbva", "compra banco",
-    "transferencia", "transferencia enviada", "envio nequi", "transaccion",
-    "transaccion aprobada", "comercio", "pago aprobado"
+    "compra google wallet", "google wallet", "billetera de google", "google pay",
+    "compra dale!", "compra movii", "compra uala", "compra lulo bank", "compra rappipay",
+    "transferencia", "transferencia enviada", "transferencia bre-b", "bre-b", "envio nequi",
+    "transaccion", "transaccion aprobada", "comercio", "pago aprobado"
   ];
-  return genericos.includes(c) || /^compra\s+(?:en\s+)?(?:nequi|bancolombia|daviplata|davivienda|nu|bbva|banco)/i.test(c);
+  return genericos.includes(c) || /^compra\s+(?:en\s+)?(?:nequi|bancolombia|daviplata|davivienda|nu|bbva|banco|lulo|dale|movii|uala|google)/i.test(c);
 }
 window.esComercioGenericoBancario = esComercioGenericoBancario;
+
+/**
+ * Reglas personalizadas de comercio definidas por el usuario (estilo Cashew / Wallet by BudgetBakers).
+ * Permite mapear cualquier cadena de datáfono a un nombre limpio y categoría.
+ */
+function obtenerReglasComercioPersonalizadas() {
+  try {
+    return JSON.parse(localStorage.getItem("novyra_custom_merchant_rules") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+window.obtenerReglasComercioPersonalizadas = obtenerReglasComercioPersonalizadas;
+
+function guardarReglaComercioPersonalizada(patron, comercioLimpio, categoria) {
+  if (!patron || !comercioLimpio) return false;
+  try {
+    const reglas = obtenerReglasComercioPersonalizadas();
+    const patNorm = String(patron).trim().toUpperCase();
+    const idx = reglas.findIndex(r => r.patron === patNorm);
+    const nueva = { patron: patNorm, comercio: String(comercioLimpio).trim(), categoria: categoria || "Otros" };
+    if (idx >= 0) reglas[idx] = nueva;
+    else reglas.unshift(nueva);
+    localStorage.setItem("novyra_custom_merchant_rules", JSON.stringify(reglas.slice(0, 100)));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+window.guardarReglaComercioPersonalizada = guardarReglaComercioPersonalizada;
 
 /**
  * Normalizador de Comercios Bancarios (`normalizarComercioBancario`):
@@ -90,34 +135,52 @@ function normalizarComercioBancario(comercioRaw, textoCompleto = "", infoBancoNo
     .replace(/\s+/g, " ")
     .trim();
 
-  // 2. Diccionario de Reglas de Normalización de Marcas y Categorías
+  // 0. Evaluar primero reglas personalizadas del usuario
+  const reglasUsuario = obtenerReglasComercioPersonalizadas();
+  for (const rU of reglasUsuario) {
+    if (rU && rU.patron && combinado.includes(rU.patron.toUpperCase())) {
+      return {
+        comercio: rU.comercio,
+        categoria: rU.categoria || null,
+        toString() { return this.comercio; }
+      };
+    }
+  }
+
+  // 2. Diccionario de Reglas de Normalización de Marcas y Categorías (90+ comercios POS Colombia & LatAm)
   const REGLAS_NORMALIZACION = [
     // Suscripciones
     { regex: /SPOTIFY/, comercio: "Spotify", categoria: "Suscripciones" },
     { regex: /NETFLIX/, comercio: "Netflix", categoria: "Suscripciones" },
     { regex: /YOUTUBE|GOOGLE\s*\*?\s*YOUTUBE/, comercio: "YouTube Premium", categoria: "Suscripciones" },
+    { regex: /GOOGLE\s*\*?\s*ONE|GOOGLE\s*STORAGE/, comercio: "Google One", categoria: "Suscripciones" },
     { regex: /OPENAI|CHATGPT/, comercio: "ChatGPT", categoria: "Suscripciones" },
+    { regex: /ANTHROPIC|CLAUDE\.AI/, comercio: "Claude AI", categoria: "Suscripciones" },
     { regex: /DISNEY\s*PLUS|DISNEY\+|\bDISNEY\b/, comercio: "Disney+", categoria: "Suscripciones" },
-    { regex: /HBO\s*MAX|\bHBO\b|\bMAX\.COM\b/, comercio: "Max (HBO)", categoria: "Suscripciones" },
+    { regex: /HBO\s*MAX|\bHBO\b|\bMAX\.COM\b|\bWBD\b/, comercio: "Max (HBO)", categoria: "Suscripciones" },
     { regex: /AMAZON\s*PRIME|PRIME\s*VIDEO/, comercio: "Amazon Prime", categoria: "Suscripciones" },
     { regex: /APPLE\.COM\/BILL|ICLOUD|APPLE\s*SERVICES/, comercio: "Apple / iCloud", categoria: "Suscripciones" },
     { regex: /CANVA/, comercio: "Canva", categoria: "Suscripciones" },
     { regex: /CRUNCHYROLL/, comercio: "Crunchyroll", categoria: "Suscripciones" },
     { regex: /PARAMOUNT/, comercio: "Paramount+", categoria: "Suscripciones" },
-    { regex: /MICROSOFT\s*\*?\s*365|XBOX\s*GAME\s*PASS/, comercio: "Microsoft / Xbox", categoria: "Suscripciones" },
-    { regex: /PLAYSTATION\s*NETWORK|SONY\s*PLAYSTATION/, comercio: "PlayStation", categoria: "Suscripciones" },
+    { regex: /MICROSOFT\s*\*?\s*365|XBOX\s*GAME\s*PASS|MSFT/, comercio: "Microsoft / Xbox", categoria: "Suscripciones" },
+    { regex: /PLAYSTATION\s*NETWORK|SONY\s*PLAYSTATION|\bPSN\b/, comercio: "PlayStation", categoria: "Suscripciones" },
+    { regex: /STEAMPOWERED|STEAM\s*GAMES/, comercio: "Steam", categoria: "Suscripciones" },
 
     // Mercado y Supermercados
     { regex: /KOBA\s*COLOMBIA|TIENDAS\s*D1|\bKOBA\b|\bD1\b/, comercio: "Tiendas D1", categoria: "Mercado" },
     { regex: /JERONIMO\s*MARTINS|TIENDAS\s*ARA|\bARA\b/, comercio: "Tiendas Ara", categoria: "Mercado" },
     { regex: /ALMACENES\s*EXITO|GRUPO\s*EXITO|\bEXITO\b/, comercio: "Éxito", categoria: "Mercado" },
-    { regex: /SUPERTIENDAS.*OLIMPICA|\bOLIMPICA\b/, comercio: "Olímpica", categoria: "Mercado" },
+    { regex: /SUPERTIENDAS.*OLIMPICA|\bOLIMPICA\b|\bSAO\b/, comercio: "Olímpica", categoria: "Mercado" },
     { regex: /\bCARULLA\b/, comercio: "Carulla", categoria: "Mercado" },
-    { regex: /CENCOSUD|\bJUMBO\b/, comercio: "Jumbo", categoria: "Mercado" },
+    { regex: /CENCOSUD|\bJUMBO\b|\bMETRO\s*SUPERMERCADO/, comercio: "Jumbo", categoria: "Mercado" },
     { regex: /ALKOSTO|ALKOMPRAR|CORBETA/, comercio: "Alkosto", categoria: "Mercado" },
     { regex: /MAKRO\b/, comercio: "Makro", categoria: "Mercado" },
     { regex: /PRICESMART/, comercio: "PriceSmart", categoria: "Mercado" },
     { regex: /\bOXXO\b/, comercio: "Oxxo", categoria: "Mercado" },
+    { regex: /\bISIMO\b|TIENDAS\s*ISIMO/, comercio: "Tiendas Ísimo", categoria: "Mercado" },
+    { regex: /\bSURTIMAX\b|\bSURTIMAYORISTA\b/, comercio: "Surtimax", categoria: "Mercado" },
+    { regex: /COLSUBSIDIO\s*SUPERMERCADO|MERCADO\s*COLSUBSIDIO/, comercio: "Colsubsidio", categoria: "Mercado" },
 
     // Comida / Delivery / Restaurantes
     { regex: /UBER\s*\*?\s*EATS|HELP\.UBER.*EATS/, comercio: "Uber Eats", categoria: "Comida" },
@@ -127,22 +190,57 @@ function normalizarComercioBancario(comercioRaw, textoCompleto = "", infoBancoNo
     { regex: /JUAN\s*VALDEZ|PROCACOL/, comercio: "Juan Valdez", categoria: "Comida" },
     { regex: /EL\s*CORRAL|\bIRCC\b/, comercio: "El Corral", categoria: "Comida" },
     { regex: /ARCOS\s*DORADOS|MCDONALD/, comercio: "McDonald's", categoria: "Comida" },
+    { regex: /BURGER\s*KING/, comercio: "Burger King", categoria: "Comida" },
     { regex: /\bKFC\b|KENTUCKY\s*FRIED/, comercio: "KFC", categoria: "Comida" },
     { regex: /STARBUCKS/, comercio: "Starbucks", categoria: "Comida" },
     { regex: /FRISBY/, comercio: "Frisby", categoria: "Comida" },
     { regex: /DOMINO'?S|DOMINOS/, comercio: "Domino's Pizza", categoria: "Comida" },
+    { regex: /PAPA\s*JOHN/, comercio: "Papa John's", categoria: "Comida" },
     { regex: /TOSTAO|BBI\s*COLOMBIA/, comercio: "Tostao'", categoria: "Comida" },
+    { regex: /\bOMA\b\s*CAFE|RESTCAFE\s*OMA/, comercio: "Café Oma", categoria: "Comida" },
+    { regex: /\bPRESTO\b|FRAYCO/, comercio: "Presto", categoria: "Comida" },
+    { regex: /\bSUBWAY\b/, comercio: "Subway", categoria: "Comida" },
+    { regex: /\bWOK\b/, comercio: "Wok", categoria: "Comida" },
+    { regex: /ARCHIE'?S|ARCHIES/, comercio: "Archie's", categoria: "Comida" },
+    { regex: /KOKORIKO/, comercio: "Kokoriko", categoria: "Comida" },
+    { regex: / POPS\b|HELADOS\s*POPS| POPSY\b/, comercio: "Popsy", categoria: "Comida" },
+    { regex: /DUNKIN/, comercio: "Dunkin'", categoria: "Comida" },
 
     // Transporte y Combustible
     { regex: /UBER\s*\*?\s*TRIP|HELP\.UBER|\bUBER\b/, comercio: "Uber", categoria: "Transporte" },
     { regex: /\bDIDI\b/, comercio: "DiDi", categoria: "Transporte" },
     { regex: /\bCABIFY\b/, comercio: "Cabify", categoria: "Transporte" },
-    { regex: /\bINDRIVE\b/, comercio: "inDrive", categoria: "Transporte" },
+    { regex: /\bINDRIVE\b|\bINDRIVER\b/, comercio: "inDrive", categoria: "Transporte" },
     { regex: /ORGANIZACION\s*TERPEL|\bTERPEL\b|EDS\s*TERPEL/, comercio: "Terpel", categoria: "Transporte" },
     { regex: /\bPRIMAX\b|EDS\s*PRIMAX/, comercio: "Primax", categoria: "Transporte" },
     { regex: /\bTEXACO\b|EDS\s*TEXACO/, comercio: "Texaco", categoria: "Transporte" },
     { regex: /\bBIOMAX\b|EDS\s*BIOMAX/, comercio: "Biomax", categoria: "Transporte" },
+    { regex: /\bPETROMIL\b|EDS\s*PETROMIL/, comercio: "Petromil", categoria: "Transporte" },
     { regex: /FLYPASS|GOPASS|PEAJE/, comercio: "Peaje / Flypass", categoria: "Transporte" },
+    { regex: /TRANSMILENIO|TULLAVE|RECAUDO\s*BOGOTA/, comercio: "TransMilenio", categoria: "Transporte" },
+    { regex: /METRO\s*DE\s*MEDELLIN|CIVICA/, comercio: "Metro / Cívica", categoria: "Transporte" },
+
+    // Salud, Droguerías y Fitness
+    { regex: /CRUZ\s*VERDE/, comercio: "Cruz Verde", categoria: "Salud" },
+    { regex: /FARMATODO/, comercio: "Farmatodo", categoria: "Salud" },
+    { regex: /LA\s*REBAJA|COPSERVIR/, comercio: "La Rebaja", categoria: "Salud" },
+    { regex: /FARMACIA\s*PASTEUR|\bPASTEUR\b/, comercio: "Farmacia Pasteur", categoria: "Salud" },
+    { regex: /SMART\s*FIT|SMARTFIT/, comercio: "Smart Fit", categoria: "Salud" },
+    { regex: /BODYTECH/, comercio: "Bodytech", categoria: "Salud" },
+
+    // Compras, Hogar y Retail
+    { regex: /DOLLAR\s*CITY|DOLLARCITY/, comercio: "Dollarcity", categoria: "Compras" },
+    { regex: /HOMECENTER|SODIMAC/, comercio: "Homecenter", categoria: "Hogar" },
+    { regex: /MERCADO\s*LIBRE|MERCADOLIBRE|MELI\b/, comercio: "Mercado Libre", categoria: "Compras" },
+    { regex: /AMAZON\.COM|AMZN\s*MKTP/, comercio: "Amazon", categoria: "Compras" },
+    { regex: /FALABELLA/, comercio: "Falabella", categoria: "Ropa" },
+    { regex: /PANAMERICANA/, comercio: "Panamericana", categoria: "Educacion" },
+    { regex: /DECATHLON/, comercio: "Decathlon", categoria: "Compras" },
+    { regex: /ARTURO\s*CALLE/, comercio: "Arturo Calle", categoria: "Ropa" },
+    { regex: /\bKOAJ\b|PERMODA/, comercio: "Koaj", categoria: "Ropa" },
+    { regex: /MATTELSA/, comercio: "Mattelsa", categoria: "Ropa" },
+    { regex: /CINE\s*COLOMBIA|CINECOLOMBIA/, comercio: "Cine Colombia", categoria: "Ocio" },
+    { regex: /CINEMARK/, comercio: "Cinemark", categoria: "Ocio" },
 
     // Servicios Públicos y Telecomunicaciones
     { regex: /COMCEL|\bCLARO\b|MI\s*CLARO/, comercio: "Claro", categoria: "Servicios" },
@@ -153,7 +251,7 @@ function normalizarComercioBancario(comercioRaw, textoCompleto = "", infoBancoNo
     { regex: /ENEL|CODENSA/, comercio: "Enel Codensa", categoria: "Servicios" },
     { regex: /\bEPM\b|EMPRESAS\s*PUBLICAS/, comercio: "EPM", categoria: "Servicios" },
     { regex: /\bVANTI\b|GAS\s*NATURAL/, comercio: "Vanti", categoria: "Servicios" },
-    { regex: /AIR-?E\b|AFINIA\b|CELSIA\b|TRIPLE\s*A\b|ACUEDUCTO/, comercio: null, categoria: "Servicios" }
+    { regex: /AIR-?E\b|AFINIA\b|CELSIA\b|TRIPLE\s*A\b|ACUEDUCTO|GASES\s*DE\s*OCCIDENTE|SURTIGAS/, comercio: null, categoria: "Servicios" }
   ];
 
   const fuenteRegla = `${limpio} ${raw}`.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -217,22 +315,63 @@ function fusionarOIgnorarDuplicado90Segundos(parsedItem, timestamp = Date.now())
         const notaActual = String(g.nota || "").replace(/\s*\(\*\d{4}\).*$/, "").trim();
         const actualEsGenerico = esComercioGenericoBancario(notaActual);
 
+        // Si ambos comercios son específicos pero claramente distintos (ej. Uber vs Juan Valdez), NO son duplicados
+        if (!actualEsGenerico && nuevoEsEspecifico &&
+            notaActual.toLowerCase() !== nuevoComercio.toLowerCase() &&
+            !notaActual.toLowerCase().includes(nuevoComercio.toLowerCase()) &&
+            !nuevoComercio.toLowerCase().includes(notaActual.toLowerCase())) {
+          continue;
+        }
+
+        let huboEnriquecimiento = false;
+
+        // A. Enriquecer comercio y categoría si el actual era genérico ("PSE", "Pago", "Google Wallet") y el nuevo es específico ("Pago Movistar", "Tiendas D1")
         if (actualEsGenerico && nuevoEsEspecifico) {
-          // FUSIONAR / ACTUALIZAR la descripción y categoría del gasto recién creado con el comercio específico
           g.nota = `${nuevoComercio}${parsedItem.tarjeta ? " (" + parsedItem.tarjeta + ")" : ""}${parsedItem.notaExtra ? " " + parsedItem.notaExtra : ""}`;
           if (parsedItem.categoria && parsedItem.categoria !== "Otros") {
             g.categoria = parsedItem.categoria;
           }
+          huboEnriquecimiento = true;
+        }
 
+        // B. Fusión Bidireccional: Si el gasto existente se creó desde Google Wallet/Email sin cuenta bancaria asociada (!g.cuentaId)
+        // y la segunda notificación trae el banco real (Nequi, Bancolombia, Nu, *1234), vincular cuenta y descontar saldo
+        if (!g.cuentaId && typeof cargarCuentas === "function") {
+          try {
+            const cuentas = cargarCuentas();
+            const rawTexto = `${parsedItem.rawText || ""} ${parsedItem.tarjeta || ""} ${parsedItem.entidad || ""}`.toLowerCase();
+            let cMatch = cuentas.find(c => c.ultimos4 && String(c.ultimos4).length >= 2 && (rawTexto.includes(String(c.ultimos4)) || (parsedItem.tarjeta && parsedItem.tarjeta.includes(String(c.ultimos4)))));
+            if (!cMatch && parsedItem.entidad && parsedItem.entidad !== "Google Wallet") {
+              const entNorm = parsedItem.entidad.toLowerCase();
+              cMatch = cuentas.find(c => c.nombre.toLowerCase().includes(entNorm) || entNorm.includes(c.nombre.toLowerCase()));
+            }
+            if (cMatch) {
+              g.cuentaId = cMatch.id;
+              const copVal = typeof toCOP === "function" ? toCOP(g.monto) : g.monto;
+              if (cMatch.tipo === "credito") {
+                cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + copVal;
+              } else {
+                cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - copVal);
+              }
+              if (typeof guardarCuentas === "function") guardarCuentas(cuentas);
+              if (typeof renderCuentas === "function") renderCuentas();
+              huboEnriquecimiento = true;
+            }
+          } catch (eCta) {}
+        }
+
+        if (huboEnriquecimiento) {
           // Actualizar también en el historial del radar
           try {
             const keyHist = typeof claveP === "function" ? claveP("notif_historial") : "novyra_notif_historial";
             const hist = JSON.parse(localStorage.getItem(keyHist) || "[]");
             const hMatch = hist.find(h => Math.abs((Number(h.monto) || 0) - monto) < 1 && Math.abs(new Date(h.fecha || 0).getTime() - gTime) <= ventana90s);
             if (hMatch) {
-              hMatch.comercio = nuevoComercio;
-              if (parsedItem.categoria && parsedItem.categoria !== "Otros") {
-                hMatch.categoria = parsedItem.categoria;
+              if (actualEsGenerico && nuevoEsEspecifico) {
+                hMatch.comercio = nuevoComercio;
+                if (parsedItem.categoria && parsedItem.categoria !== "Otros") {
+                  hMatch.categoria = parsedItem.categoria;
+                }
               }
               localStorage.setItem(keyHist, JSON.stringify(hist));
             }
@@ -245,10 +384,10 @@ function fusionarOIgnorarDuplicado90Segundos(parsedItem, timestamp = Date.now())
           if (typeof renderGastos === "function") renderGastos();
           if (typeof actualizarListaModalBandeja === "function") actualizarListaModalBandeja();
 
-          if (typeof toast === "function") {
+          if (typeof toast === "function" && actualEsGenerico && nuevoEsEspecifico) {
             toast(`Comercio detallado actualizado: ${nuevoComercio}`, "info");
           }
-          console.log(`🔄 [Deduplicación Cruzada 90s] Gasto fusionado con comercio específico: "${notaActual}" -> "${nuevoComercio}"`);
+          console.log(`🔄 [Deduplicación Cruzada 90s] Gasto enriquecido bidireccionalmente: "${notaActual}" -> "${g.nota}"`);
           return { accion: "fusionado", gasto: g };
         }
 
@@ -261,7 +400,15 @@ function fusionarOIgnorarDuplicado90Segundos(parsedItem, timestamp = Date.now())
 }
 window.fusionarOIgnorarDuplicado90Segundos = fusionarOIgnorarDuplicado90Segundos;
 
-function esDuplicadoReciente15Min(monto, cus, timestamp = Date.now()) {
+function sonComerciosCompatiblesParaDedup(com1, com2) {
+  if (!com1 || !com2) return true;
+  if (esComercioGenericoBancario(com1) || esComercioGenericoBancario(com2)) return true;
+  const a = String(com1).replace(/\s*\(\*\d{4}\).*$/, "").trim().toLowerCase();
+  const b = String(com2).replace(/\s*\(\*\d{4}\).*$/, "").trim().toLowerCase();
+  return a === b || a.includes(b) || b.includes(a);
+}
+
+function esDuplicadoReciente15Min(monto, cus, timestamp = Date.now(), comercio = "") {
   if (!monto && !cus) return false;
   const now = timestamp || Date.now();
   const ventana15Min = 15 * 60 * 1000; // 900.000 ms
@@ -273,11 +420,12 @@ function esDuplicadoReciente15Min(monto, cus, timestamp = Date.now()) {
     }
   }
 
-  // 1. Verificar contra buffer en memoria
+  // 1. Verificar contra buffer en memoria (mismo CUS o mismo monto + comercio compatible)
   const dupMemoria = _txRecientes15Min.some(tx => {
     const mismoCus = cus && tx.cus && tx.cus.toLowerCase() === cus.toLowerCase();
+    if (mismoCus) return true;
     const mismoMonto = monto > 0 && Math.abs(tx.monto - monto) < 1;
-    return mismoCus || mismoMonto;
+    return mismoMonto && sonComerciosCompatiblesParaDedup(tx.comercio, comercio);
   });
   if (dupMemoria) return true;
 
@@ -289,7 +437,9 @@ function esDuplicadoReciente15Min(monto, cus, timestamp = Date.now()) {
       if (isNaN(gTime)) return false;
       const diff = Math.abs(now - gTime);
       if (diff <= ventana15Min) {
-        if (monto > 0 && Math.abs(g.monto - monto) < 1) return true;
+        if (monto > 0 && Math.abs(g.monto - monto) < 1 && sonComerciosCompatiblesParaDedup(g.nota, comercio)) {
+          return true;
+        }
       }
       return false;
     });
@@ -469,7 +619,12 @@ function esNotificacionSpam(fullText, packageName = "", esSimulado = false) {
                              norm.includes("pago a ") ||
                              norm.includes("pagaste");
 
-      const tienePromoPlan = norm.includes("plan") ||
+      const tienePromoPlan = norm.includes("plan pospago") ||
+                             norm.includes("plan prepago") ||
+                             norm.includes("plan movil") ||
+                             norm.includes("plan hogar") ||
+                             norm.includes("arma tu plan") ||
+                             norm.includes("mejora tu plan") ||
                              norm.includes("oferta") ||
                              norm.includes("promo") ||
                              norm.includes("giga") ||
@@ -588,10 +743,28 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
     "bold",
     "wompi",
     "transfiya",
+    "bre-b",
+    "bre b",
     "lulo",
     "rappipay",
     "banco de bogota",
     "bancodebogota",
+    "banco popular",
+    "av villas",
+    "avvillas",
+    "banco de occidente",
+    "caja social",
+    "dale!",
+    "movii",
+    "uala",
+    "ualá",
+    "pibank",
+    "littio",
+    "global66",
+    "dolarapp",
+    "google wallet",
+    "billetera de google",
+    "google pay",
     "falabella",
     "scotiabank",
     "colpatria",
@@ -613,27 +786,28 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
     return null;
   }
 
-  // ── FILTRO DE PALABRAS BASURA / SPAM PUBLICITARIO ──
+  // ── ESCUDO ANTI-SMISHING / ANTI-PHISHING (Bre-B / Bancos con links falsos) ──
+  const normTexto = ftLower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const tieneLinkExterno = /(?:https?:\/\/|bit\.ly\/|tinyurl\.com\/|t\.co\/|\.xyz\/|\.top\/)/i.test(normTexto);
+  const tieneTrampaSmishing = /(?:aprobar el dinero|aceptar la transferencia|reclamar el dinero|ingrese al siguiente enlace|entra a este link|cancele aqui|anular la compra|evitar el cobro|bloqueo preventivo|seran devueltos)/i.test(normTexto);
+  if (tieneLinkExterno && tieneTrampaSmishing && !esSimulado) {
+    console.warn("🛡️ [JS Anti-Smishing] Bloqueado mensaje fraudulento con enlace externo:", fullText);
+    return null;
+  }
+
+  // ── FILTRO DE PALABRAS BASURA / SPAM PUBLICITARIO (Sin falsos positivos en comercios como "Planeta" o "Plantas") ──
   const spamKeywords = [
-    "reembolso",
     "premio",
     "premios",
     "predicciones",
     "sorteo",
     "sorteos",
-    "proyecto",
-    "proyectos",
-    "impulsa",
-    "impulsar",
+    "impulsa tu",
     "mensaje nuevo",
     "mensajes nuevos",
-    "amigos",
-    "amigo",
     "cupon",
     "cupón",
-    "descuento",
     "oferta exclusiva",
-    "oferta",
     "ofertas",
     "promocion",
     "promoción",
@@ -642,7 +816,8 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
     "pásate a",
     "plan pospago",
     "plan prepago",
-    "plan",
+    "arma tu plan",
+    "mejora tu plan",
     "deposito betplay",
     "depósito betplay",
     "publicidad",
@@ -653,16 +828,14 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
 
   const esNequi = ftLower.includes("nequi") || pkgLower.includes("com.nequi.mobileapp");
   const esComprobanteValido = esComprobantePagoEmail(fullText);
-  const tienePalabraSpam = !esComprobanteValido && (spamKeywords.some(kw => {
-    if ((kw === "amigo" || kw === "amigos") && esNequi) return false;
-    return ftLower.includes(kw);
-  }) || /\b(gana|ganas|ganador|ganadores|ganaste|ganar)\b/i.test(ftLower));
+  const tienePalabraSpam = !esComprobanteValido && (spamKeywords.some(kw => ftLower.includes(kw)) || /\b(gana|ganas|ganador|ganadores|ganaste|ganar)\b/i.test(ftLower));
   if (tienePalabraSpam && !esSimulado) {
     console.log("🚫 [JS Anti-Spam] Notificación descartada por palabra publicitaria/spam:", fullText);
     return null;
   }
 
-  // 1. Identificar Entidad Bancaria o Pasarela B2B
+  // 1. Identificar Entidad Bancaria, Billetera Digital, Bre-B o Google Wallet NFC
+  const esGoogleWalletPkg = pkgLower.includes("walletnfcrel") || ftLower.includes("google wallet") || ftLower.includes("billetera de google") || ftLower.includes("google pay");
   let entidadKey = "banco";
   if (ftLower.includes("pagaste con nequi") || ftLower.includes("con nequi") || (emailPackages.some(ep => pkgLower.includes(ep)) && ftLower.includes("nequi"))) entidadKey = "nequi";
   else if (ftLower.includes("pagaste con bancolombia") || ftLower.includes("con bancolombia") || (emailPackages.some(ep => pkgLower.includes(ep)) && ftLower.includes("bancolombia"))) entidadKey = "bancolombia";
@@ -677,16 +850,29 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
   else if (ftLower.includes("nequi") || pkgLower.includes("nequi")) entidadKey = "nequi";
   else if (ftLower.includes("bancolombia") || pkgLower.includes("bancolombia")) entidadKey = "bancolombia";
   else if (ftLower.includes("daviplata") || pkgLower.includes("daviplata")) entidadKey = "daviplata";
-  else if (ftLower.includes("nu ") || ftLower.includes("nubank") || pkgLower.includes("nu.") || pkgLower.includes("nu")) entidadKey = "nu";
+  else if (ftLower.includes("nu ") || ftLower.includes("nubank") || /\bnu\b/.test(ftLower) || pkgLower.includes("nu.") || pkgLower.includes("com.nu")) entidadKey = "nu";
   else if (ftLower.includes("bbva") || pkgLower.includes("bbva")) entidadKey = "bbva";
   else if (ftLower.includes("mercadopago") || ftLower.includes("mercado pago") || pkgLower.includes("mercadopago")) entidadKey = "mercadopago";
   else if (ftLower.includes("lulo") || pkgLower.includes("lulo")) entidadKey = "lulo";
   else if (ftLower.includes("rappipay") || ftLower.includes("rappi pay") || pkgLower.includes("rappi")) entidadKey = "rappipay";
+  else if (ftLower.includes("dale!") || pkgLower.includes("co.com.dale")) entidadKey = "dale";
+  else if (ftLower.includes("movii") || pkgLower.includes("movii")) entidadKey = "movii";
+  else if (ftLower.includes("uala") || ftLower.includes("ualá") || pkgLower.includes("uala")) entidadKey = "uala";
+  else if (ftLower.includes("pibank") || pkgLower.includes("pibank")) entidadKey = "pibank";
+  else if (ftLower.includes("littio") || pkgLower.includes("littio")) entidadKey = "littio";
+  else if (ftLower.includes("global66") || pkgLower.includes("global66")) entidadKey = "global66";
+  else if (ftLower.includes("dolarapp") || pkgLower.includes("dolarapp")) entidadKey = "dolarapp";
   else if (ftLower.includes("falabella") || pkgLower.includes("falabella")) entidadKey = "falabella";
-  else if (ftLower.includes("banco de bogota") || ftLower.includes("bancodebogota") || pkgLower.includes("bancodebogota")) entidadKey = "bogota";
+  else if (ftLower.includes("banco de bogota") || ftLower.includes("banco de bogotá") || ftLower.includes("bancodebogota") || pkgLower.includes("bancodebogota")) entidadKey = "bogota";
+  else if (ftLower.includes("banco popular") || pkgLower.includes("bancopopular")) entidadKey = "popular";
+  else if (ftLower.includes("av villas") || ftLower.includes("avvillas") || pkgLower.includes("avvillas")) entidadKey = "avvillas";
+  else if (ftLower.includes("banco de occidente") || pkgLower.includes("bancodeoccidente")) entidadKey = "occidente";
+  else if (ftLower.includes("caja social") || pkgLower.includes("bancocajasocial")) entidadKey = "cajasocial";
   else if (ftLower.includes("scotiabank") || ftLower.includes("colpatria") || pkgLower.includes("scotiabank")) entidadKey = "scotiabank";
   else if (ftLower.includes("santander") || pkgLower.includes("santander")) entidadKey = "santander";
   else if (ftLower.includes("davivienda") || pkgLower.includes("davivienda")) entidadKey = "davivienda";
+  else if (ftLower.includes("bre-b") || ftLower.includes("bre b")) entidadKey = "breb";
+  else if (esGoogleWalletPkg) entidadKey = "gwallet";
   else if (ftLower.includes("banorte") || pkgLower.includes("banorte")) entidadKey = "banorte";
   else if (ftLower.includes("banamex") || ftLower.includes("citibanamex") || pkgLower.includes("banamex")) entidadKey = "banamex";
   else if (ftLower.includes("chase") || pkgLower.includes("chase")) entidadKey = "chase";
@@ -740,12 +926,12 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
      !ftLower.includes("pago") && !ftLower.includes("hiciste"))
   );
 
-  // E. INGRESOS ESTÁNDAR
-  const esIngreso = (ftLower.includes("recibiste") || ftLower.includes("te transfirieron") || ftLower.includes("te enviaron") || ftLower.includes("te consignaron") || ftLower.includes("consignacion recibida") || ftLower.includes("consignación recibida") || ftLower.includes("abono a tu favor") || ftLower.includes("dinero disponible")) && !ftLower.includes("enviaste") && !ftLower.includes("pagaste") && !esGastoExplicito && !esReverso && !esDeclinada;
+  // E. INGRESOS ESTÁNDAR (Incluye "¡Te cayó plata!" de Nequi y Cashback de Lulo Bank)
+  const esIngreso = (ftLower.includes("recibiste") || ftLower.includes("te transfirieron") || ftLower.includes("te enviaron") || ftLower.includes("te cayo plata") || ftLower.includes("te cayó plata") || ftLower.includes("te caia una transferencia") || ftLower.includes("cashback") || ftLower.includes("te consignaron") || ftLower.includes("consignacion recibida") || ftLower.includes("consignación recibida") || ftLower.includes("abono a tu favor") || ftLower.includes("dinero disponible")) && !ftLower.includes("enviaste") && !ftLower.includes("pagaste") && !esGastoExplicito && !esReverso && !esDeclinada;
 
-  // F. TRANSFERENCIAS ENVIADAS & RETIROS
-  const esTransferenciaEnviada = ftLower.includes("enviaste") || ftLower.includes("transferencia por") || ftLower.includes("transferencia exitosa") || ftLower.includes("transferiste") || ftLower.includes("enviado a") || ftLower.includes("le enviaste plata a");
-  const esRetiro = ftLower.includes("retiro") || ftLower.includes("retiraste") || ftLower.includes("cajero") || ftLower.includes("withdrawal") || ftLower.includes("atm");
+  // F. TRANSFERENCIAS ENVIADAS & RETIROS (Incluye "Pasaste plata" de DaviPlata, "Sacaste" de Nequi y Bre-B)
+  const esTransferenciaEnviada = ftLower.includes("enviaste") || ftLower.includes("pasaste plata") || ftLower.includes("paso plata") || ftLower.includes("transferencia por") || ftLower.includes("transferencia exitosa") || ftLower.includes("transferencia bre-b") || ftLower.includes("transferiste") || ftLower.includes("enviado a") || ftLower.includes("le enviaste plata a");
+  const esRetiro = ftLower.includes("retiro") || ftLower.includes("retiraste") || ftLower.includes("sacaste") || ftLower.includes("cajero") || ftLower.includes("withdrawal") || ftLower.includes("atm");
 
   if (esDeclinada) {
     tipoTransaccion = "declinada";
@@ -940,23 +1126,34 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
   if (tipoTransaccion === "reverso") comercio = `Reverso en ${infoBanco.nombre}`;
 
   const patronesComercio = [
-    // Nequi / DaviPlata: "Enviaste $20.000 a Juan Perez" o "le enviaste plata a Pedro" o "pago exitoso a EPM"
-    /(?:le enviaste plata a|enviaste plata a|enviaste a|transferiste a|te envio|te envió|recibiste de|pago exitoso a|pago a)\s+([A-Za-z0-9\s\.\&\-]{3,30})/i,
-    // Bancolombia / Davivienda: "compra por $20.000 en D1" o "compra aprobada por $20.000 en EXITO" o "retiro por $50.000 en Cajero"
-    /(?:compra|pago|transferencia|retiro|reverso|devolucion|venta|cobro)\s+(?:(?:aprobada|aprobado|exitosa|exitoso)?\s+)?(?:por\s+[^en]+?\s+)?(?:en|a|at|to|de)\s+([A-Za-z0-9\s\.\&\-\*]{3,35})/i,
-    // Nubank / Nequi: "Compraste $20.000 en OXXO" o "Pagaste $15.000 en Juan Valdez"
-    /(?:compraste|pagaste|compra aprobada en|compra aprobada por)\s+(?:por\s+[^en]+?\s+)?(?:en|a)\s+([A-Za-z0-9\s\.\&\-\*]{3,35})/i,
-    // Genéricos: "en D1 con tarjeta", "at Starbucks on"
-    /(?:en|a|hacia|para|at|to|for|from)\s+([A-Za-z0-9\s\.\&\-\*]{3,35})(?:\s+con|\s+el|\s+por|\s+la|\s+tarjeta|\s+cta|\s+cuenta|\s+with|\s+on|\.|\,|$)/i,
-    // Comercio con sufijo de estado: "EXITO aprobado", "D1 exitosa"
-    /([A-Za-z0-9\s\.\&\-\*]{3,25})\s+(?:aprobad[ao]|approved|exitosa|reversad[ao])/i
+    // 0. Nu Colombia / Bancolombia / Lulo cuando el comercio va ANTES de "por $monto": "Compra aprobada en MERCADOLIBRE por $129.900"
+    /\b(?:compra|pago|transacci[oó]n|cargo)\s+(?:(?:aprobada|aprobado|exitosa|exitoso|procesando)\s+)?\b(?:en|a)\s+([A-Za-z0-9\s\.\&\-\*]{2,35}?)(?:\s+por\s+(?:valor\s+de\s+)?[\$cop0-9]|\s+con\s+tu|\s+con\s+tarj|\.|$)/i,
+    // 1. Nequi / DaviPlata / Bre-B: "Enviaste $20.000 a Juan Perez" o "Pasaste plata por $40.000 a Carlos" o "pago exitoso por PSE a MOVISTAR"
+    /\b(?:le enviaste plata a|enviaste plata a|pasaste plata(?:\s+por\s+[\$cop\s0-9\.\,]+)?\s+a|paso plata(?:\s+por\s+[\$cop\s0-9\.\,]+)?\s+a|enviaste(?:\s+[\$cop\s0-9\.\,]+)?\s+a|transferiste(?:\s+[\$cop\s0-9\.\,]+)?\s+a|te envio|te envió|recibiste de|pago exitoso(?:\s+por\s+pse)?\s+a|pago(?:\s+de\s+factura)?\s+(?:exitoso\s+)?(?:de|a))\s+([A-Za-z0-9\s\.\&\-\@]{2,32}?)(?:\s+por\s+|\s+desde|\s+con\s+|\s+el\s+\d|\.|\,|$)/i,
+    // 2. Bancolombia / Davivienda / BBVA: "compra por $20.000 en D1" o "procesando compra por $78.500 con TARJ *9012 a las 13:20 en CREPES Y WAFFLES"
+    /\b(?:compra|pago|transferencia|retiro|reverso|devolucion|venta|cobro)\s+(?:(?:aprobada|aprobado|exitosa|exitoso)?\s+)?(?:por\s+(?:valor\s+de\s+)?[\$cop\s0-9\.\,]+?\s+)?(?:con\s+tarj[^\s]*\s+(?:a\s+las\s+[0-9:]+\s+)?)?\b(?:en|a|at|to)\s+([A-Za-z0-9\s\.\&\-\*]{2,35}?)(?:\s+con\s+|\s+el\s+\d|\s+hora\s+|\s+a\s+las\s+|\s+tarj|\s+cta|\.|\,|$)/i,
+    // 3. Nubank / Nequi / dale!: "Compraste $20.000 en OXXO" o "Pagaste $15.000 en Juan Valdez"
+    /\b(?:compraste|pagaste|sacaste)\s+(?:[\$cop\s0-9\.\,]+?\s+)?\b(?:en|a)\s+([A-Za-z0-9\s\.\&\-\*]{2,35}?)(?:\s+con\s+|\s+el\s+\d|\.|\,|$)/i,
+    // 4. Genéricos con límite de palabra estricto \b: "en D1 con tarjeta", "at Starbucks on"
+    /\b(?:en|hacia|para|at|to|for|from)\s+([A-Za-z0-9\s\.\&\-\*]{2,35}?)(?:\s+con\b|\s+el\s+\d|\s+por\b|\s+la\b|\s+tarjeta\b|\s+cta\b|\s+cuenta\b|\s+with\b|\s+on\b|\.|\,|$)/i,
+    // 5. Comercio con sufijo de estado: "EXITO aprobado", "D1 exitosa"
+    /\b([A-Za-z0-9\s\.\&\-\*]{3,25})\s+(?:aprobad[ao]|approved|exitosa|reversad[ao])\b/i
   ];
 
+  // Soporte nativo Google Wallet / Billetera de Google: cuando el título de la notificación ES el nombre del comercio (ej. Title: "Tiendas D1", Text: "$25.900 con Visa •••• 1234")
+  if (esGoogleWalletPkg && title && !/google\s*(?:wallet|pay)|billetera\s*de\s*google/i.test(title.trim())) {
+    const cleanTitle = title.replace(/[\$0-9\.,]+/g, "").trim();
+    if (cleanTitle.length >= 2) {
+      comercio = cleanTitle.toUpperCase();
+    }
+  }
+
   for (let pat of patronesComercio) {
+    if (esGoogleWalletPkg && comercio && !esComercioGenericoBancario(comercio)) break;
     const match = fullText.match(pat);
     if (match && match[1]) {
       let rawC = match[1].trim();
-      rawC = rawC.replace(/tarjeta|cuenta|ahorros|corriente|fecha|hora|exitosa|exitoso|aprobado|aprobada|card|account|approved|successful|debit|credit|transfiya|12 horas|reverso|le informa|notifica/gi, "").trim();
+      rawC = rawC.replace(/\b(?:tarjeta|tarj|cuenta|cta|ahorros|corriente|fecha|hora|exitosa|exitoso|aprobado|aprobada|card|account|approved|successful|debit|debito|credito|credit|transfiya|12 horas|reverso|le informa|te informa|notifica)\b/gi, "").trim();
       rawC = rawC.replace(/^[\$0-9\.\,\s]+/, "").trim();
       if (rawC.length >= 2 && !rawC.toLowerCase().startsWith("banco") && !rawC.toLowerCase().startsWith("bank")) {
         comercio = rawC.toUpperCase();
@@ -977,10 +1174,10 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
     comercio = esRecarga ? `Recarga ${operador}` : `Pago ${operador}`;
   }
 
-  // 5. Extraer Últimos 4 Dígitos de Tarjeta / Cuenta
+  // 5. Extraer Últimos 4 Dígitos de Tarjeta / Cuenta (Soporta *1234, **1234, •••• 1234 de Google Wallet, terminada en 1234)
   let tarjetaSufijo = null;
-  const matchTarjeta = fullText.match(/(?:tarjeta|cta|cuenta|card|account|\*)\s*(?:terminada\s*en\s*|\*{1,4}\s*|nro\s*)?([0-9]{4})/i);
-  if (matchTarjeta && matchTarjeta[1]) {
+  const matchTarjeta = fullText.match(/(?:tarjeta|tarj|cta|cuenta|card|account|visa|mastercard|amex|\*|•)\s*(?:terminada\s*en\s*|[\*•]{1,4}\s*|nro\s*)?([0-9]{4})\b/i);
+  if (matchTarjeta && matchTarjeta[1] && !/^(?:2024|2025|2026|2027|2028)$/.test(matchTarjeta[1])) {
     tarjetaSufijo = `*${matchTarjeta[1]}`;
   }
 
@@ -1085,9 +1282,9 @@ window.recibirNotificacionBancariaNativa = function (payload, esPrueba = false) 
         return;
       }
 
-      // 1. Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto y CUS
-      if (esDuplicadoReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp)) {
-        console.log("🛡️ [Deduplicación 15 Min] Notificación duplicada por monto/CUS omitida:", parsedItem.monto, parsedItem.cus);
+      // 1. Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto, CUS y Comercio Compatible
+      if (esDuplicadoReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp, parsedItem.comercio)) {
+        console.log("🛡️ [Deduplicación 15 Min] Notificación duplicada por monto/CUS/comercio omitida:", parsedItem.monto, parsedItem.cus, parsedItem.comercio);
         if (rawId) {
           marcarIdNotificacionProcesado(rawId);
           confirmarHandshakeAndroid(rawId);
@@ -1287,10 +1484,10 @@ window.recibirLoteNotificacionesBancariasNativas = function (lote) {
       // Guárdala en el array persistente de Historial Capturado en localStorage
       guardarNotificacionHistorial(parsedItem);
 
-      // Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto y CUS
-      const esDuplicado15 = esDuplicadoReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp);
+      // Escudo de Deduplicación Temporal (15 minutos = 900.000 ms) por Monto, CUS y Comercio Compatible
+      const esDuplicado15 = esDuplicadoReciente15Min(parsedItem.monto, parsedItem.cus, itemTimestamp, parsedItem.comercio);
       if (esDuplicado15) {
-        console.log("🛡️ [Deduplicación 15 Min] Lote omitió transacción duplicada por monto/CUS:", parsedItem.monto, parsedItem.cus);
+        console.log("🛡️ [Deduplicación 15 Min] Lote omitió transacción duplicada por monto/CUS/comercio:", parsedItem.monto, parsedItem.cus, parsedItem.comercio);
         if (rawId) marcarIdNotificacionProcesado(rawId);
         const idFinal = parsedItem.id || rawId;
         if (idFinal && !idsConfirmados.includes(idFinal)) idsConfirmados.push(idFinal);
@@ -1323,7 +1520,8 @@ window.recibirLoteNotificacionesBancariasNativas = function (lote) {
         const yaExisteEnGastos = typeof gastos !== "undefined" && Array.isArray(gastos) && gastos.some(g => {
           const mismoMonto = Math.abs(g.monto - parsedItem.monto) < 1;
           const mismaFecha = g.fecha && new Date(g.fecha).toDateString() === fStr;
-          return mismoMonto && mismaFecha;
+          const mismoComercio = sonComerciosCompatiblesParaDedup(g.nota, parsedItem.comercio);
+          return mismoMonto && mismaFecha && mismoComercio;
         });
 
         if (!yaProcesado && !yaExisteEnGastos && !_cacheNotificacionesProcesadas.has(firma)) {
@@ -1829,9 +2027,10 @@ function abrirBandejaNotificacionesBancarias() {
             <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Bancolombia</span>
             <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">DaviPlata</span>
             <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Nu Colombia</span>
-            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">BBVA</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Lulo · dale! · MOVii</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">Bre-B · Google Wallet</span>
             <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:#0b0f17;border:1px solid #1e293b;color:#cbd5e1;font-weight:600;">PSE · Gmail/Outlook</span>
-            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#10b981;font-weight:700;">+20</span>
+            <span style="font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#10b981;font-weight:700;">+35</span>
           </div>
         </div>
 
