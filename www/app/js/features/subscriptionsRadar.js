@@ -787,8 +787,12 @@ window.SubscriptionsRadar = (function () {
 
     let cuentas = [];
     try {
-      const rawCuentas = localStorage.getItem("novyra_cuentas");
-      if (rawCuentas) cuentas = JSON.parse(rawCuentas);
+      if (typeof cargarCuentas === "function") {
+        cuentas = cargarCuentas();
+      } else {
+        const rawCuentas = localStorage.getItem("novyra_cuentas") || localStorage.getItem("cuentas");
+        if (rawCuentas) cuentas = JSON.parse(rawCuentas);
+      }
     } catch (e) {}
 
     modal.innerHTML = `
@@ -894,8 +898,12 @@ window.SubscriptionsRadar = (function () {
 
     let cuentas = [];
     try {
-      const rawCuentas = localStorage.getItem("novyra_cuentas");
-      if (rawCuentas) cuentas = JSON.parse(rawCuentas);
+      if (typeof cargarCuentas === "function") {
+        cuentas = cargarCuentas();
+      } else {
+        const rawCuentas = localStorage.getItem("novyra_cuentas") || localStorage.getItem("cuentas");
+        if (rawCuentas) cuentas = JSON.parse(rawCuentas);
+      }
     } catch (e) {}
 
     modal.innerHTML = `

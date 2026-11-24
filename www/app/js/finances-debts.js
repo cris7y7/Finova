@@ -885,6 +885,7 @@ window.abrirModalAbonar = abrirModalAbonar;
 window.cerrarModalAbonar = cerrarModalAbonar;
 window.confirmarAbono = confirmarAbono;
 window.renderMetasAhorro = renderMetasAhorro;
+window.renderMetas = renderMetasAhorro;
 
 window.cambiarEstrategiaDeuda = cambiarEstrategiaDeuda;
 window.cambiarExtraPagoDeuda = cambiarExtraPagoDeuda;

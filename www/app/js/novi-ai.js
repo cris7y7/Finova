@@ -1727,8 +1727,8 @@ async function procesarImagenChatIA(event) {
 
     if (esComprobante || comercio !== "Recibo / Comprobante") {
       respuestaTexto = isEn
-        ? "**Receipt / Voucher Detected** Analyzed with Vision-OCR 2.0. Found **" + comercio + "** for **" + fmt(monto) + "** (" + cat + " · Account: **" + metodoRaw + "**).\n\nWould you like to log this expense in 1 tap?\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]"
-        : "**¡Recibo / Comprobante Detectado!** Analicé tu imagen con Vision-OCR 2.0. Detecté **" + comercio + "** por **" + fmt(monto) + "** (Categoría: **" + cat + "** · Medio/Cuenta: **" + metodoRaw + "**).\n\n¿Deseas registrar este gasto en tu perfil en 1 toque?\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]";
+        ? "**Receipt / Voucher Detected** Analyzed with Vision-OCR 2.0. Found **" + comercio + "** for **" + fmt(monto) + "** (" + cat + " · Account: **" + metodoRaw + "**).\n\nWould you like to log this expense in 1 tap?\n\n[ACTION:REGISTRAR_GASTO|" + monto + "|" + cat + "|" + comercio + "|" + resolverCuentaId(metodo) + "]"
+        : "**¡Recibo / Comprobante Detectado!** Analicé tu imagen con Vision-OCR 2.0. Detecté **" + comercio + "** por **" + fmt(monto) + "** (Categoría: **" + cat + "** · Medio/Cuenta: **" + metodoRaw + "**).\n\n¿Deseas registrar este gasto en tu perfil en 1 toque?\n\n[ACTION:REGISTRAR_GASTO|" + monto + "|" + cat + "|" + comercio + "|" + resolverCuentaId(metodo) + "]";
     } else {
       const pctDisp = dispReal > 0 ? Math.round((monto / dispReal) * 100) : 100;
       const colorBarra = pctDisp > 50 ? "#ef4444" : pctDisp > 20 ? "#f59e0b" : "#22c55e";
@@ -1753,12 +1753,12 @@ async function procesarImagenChatIA(event) {
           "• **Budget Impact:** " + pctDisp + "% of Real Available (" + fmt(dispReal) + ").\n" +
           "• **Verdict:** " + veredictoTexto + "\n\n" +
           "<div style='background:rgba(255,255,255,0.08);height:8px;border-radius:4px;overflow:hidden;margin:8px 0;'><div style='width:" + Math.min(100, pctDisp) + "%;height:100%;background:" + colorBarra + ";border-radius:4px;'></div></div>\n\n" +
-          "If you decide to buy it, apply it in 1 tap:\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]"
+          "If you decide to buy it, apply it in 1 tap:\n\n[ACTION:REGISTRAR_GASTO|" + monto + "|" + cat + "|" + comercio + "|" + resolverCuentaId(metodo) + "]"
         : "**Evaluación de Compra con Visión IA:** Detecté un producto o etiqueta por **" + fmt(monto) + "**.\n\n" +
           "• **Impacto Presupuestario:** Consume el **" + pctDisp + "%** de tu Disponible Real (" + fmt(dispReal) + ").\n" +
           "• **Dictamen:** " + veredictoTexto + "\n\n" +
           "<div style='background:rgba(255,255,255,0.08);height:8px;border-radius:4px;overflow:hidden;margin:8px 0;'><div style='width:" + Math.min(100, pctDisp) + "%;height:100%;background:" + colorBarra + ";border-radius:4px;'></div></div>\n\n" +
-          "Si ya lo compraste, anótalo en 1 toque:\n\n[ACCION_OK:gasto:" + monto + ":" + cat + ":" + comercio + ":" + metodo + "]");
+          "Si ya lo compraste, anótalo en 1 toque:\n\n[ACTION:REGISTRAR_GASTO|" + monto + "|" + cat + "|" + comercio + "|" + resolverCuentaId(metodo) + "]");
     }
   } else {
     respuestaTexto = isEn
@@ -2083,8 +2083,8 @@ window.construirContextoFinanciero = construirContextoFinanciero;
 window.enviarPromptIA = enviarPromptIA;
 window.enviarMensajeIA2 = enviarMensajeIA2;
 window.iaChatKeydown2 = iaChatKeydown2;
-window.ejecutarAccionIA = ejecutarAccionIA;
-window.ejecutarAccionMultiIA = ejecutarAccionMultiIA;
+window.ejecutarAccionIA = ejecutarAccionOmnipotenteNOVI;
+window.ejecutarAccionMultiIA = ejecutarAccionOmnipotenteNOVI;
 window.abrirCamaraChatIA = abrirCamaraChatIA;
 window.procesarImagenChatIA = procesarImagenChatIA;
 window.obtenerMemoriasFinancieras = obtenerMemoriasFinancieras;

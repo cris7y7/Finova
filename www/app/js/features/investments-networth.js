@@ -120,13 +120,20 @@ window.InvestmentsNetWorth = (function () {
   // ── Cálculo Integral de Patrimonio Neto ────────────────────────────────
   function calcularPatrimonioNeto() {
     let totalCuentas = 0;
+    let totalTarjetasUsado = 0;
     try {
-      const rawCuentas = localStorage.getItem("novyra_cuentas");
-      if (rawCuentas) {
-        const cuentas = JSON.parse(rawCuentas);
+      const cuentas = typeof cargarCuentas === "function"
+        ? cargarCuentas()
+        : JSON.parse(localStorage.getItem("novyra_cuentas") || localStorage.getItem("cuentas") || "[]");
+      if (Array.isArray(cuentas)) {
         cuentas.forEach(c => {
           if (c.tipo !== "credito") {
-            totalCuentas += (c.saldo || 0);
+            totalCuentas += Number(c.saldo || 0);
+          } else {
+            const usado = c.deudaActual !== undefined
+              ? Math.max(0, Number(c.deudaActual) || 0)
+              : (c.saldo < 0 ? Math.abs(c.saldo) : 0);
+            totalTarjetasUsado += usado;
           }
         });
       }
@@ -134,11 +141,12 @@ window.InvestmentsNetWorth = (function () {
 
     let totalMetas = 0;
     try {
-      const rawMetas = localStorage.getItem("metasAhorro");
-      if (rawMetas) {
-        const metas = JSON.parse(rawMetas);
+      const metas = typeof cargarMetas === "function"
+        ? cargarMetas()
+        : JSON.parse(localStorage.getItem("metasAhorro") || "[]");
+      if (Array.isArray(metas)) {
         metas.forEach(m => {
-          totalMetas += (m.actual || 0);
+          totalMetas += Number(m.actual || 0);
         });
       }
     } catch (e) {}
@@ -167,10 +175,11 @@ window.InvestmentsNetWorth = (function () {
 
     let totalActivosVarios = 0;
     try {
-      const rawAct = localStorage.getItem("activosFinanzas");
-      if (rawAct) {
-        const act = JSON.parse(rawAct);
-        act.forEach(a => { totalActivosVarios += (a.monto || 0); });
+      const act = typeof cargarActivos === "function"
+        ? cargarActivos()
+        : JSON.parse(localStorage.getItem("activosFinanzas") || localStorage.getItem("activos") || "[]");
+      if (Array.isArray(act)) {
+        act.forEach(a => { totalActivosVarios += Number(a.monto || 0); });
       }
     } catch (e) {}
 
@@ -178,26 +187,13 @@ window.InvestmentsNetWorth = (function () {
 
     let totalDeudas = 0;
     try {
-      const rawDeudas = localStorage.getItem("deudas");
-      if (rawDeudas) {
-        const deudas = JSON.parse(rawDeudas);
+      const deudas = typeof cargarDeudas === "function"
+        ? cargarDeudas()
+        : JSON.parse(localStorage.getItem("deudas") || "[]");
+      if (Array.isArray(deudas)) {
         deudas.forEach(d => {
-          if (!d.pagada && d.tipo === "debo") {
-            totalDeudas += (d.monto || 0);
-          }
-        });
-      }
-    } catch (e) {}
-
-    let totalTarjetasUsado = 0;
-    try {
-      const rawCuentas = localStorage.getItem("novyra_cuentas");
-      if (rawCuentas) {
-        const cuentas = JSON.parse(rawCuentas);
-        cuentas.forEach(c => {
-          if (c.tipo === "credito" && c.limiteCredito && c.saldo !== undefined) {
-            const usado = (c.saldo < 0) ? Math.abs(c.saldo) : 0;
-            totalTarjetasUsado += usado;
+          if (!d.pagada && (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo)) {
+            totalDeudas += Number(d.saldoPendiente !== undefined ? d.saldoPendiente : (d.monto || 0));
           }
         });
       }

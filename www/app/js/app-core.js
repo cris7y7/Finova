@@ -80,6 +80,7 @@ function verificarPlataformaNativa() {
 window.verificarPlataformaNativa = verificarPlataformaNativa;
 
 async function irA(sec) {
+  if (sec === "presupuesto") sec = "pres";
   try { sessionStorage.setItem("novyra_seccion_activa", sec); } catch(e){}
   cerrarDrawer();
   window.toggleHeaderTools?.(false);
@@ -94,10 +95,12 @@ async function irA(sec) {
   if (sec === "trends") { renderTendencias(); rellenarGrafMes(); actualizarGrafica(); actualizarGrafica6(); }
   if (sec === "cal") { generarCalendario(); renderRecMes(); }
   if (sec === "historial") { rellenarFiltros(); mostrar(); }
+  if (sec === "pres") { renderPresupuesto(); renderRec(); }
   if (sec === "config") { 
     renderTasas(false); 
     actualizarEstadoNotif(); 
     actualizarEstadoRecuerdos(); 
+    actualizarEstadoResumenSemanal();
     actualizarEstadoToggleAutoNotif(); 
     if (typeof renderConfigPin === "function") renderConfigPin(); 
     if (typeof renderConfigBio === "function") renderConfigBio(); 
@@ -696,14 +699,31 @@ async function agregarGasto() {
   if (!monto || monto <= 0) return toast(T("tMontoMal"), "warn");
   let cop = toCOP(monto);
 
-  // Descontar saldo de la cuenta si es de débito/efectivo
+  // Actualizar saldo de la cuenta (restaurando saldo anterior si se está editando)
   if (typeof cargarCuentas === "function") {
     const cuentas = cargarCuentas();
-    const cMatch = cuentas.find(c => c.id === cuentaId);
-    if (cMatch && cMatch.tipo !== "credito") {
-      cMatch.saldo = Math.max(0, (cMatch.saldo || 0) - cop);
-      guardarCuentas(cuentas);
+    if (editandoId) {
+      let gOld = gastos.find(x => x.id === editandoId);
+      if (gOld && gOld.cuentaId) {
+        const cOld = cuentas.find(c => c.id === gOld.cuentaId);
+        if (cOld) {
+          if (cOld.tipo === "credito") {
+            cOld.deudaActual = Math.max(0, (Number(cOld.deudaActual) || 0) - (Number(gOld.monto) || 0));
+          } else {
+            cOld.saldo = (Number(cOld.saldo) || 0) + (Number(gOld.monto) || 0);
+          }
+        }
+      }
     }
+    const cMatch = cuentas.find(c => c.id === cuentaId);
+    if (cMatch) {
+      if (cMatch.tipo === "credito") {
+        cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + cop;
+      } else {
+        cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - cop);
+      }
+    }
+    guardarCuentas(cuentas);
   }
 
   if (editandoId) {
@@ -1014,6 +1034,19 @@ let undoTimer = null;
 
 function eliminarGasto(id) {
   gastoEliminadoTemp = gastos.find(g => String(g.id) === String(id));
+  if (gastoEliminadoTemp && gastoEliminadoTemp.cuentaId && typeof cargarCuentas === "function") {
+    const cuentas = cargarCuentas();
+    const cMatch = cuentas.find(c => c.id === gastoEliminadoTemp.cuentaId);
+    if (cMatch) {
+      if (cMatch.tipo === "credito") {
+        cMatch.deudaActual = Math.max(0, (Number(cMatch.deudaActual) || 0) - (Number(gastoEliminadoTemp.monto) || 0));
+      } else {
+        cMatch.saldo = (Number(cMatch.saldo) || 0) + (Number(gastoEliminadoTemp.monto) || 0);
+      }
+      guardarCuentas(cuentas);
+      if (typeof renderCuentas === "function") renderCuentas();
+    }
+  }
   gastos = gastos.filter(g => String(g.id) !== String(id));
   guardar();
   mostrar();
@@ -1027,6 +1060,19 @@ function eliminarGasto(id) {
 
 function deshacerEliminar() {
   if (!gastoEliminadoTemp) return;
+  if (gastoEliminadoTemp.cuentaId && typeof cargarCuentas === "function") {
+    const cuentas = cargarCuentas();
+    const cMatch = cuentas.find(c => c.id === gastoEliminadoTemp.cuentaId);
+    if (cMatch) {
+      if (cMatch.tipo === "credito") {
+        cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + (Number(gastoEliminadoTemp.monto) || 0);
+      } else {
+        cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - (Number(gastoEliminadoTemp.monto) || 0));
+      }
+      guardarCuentas(cuentas);
+      if (typeof renderCuentas === "function") renderCuentas();
+    }
+  }
   gastos.push(gastoEliminadoTemp);
   gastos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
   gastoEliminadoTemp = null;
@@ -1074,6 +1120,11 @@ function editarGasto(id) {
   if (btnG) btnG.innerText = T("guardarCambios");
   toast(T("tEditando"));
   abrirBottomSheetGasto();
+  const cSel = document.getElementById("gastoCuenta");
+  if (cSel && g.cuentaId) cSel.value = g.cuentaId;
+  const cuoSel = document.getElementById("gastoCuotas");
+  if (cuoSel) cuoSel.value = String(g.cuotas || 1);
+  if (typeof alCambiarCuentaGasto === "function") alCambiarCuentaGasto();
   if (g.foto) {
     fotoTempBase64 = g.foto;
     mostrarPreviewFoto(g.foto);
@@ -1615,6 +1666,10 @@ function guardarPresupuesto() {
   document.getElementById("presVal").value = ""; toast(T("tLimOk", cat)); mostrar();
 }
 function renderPresupuesto() {
+  if (typeof renderPresupuestoAvanzado === "function") {
+    renderPresupuestoAvanzado();
+    return;
+  }
   let cont = document.getElementById("listaPres"); if (!cont) return;
   let pc = porCatMes(), tiene = false, html = "";
   categorias.forEach(cat => {
@@ -2503,7 +2558,29 @@ function actualizarEstadoResumenSemanal() {
   const activo = localStorage.getItem("resumenSemanal") === "true";
   document.getElementById("opt-resumen-on")?.classList.toggle("sel", activo);
   document.getElementById("opt-resumen-off")?.classList.toggle("sel", !activo);
+  const dot = document.getElementById("resumenSemanalDot");
+  const txt = document.getElementById("resumenSemanalEstado");
+  if (dot) dot.className = activo ? "notif-dot verde" : "notif-dot gris";
+  if (txt) txt.innerText = activo
+    ? (idioma === "es" ? "Resumen dominical activo (8:00 PM)" : "Weekly summary active (Sun 8:00 PM)")
+    : (idioma === "es" ? "Resumen semanal desactivado" : "Weekly summary disabled");
 }
+
+async function toggleResumenSemanal(activo) {
+  localStorage.setItem("resumenSemanal", activo ? "true" : "false");
+  actualizarEstadoResumenSemanal();
+  if (activo) {
+    await programarResumenSemanal();
+    toast(idioma === "es" ? "Resumen semanal activado" : "Weekly summary enabled", "success");
+  } else {
+    await cancelarNotif(9005);
+    toast(idioma === "es" ? "Resumen semanal desactivado" : "Weekly summary disabled", "info");
+  }
+}
+window.toggleResumenSemanal = toggleResumenSemanal;
+window.eliminarFotoTemp = function() {
+  if (typeof limpiarFormularioFoto === "function") limpiarFormularioFoto();
+};
 
 async function programarResumenSemanal() {
   if (localStorage.getItem("resumenSemanal") !== "true" || localStorage.getItem("notifPermiso") !== "granted") return;
@@ -2743,10 +2820,6 @@ async function verificarDeudas() {
 }
 
 let obMonedaEleg = "COP";
-
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof obSelMoneda === "function") obSelMoneda("COP");
-});
 
 function terminarOnboarding(verTut) {
   moneda = obMonedaEleg;

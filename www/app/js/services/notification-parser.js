@@ -2253,10 +2253,14 @@ window.solicitarExclusionBateriaApp = function () {
  */
 function limpiarSpamOperadoresPrevio() {
   try {
-    const spamTerms = ["movistar", "pospago", "gigas", "plan", "gb libres", "prepago", "portabilidad"];
+    const promoOnlyTerms = [
+      "pasate a", "cambiate a", "gigas", "gb libres", "arma tu plan",
+      "mejora tu plan", "doble de datos", "portabilidad", "redes libres",
+      "todo incluido", "navega con", "oferta exclusiva"
+    ];
     let huboCambiosGastos = false;
 
-    // 1. Limpieza de gastos
+    // 1. Limpieza exclusiva de notificaciones promocionales basura (Jamas borra gastos manuales ni pagos legítimos a Movistar/Claro/Tigo)
     if (typeof gastos !== "undefined" && Array.isArray(gastos)) {
       const gastosFiltrados = gastos.filter(g => {
         if (!g) return false;
@@ -2264,13 +2268,14 @@ function limpiarSpamOperadoresPrevio() {
         const concepto = (g.concepto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const origen = (g.origen || "").toLowerCase();
 
-        const tieneTerminoSpam = spamTerms.some(term => nota.includes(term) || concepto.includes(term));
         const esDeNotif = origen.includes("notificacion") || origen.includes("notif") || origen.includes("radar");
-        const esPagoConfirmado = (nota.includes("pago exitoso") || nota.includes("factura pagada") || nota.includes("factura")) &&
-                                 !nota.includes("gigas") && !nota.includes("pospago") && !nota.includes("prepago") && !nota.includes("promo");
+        if (!esDeNotif) return true; // Jamás borrar gastos creados manualmente, por voz, OCR o NLP
 
-        if (tieneTerminoSpam && (esDeNotif || !esPagoConfirmado)) {
-          console.warn("🧹 [Anti-Spam Auto-Cleanup] Purgando gasto basura previo de operador:", g.nota || g.concepto);
+        const textoEval = `${nota} ${concepto}`;
+        const tieneFrasePromoExplicita = promoOnlyTerms.some(term => textoEval.includes(term));
+
+        if (tieneFrasePromoExplicita) {
+          console.warn("🧹 [Anti-Spam Auto-Cleanup] Purgando notificación promocional de operador:", g.nota || g.concepto);
           huboCambiosGastos = true;
           return false;
         }
@@ -2288,7 +2293,7 @@ function limpiarSpamOperadoresPrevio() {
       }
     }
 
-    // 2. Limpieza de novyra_notif_historial
+    // 2. Limpieza de novyra_notif_historial (solo ofertas promocionales explícitas)
     const keyHist = typeof claveP === "function" ? claveP("notif_historial") : "novyra_notif_historial";
     const rawHist = localStorage.getItem(keyHist);
     if (rawHist) {
@@ -2299,11 +2304,9 @@ function limpiarSpamOperadoresPrevio() {
             if (!h) return false;
             const com = (h.comercio || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             const raw = ((h.rawText || "") + " " + (h.rawTitle || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-            const tieneSpam = spamTerms.some(term => com.includes(term) || raw.includes(term));
-            const esPagoReal = (raw.includes("pago exitoso") || raw.includes("compraste") || raw.includes("factura pagada")) &&
-                               !raw.includes("pospago") && !raw.includes("prepago") && !raw.includes("gigas") && !raw.includes("plan");
-            if (tieneSpam && !esPagoReal) {
-              console.warn("🧹 [Anti-Spam Auto-Cleanup] Purgando notificación basura de historial:", h.comercio || h.rawTitle);
+            const tienePromoExplicita = promoOnlyTerms.some(term => com.includes(term) || raw.includes(term));
+            if (tienePromoExplicita) {
+              console.warn("🧹 [Anti-Spam Auto-Cleanup] Purgando notificación promocional de historial:", h.comercio || h.rawTitle);
               return false;
             }
             return true;
