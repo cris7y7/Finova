@@ -318,7 +318,7 @@
     }
   }
 
-  function aplicarPresetExtensiones(presetKey) {
+  function aplicarPresetExtensiones(presetKey, silent) {
     const presetMap = PRESETS[presetKey];
     if (!presetMap) return;
 
@@ -330,6 +330,8 @@
     guardarEstadoExtensiones(nuevoEstado);
     aplicarVisibilidadDOMExtensiones();
     renderExtensionesHub();
+
+    if (silent) return;
 
     const isEn = (typeof idioma !== 'undefined' ? idioma : 'es') === 'en';
     const nombresPreset = {

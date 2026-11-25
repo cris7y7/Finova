@@ -209,12 +209,12 @@ function renderMetasAhorro() {
             <div style="display:flex;align-items:flex-start;gap:10px;">
               <div class="meta-card-emoji" style="font-size:24px;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;">${typeof svgIcon === "function" ? svgIcon("target", 20) : "✦"}</div>
               <div class="meta-card-info">
-                <div class="meta-card-nombre" style="font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:6px;">
+                <div class="meta-card-nombre" style="font-weight:800;font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px;">
                   ${meta.nombre}
-                  ${badgeHito ? `<span style="font-size:10px;background:rgba(255,255,255,0.08);padding:2px 8px;border-radius:8px;font-weight:800;color:${col};">${badgeHito}</span>` : ''}
+                  ${badgeHito ? `<span style="font-size:10px;background:rgba(16,185,129,0.1);padding:2px 8px;border-radius:8px;font-weight:800;color:${col};">${badgeHito}</span>` : ''}
                 </div>
-                <div class="meta-card-fechas" style="font-size:11px;color:#94a3b8;margin-top:2px;">${diasTxt}</div>
-                ${proyTxt ? `<div style="margin-top:4px;color:#cbd5e1;font-size:11.5px;">${proyTxt}</div>` : ""}
+                <div class="meta-card-fechas" style="font-size:11px;color:var(--muted);margin-top:2px;">${diasTxt}</div>
+                ${proyTxt ? `<div style="margin-top:4px;color:var(--text2);font-size:11.5px;">${proyTxt}</div>` : ""}
               </div>
             </div>
             <div class="meta-card-montos" style="text-align:right;">
@@ -590,10 +590,10 @@ function renderDeudas() {
               ${esDebo ? '😬' : '🤝'}
             </div>
             <div>
-              <div style="font-weight:800;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:6px;">
+              <div style="font-weight:800;font-size:13.5px;color:var(--text);display:flex;align-items:center;gap:6px;">
                 ${d.nombre} ${prioridadBadge}
               </div>
-              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">
                 ${d.desc || (esDebo ? "Préstamo / Tarjeta" : "Dinero prestado")}${d.tasaInteres ? ` · Tasa: ${d.tasaInteres}% E.M.` : ''}${venceStr}
               </div>
             </div>
@@ -756,8 +756,8 @@ function renderFinanzas() {
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="font-size:20px;">${c.tipo === 'billetera' ? '📱' : c.tipo === 'efectivo' ? '💵' : '🏦'}</span>
               <div>
-                <strong style="color:#fff;font-size:13px;">${c.nombre}</strong>
-                <div style="font-size:11px;color:#94a3b8;">Cuenta vinculada (${c.tipo})</div>
+                <strong style="color:var(--text);font-size:13px;">${c.nombre}</strong>
+                <div style="font-size:11px;color:var(--muted);">Cuenta vinculada (${c.tipo})</div>
               </div>
             </div>
             <div style="text-align:right;">
@@ -775,8 +775,8 @@ function renderFinanzas() {
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="font-size:20px;">${emoji}</span>
               <div>
-                <strong style="color:#fff;font-size:13px;">${a.nombre}</strong>
-                <div style="font-size:11px;color:#94a3b8;text-transform:capitalize;">${a.tipo}</div>
+                <strong style="color:var(--text);font-size:13px;">${a.nombre}</strong>
+                <div style="font-size:11px;color:var(--muted);text-transform:capitalize;">${a.tipo}</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
@@ -804,8 +804,8 @@ function renderFinanzas() {
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="font-size:20px;">💵</span>
               <div>
-                <strong style="color:#fff;font-size:13px;">${i.nombre}</strong>
-                <div style="font-size:11px;color:#94a3b8;text-transform:capitalize;">${i.frecuencia} (${fmtMoneda(i.mensual)}/mes)</div>
+                <strong style="color:var(--text);font-size:13px;">${i.nombre}</strong>
+                <div style="font-size:11px;color:var(--muted);text-transform:capitalize;">${i.frecuencia} (${fmtMoneda(i.mensual)}/mes)</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">

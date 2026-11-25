@@ -120,11 +120,19 @@ let modoIncognito = localStorage.getItem("modoIncognito") === "true";
 function actualizarIconoIncognito() {
   let btn = document.getElementById("btnModoIncognito");
   if (!btn) return;
-  btn.innerHTML = modoIncognito
-    ? `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="#ef4444" style="width:20px;height:20px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>`
-    : `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--verde)" style="width:20px;height:20px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`;
-  btn.style.transform = "scale(0.88)";
-  setTimeout(() => { btn.style.transform = "scale(1)"; }, 150);
+  const svgHtml = modoIncognito
+    ? `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="#ef4444" style="width:17px;height:17px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>`
+    : `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--verde)" style="width:17px;height:17px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`;
+
+  if (btn.classList.contains("header-tool-item")) {
+    const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+    const lbl = modoIncognito
+      ? (isEn ? "Show Balances" : "Mostrar Saldos")
+      : (isEn ? "Privacy Mode" : "Modo Privacidad");
+    btn.innerHTML = `<span class="tool-item-icon">${svgHtml}</span><span class="tool-item-label">${lbl}</span>`;
+  } else {
+    btn.innerHTML = svgHtml;
+  }
 }
 
 function toggleModoIncognito() {
@@ -218,27 +226,49 @@ ${(PALETAS[paleta] && PALETAS[paleta].nombre) || 'Verde'}
 }
 
 function obGoTo(paso) {
-  if (paso >= 1) {
-    localStorage.setItem("onboardingDone", "true");
-    const ob = document.getElementById("onboarding");
-    if (ob) ob.style.display = "none";
-  } else {
-    document.querySelectorAll(".ob-step").forEach(s => s.classList.remove("activo"));
-    const obEl = document.getElementById("ob-" + paso);
-    if (obEl) obEl.classList.add("activo");
+  const stepIdx = Math.max(0, Math.min(1, Number(paso) || 0));
+  document.querySelectorAll(".ob-step").forEach(s => s.classList.remove("activo"));
+  const obEl = document.getElementById("ob-" + stepIdx);
+  if (obEl) {
+    obEl.classList.add("activo");
+    obEl.querySelectorAll(".ob-dot").forEach((d, idx) => {
+      d.classList.toggle("activo", idx === stepIdx);
+    });
   }
 }
 
-function obSelMoneda(m) {
+function obSelMoneda(m, silent) {
+  if (!m) return;
   moneda = m;
+  if (typeof obMonedaEleg !== "undefined") obMonedaEleg = m;
+  window.obMonedaEleg = m;
   localStorage.setItem("moneda", m);
-  localStorage.setItem("onboardingDone", "true");
-  const ob = document.getElementById("onboarding");
-  if (ob) ob.style.display = "none";
-  aplicarIdioma();
-  mostrar();
-  toast(T("tMonedaOk", m));
+  ["COP", "USD", "MXN"].forEach(code => {
+    const card = document.getElementById("ob-" + code.toLowerCase());
+    if (card) card.classList.toggle("sel", code === m);
+    const opt = document.getElementById("opt-" + code);
+    if (opt) opt.classList.toggle("sel", code === m);
+  });
+  let sym = document.getElementById("monedaSym");
+  if (sym && MINFO[m]) sym.innerText = MINFO[m].sym;
+  if (!silent && typeof mostrar === "function") {
+    mostrar();
+  }
 }
+
+function obSelModoEspacio(presetKey) {
+  if (!presetKey) return;
+  ["minimalista", "estandar", "pro"].forEach(k => {
+    const el = document.getElementById("ob-mode-" + k);
+    if (el) el.classList.toggle("sel", k === presetKey);
+  });
+  if (window.NovyraExtensions && typeof window.NovyraExtensions.applyPreset === "function") {
+    window.NovyraExtensions.applyPreset(presetKey, true);
+  }
+}
+window.obGoTo = obGoTo;
+window.obSelMoneda = obSelMoneda;
+window.obSelModoEspacio = obSelModoEspacio;
 
 function aplicarTema() {
   let esC = tema === "light";
@@ -599,7 +629,21 @@ function aplicarIdioma() {
   ["COP", "USD", "MXN"].forEach(function(c) {
     const el = document.getElementById("opt-" + c);
     if (el) el.classList.toggle("sel", moneda === c);
+    const obEl = document.getElementById("ob-" + c.toLowerCase());
+    if (obEl) obEl.classList.toggle("sel", moneda === c);
   });
+  const isEnLang = idioma === "en";
+  const obSkip0 = document.getElementById("ob-skip-top-0");
+  if (obSkip0) obSkip0.innerText = isEnLang ? "Skip" : "Omitir";
+  const obSkip1 = document.getElementById("ob-skip-top-1");
+  if (obSkip1) obSkip1.innerText = isEnLang ? "Skip" : "Omitir";
+  const obBack1 = document.getElementById("ob-back-1");
+  if (obBack1) obBack1.innerText = isEnLang ? "← Back" : "← Volver";
+  const obWsLbl = document.getElementById("ob-workspace-label");
+  if (obWsLbl) obWsLbl.innerText = isEnLang ? "INITIAL WORKSPACE PROFILE" : "MODO DE ESPACIO INICIAL";
+  const obCurrLbl = document.getElementById("ob-currency-label");
+  if (obCurrLbl) obCurrLbl.innerText = isEnLang ? "PRIMARY CURRENCY" : "MONEDA PRINCIPAL";
+  if (typeof actualizarIconoIncognito === "function") actualizarIconoIncognito();
   document.documentElement.lang = idioma;
 
   let gv = document.getElementById("grafVacio"); if (gv) gv.innerText = T("grafVacio");

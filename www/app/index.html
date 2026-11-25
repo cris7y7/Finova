@@ -54,7 +54,7 @@
       <div class="splash-tagline">
         <span>Mejora tu vida</span>
         <span class="splash-dot"></span>
-        <span class="splash-ver">v4.0</span>
+        <span class="splash-ver">v4.1</span>
       </div>
     </div>
     <div class="splash-bar-track">
@@ -64,9 +64,12 @@
 
   <!-- PIN LOCK (SEGURIDAD DE GRADO BANCARIO CON RECUPERACIÓN CRIPTOGRÁFICA) -->
   <div id="pinLock" style="display:none;">
-    <button id="btnPinCerrar" onclick="ocultarPinLock()" style="display:none;position:absolute;top:24px;right:24px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;align-items:center;justify-content:center;z-index:20001;">✕</button>
+    <button id="btnPinCerrar" class="pin-close-btn" onclick="ocultarPinLock()" style="display:none;">✕</button>
     
-    <div id="pinTecladoContenedor" style="width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;">
+    <div id="pinTecladoContenedor" class="pin-keypad-shell">
+      <div class="pin-shield-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
       <div class="pin-logo">NOVYRA</div>
       <div class="pin-titulo" id="pinTitulo">Ingresa tu PIN</div>
       <div class="pin-sub" id="pinSub">Accede a tus finanzas de forma segura</div>
@@ -92,26 +95,28 @@
       </div>
       <div class="pin-intentos" id="pinIntentos"></div>
       <button class="bio-btn" id="btnBiometria" onclick="autenticarBiometria()" style="display:none;margin-top:12px;">
-        <i data-lucide="fingerprint" style="width:24px;height:24px;"></i>
+        <i data-lucide="fingerprint" style="width:22px;height:22px;"></i>
         <span id="btnBioLabel">Usar huella / Face ID</span>
       </button>
-      <div style="margin-top:16px;text-align:center;">
-        <button id="btnPinOlvide" onclick="mostrarFormularioRecuperacion()" style="background:none;border:none;color:#94a3b8;font-size:12.5px;cursor:pointer;text-decoration:underline;padding:6px 12px;">
+      <div style="margin-top:14px;text-align:center;">
+        <button id="btnPinOlvide" class="pin-forgot-link" onclick="mostrarFormularioRecuperacion()">
           ¿Olvidaste tu PIN? Recuperar con Clave Maestra
         </button>
       </div>
     </div>
 
     <!-- FORMULARIO DE RECUPERACIÓN CON CLAVE DE 8 DÍGITOS -->
-    <div id="pinRecuperacionContenedor" style="display:none;width:100%;max-width:340px;background:#0d1322;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:24px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.8);">
-      <div style="margin-bottom:10px;color:var(--verde);display:flex;justify-content:center;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L11 9l-1.5-1.5L8 9l-1.5-1.5L5 9l-1.5-1.5L2 9l2 2 1.5-1.5L7 11l1.5-1.5L10 11l1.5-1.5L13 11l5-5"/><circle cx="15.5" cy="8.5" r="5.5"/></svg></div>
-      <div id="L-pinRecupTitulo" style="font-size:16px;font-weight:900;color:#fff;margin-bottom:6px;">Recuperación de Emergencia</div>
-      <p id="L-pinRecupDesc" style="font-size:12px;color:#94a3b8;margin:0 0 16px;line-height:1.5;">
+    <div id="pinRecuperacionContenedor" class="pin-recovery-card" style="display:none;">
+      <div class="pin-shield-badge" style="margin:0 auto 12px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L11 9l-1.5-1.5L8 9l-1.5-1.5L5 9l-1.5-1.5L2 9l2 2 1.5-1.5L7 11l1.5-1.5L10 11l1.5-1.5L13 11l5-5"/><circle cx="15.5" cy="8.5" r="5.5"/></svg>
+      </div>
+      <div id="L-pinRecupTitulo" style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px;">Recuperación de Emergencia</div>
+      <p id="L-pinRecupDesc" style="font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.5;">
         Ingresa la <strong>Clave de Respaldo de 8 dígitos</strong> que guardaste al configurar tu PIN.
       </p>
 
       <div style="margin-bottom:12px;">
-        <input type="text" id="inputCodigoRecuperacion" placeholder="••••  ••••" maxlength="11" oninput="formatearInputRecuperacion(this)" style="width:100%;text-align:center;font-size:20px;font-weight:900;letter-spacing:4px;padding:12px;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.4);border-radius:14px;outline:none;">
+        <input type="text" id="inputCodigoRecuperacion" class="pin-recovery-input" placeholder="••••  ••••" maxlength="11" oninput="formatearInputRecuperacion(this)">
       </div>
 
       <div id="msgErrorRecuperacion" style="font-size:11.5px;color:#ef4444;font-weight:700;margin-bottom:12px;min-height:16px;"></div>
@@ -120,13 +125,13 @@
         <button id="btnValidarRecuperacion" onclick="ejecutarRecuperacionConCodigo()" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;">
           <span id="L-btnValidarRecuperacion">Validar y Restablecer PIN</span>
         </button>
-        <button onclick="ocultarFormularioRecuperacion()" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12px;border-radius:12px;color:#94a3b8;">
+        <button onclick="ocultarFormularioRecuperacion()" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12px;border-radius:12px;">
           <span id="L-btnVolverTecladoPin">Volver al Teclado PIN</span>
         </button>
       </div>
 
-      <div style="margin-top:16px;border-top:1px solid rgba(255,255,255,0.06);padding-top:12px;">
-        <button onclick="restablecerFabricaTotal()" style="background:none;border:none;color:#64748b;font-size:11px;cursor:pointer;text-decoration:underline;">
+      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
+        <button onclick="restablecerFabricaTotal()" class="pin-forgot-link" style="font-size:11px;">
           <span id="L-btnRestablecerFabricaPin">¿Perdiste tu clave? Restablecer app de fábrica</span>
         </button>
       </div>
@@ -134,91 +139,162 @@
 
   </div>
 
-  <!-- ONBOARDING -->
+  <!-- ONBOARDING EJECUTIVO (PRIMERA ENTRADA · LINEAR / MERCURY / REVOLUT) -->
   <div id="onboarding">
 
-    <!-- PASO 0: Bienvenida -->
+    <!-- PASO 0: Bienvenida Ejecutiva -->
     <div class="ob-step activo" id="ob-0">
-      <button class="ob-btn-skip-top" onclick="obGoTo(1)">Omitir</button>
-      <div class="ob-icon">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1db954" stroke-width="1.5"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
-          <path d="M8 12l3 3 5-5" />
+      <div class="ob-topbar">
+        <div class="ob-brand-pill">
+          <span class="ob-brand-dot"></span>
+          <span>NOVYRA · v4.1</span>
+        </div>
+        <button type="button" class="ob-btn-skip-top" id="ob-skip-top-0" onclick="terminarOnboarding(false)">Omitir</button>
+      </div>
+
+      <div class="ob-hero-emblem">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
         </svg>
       </div>
-      <div class="ob-titulo" id="ob-titulo-0"></div>
-      <div class="ob-desc" id="ob-desc-0"></div>
+
+      <div class="ob-titulo" id="ob-titulo-0">Bienvenido a NOVYRA</div>
+      <div class="ob-desc" id="ob-desc-0">Arquitectura financiera inteligente con IA, automatización bancaria y privacidad total.</div>
+
       <div class="ob-features">
         <div class="ob-feat-item">
-          <div class="ob-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <div class="ob-feat-icon ob-ico-emerald">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
           <div class="ob-feat-text">
-            <strong id="ob-feat1-title"></strong>
-            <span id="ob-feat1-desc"></span>
+            <strong id="ob-feat1-title">Radar Bancario &amp; Billeteras Espejo</strong>
+            <span id="ob-feat1-desc">Detecta tus compras al instante en Nequi, Bancolombia, Nu y más, sin pedirte claves ni números de tarjeta.</span>
           </div>
         </div>
         <div class="ob-feat-item">
-          <div class="ob-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+          <div class="ob-feat-icon ob-ico-sky">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+          </div>
           <div class="ob-feat-text">
-            <strong id="ob-feat2-title"></strong>
-            <span id="ob-feat2-desc"></span>
+            <strong id="ob-feat2-title">Vision-OCR 2.0, Voz y NOVI AI</strong>
+            <span id="ob-feat2-desc">Escanea tirillas y comprobantes en 1 toque, dicta gastos ('Almuerzo 20k') o conversa con tu copiloto IA.</span>
           </div>
         </div>
         <div class="ob-feat-item">
-          <div class="ob-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div class="ob-feat-icon ob-ico-violet">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
           <div class="ob-feat-text">
-            <strong id="ob-feat3-title"></strong>
-            <span id="ob-feat3-desc"></span>
+            <strong id="ob-feat3-title">Bóveda Cero-Conocimiento AES-256</strong>
+            <span id="ob-feat3-desc">Tus datos viven cifrados en tu dispositivo con respaldo privado opcional en tu propio Google Drive.</span>
           </div>
         </div>
       </div>
+
       <div class="ob-dots">
-        <div class="ob-dot activo"></div>
-        <div class="ob-dot"></div>
+        <div class="ob-dot activo" onclick="obGoTo(0)"></div>
+        <div class="ob-dot" onclick="obGoTo(1)"></div>
       </div>
+
       <div class="ob-btns">
-        <button onclick="obGoTo(1)"><span id="ob-btn-0"></span></button>
+        <button type="button" class="ob-btn-primary" onclick="obGoTo(1)"><span id="ob-btn-0">Configurar mi espacio →</span></button>
       </div>
     </div>
 
-    <!-- PASO 1: Moneda -->
+    <!-- PASO 1: Divisa Principal & Modo de Espacio -->
     <div class="ob-step" id="ob-1">
-      <div class="ob-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-      <div class="ob-titulo" id="ob-titulo-1"></div>
-      <div class="ob-desc" id="ob-desc-1"></div>
-      <div class="option-grid-3" style="margin:12px 0 20px;">
-        <div class="option-btn" id="ob-cop" onclick="obSelMoneda('COP')">COP</div>
-        <div class="option-btn" id="ob-usd" onclick="obSelMoneda('USD')">USD</div>
-        <div class="option-btn" id="ob-mxn" onclick="obSelMoneda('MXN')">MXN</div>
+      <div class="ob-topbar">
+        <button type="button" class="ob-btn-back" id="ob-back-1" onclick="obGoTo(0)">← Volver</button>
+        <button type="button" class="ob-btn-skip-top" id="ob-skip-top-1" onclick="terminarOnboarding(false)">Omitir</button>
       </div>
-      <div class="ob-dots">
-        <div class="ob-dot"></div>
-        <div class="ob-dot activo"></div>
+
+      <div class="ob-hero-emblem ob-emblem-sm">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       </div>
+
+      <div class="ob-titulo" id="ob-titulo-1">Personaliza tu experiencia</div>
+      <div class="ob-desc ob-desc-compact" id="ob-desc-1">Elige tu divisa base y el nivel de herramientas con el que deseas iniciar.</div>
+
+      <div class="ob-section-kicker" id="ob-currency-label">MONEDA PRINCIPAL</div>
+      <div class="ob-currency-grid">
+        <div class="option-btn ob-curr-card sel" id="ob-cop" onclick="obSelMoneda('COP')">
+          <span class="ob-curr-sym">$</span>
+          <span class="ob-curr-code">COP</span>
+          <span class="ob-curr-name">Peso Col.</span>
+        </div>
+        <div class="option-btn ob-curr-card" id="ob-usd" onclick="obSelMoneda('USD')">
+          <span class="ob-curr-sym">US$</span>
+          <span class="ob-curr-code">USD</span>
+          <span class="ob-curr-name">Dólar</span>
+        </div>
+        <div class="option-btn ob-curr-card" id="ob-mxn" onclick="obSelMoneda('MXN')">
+          <span class="ob-curr-sym">MX$</span>
+          <span class="ob-curr-code">MXN</span>
+          <span class="ob-curr-name">Peso Mex.</span>
+        </div>
+      </div>
+
+      <div class="ob-section-kicker" id="ob-workspace-label">MODO DE ESPACIO INICIAL</div>
+      <div class="ob-modes-list">
+        <div class="ob-mode-card" id="ob-mode-minimalista" onclick="obSelModoEspacio('minimalista')">
+          <span class="ext-preset-dot dot-minimal"></span>
+          <div class="ob-mode-info">
+            <strong>Minimalista</strong>
+            <span>Solo gastos rápidos, cuentas, presupuesto y NOVI AI</span>
+          </div>
+        </div>
+        <div class="ob-mode-card sel" id="ob-mode-estandar" onclick="obSelModoEspacio('estandar')">
+          <span class="ext-preset-dot dot-standard"></span>
+          <div class="ob-mode-info">
+            <strong>Estándar <em class="ob-rec-pill">Recomendado</em></strong>
+            <span>Incluye metas, deudas, suscripciones y simulador</span>
+          </div>
+        </div>
+        <div class="ob-mode-card" id="ob-mode-pro" onclick="obSelModoEspacio('pro')">
+          <span class="ext-preset-dot dot-pro"></span>
+          <div class="ob-mode-info">
+            <strong>Suite Completa (Pro)</strong>
+            <span>Activa inversiones, gastos en pareja y nivel XP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ob-dots" style="margin-bottom:16px;">
+        <div class="ob-dot" onclick="obGoTo(0)"></div>
+        <div class="ob-dot activo" onclick="obGoTo(1)"></div>
+      </div>
+
       <div class="ob-btns">
-        <button onclick="terminarOnboarding(false)"><span id="ob-btn-1"></span></button>
-        <button class="btn-gris" onclick="terminarOnboarding(false)" style="margin-top:8px;"><span
-            id="ob-skip-1"></span></button>
+        <button type="button" class="ob-btn-primary" onclick="terminarOnboarding(false)"><span id="ob-btn-1">Entrar a NOVYRA →</span></button>
+        <button type="button" class="btn-gris ob-btn-tour" onclick="terminarOnboarding(true)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          <span id="ob-skip-1">Hacer recorrido interactivo (30s)</span>
+        </button>
       </div>
     </div>
 
   </div>
 
-  <!-- TUTORIAL -->
-  <div id="tutorialModal">
+  <!-- TUTORIAL INTERACTIVO EJECUTIVO -->
+  <div id="tutorialModal" onclick="if(event.target.id==='tutorialModal') cerrarTutorial()">
     <div class="tutorial-card">
       <div class="tut-header">
-        <div class="tut-step-badge" id="tutStepBadge"></div>
-        <button class="tut-close" onclick="cerrarTutorial()">✕</button>
+        <div class="tut-header-left">
+          <span class="tut-brand-kicker">GUÍA RÁPIDA</span>
+          <div class="tut-step-badge" id="tutStepBadge">PASO 1 / 5</div>
+        </div>
+        <button type="button" class="tut-close" onclick="cerrarTutorial()" aria-label="Cerrar tutorial">✕</button>
       </div>
       <div class="tut-progreso">
         <div class="tut-progreso-fill" id="tutProgreso"></div>
       </div>
-      <div class="tut-dots" id="tutDots"></div>
       <div id="tutContenido"></div>
+      <div class="tut-dots" id="tutDots"></div>
       <div class="tut-nav">
-        <button class="btn-gris btn-sm" id="tutBtnAnt" onclick="tutNav(-1)" style="display:none;">←</button>
-        <button id="tutBtnSig" onclick="tutNav(1)">→</button>
+        <button type="button" class="btn-gris tut-btn-prev" id="tutBtnAnt" onclick="tutNav(-1)" style="display:none;">← Anterior</button>
+        <button type="button" class="tut-btn-next" id="tutBtnSig" onclick="tutNav(1)">Siguiente →</button>
       </div>
     </div>
   </div>
@@ -283,7 +359,7 @@
       <input type="text" id="simConcepto" placeholder="Ej: Zapatillas deportivas, Reloj..." style="margin-top:2px;">
 
       <div class="form-sublabel" style="margin-top:10px;" id="L-simCuentaLabel">Cuenta o Tarjeta con que pagarías</div>
-      <select id="simCuenta" style="margin-top:2px;width:100%;padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:13px;"></select>
+      <select id="simCuenta" style="margin-top:2px;width:100%;padding:10px 12px;border-radius:12px;background:var(--input);border:1px solid var(--border);color:var(--text);font-size:13px;"></select>
 
       <button onclick="evaluarSimulacionCompra()"
         style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;">
@@ -479,9 +555,11 @@
               <div class="meta-sub" id="metaEstado">—</div>
             </div>
           </div>
-          <input type="number" id="inputIngreso">
-          <input type="number" id="inputMeta">
-          <button onclick="guardarMeta()"><span id="L-guardmeta"></span></button>
+          <div class="input-row" style="margin-top:10px;">
+            <input type="number" id="inputIngreso" min="0" style="margin-top:0;">
+            <input type="number" id="inputMeta" min="0" style="margin-top:0;">
+          </div>
+          <button onclick="guardarMeta()" style="margin-top:10px;"><span id="L-guardmeta"></span></button>
         </div>
       </div>
 
@@ -534,8 +612,15 @@
         </div>
       </div>
 
-      <button class="btn-gris" onclick="abrirTutorial()" style="margin-top:4px;opacity:.7;font-size:13px;"><span
-          id="L-verTutorial"></span></button>
+      <button type="button" id="btnTutorialInicio" class="home-tutorial-banner btn-tutorial-pill" onclick="abrirTutorial()">
+        <span class="home-tut-left">
+          <span class="home-tut-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          </span>
+          <span id="L-verTutorial">Recorrido interactivo de NOVYRA (30s)</span>
+        </span>
+        <span class="home-tut-chevron">›</span>
+      </button>
     </div>
 
     <!-- HISTORIAL -->
@@ -601,8 +686,8 @@
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
           <div style="width:38px;height:38px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;color:var(--verde);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
           <div>
-            <div style="font-size:14px;font-weight:900;color:#fff;" id="L-reportesCardTitulo">Centro de Reportes & Contabilidad</div>
-            <div style="font-size:11px;color:#94a3b8;" id="L-reportesCardSub">Informes ejecutivos PDF a 300 DPI y exportación Excel multi-campo</div>
+            <div style="font-size:14px;font-weight:800;color:var(--text);" id="L-reportesCardTitulo">Centro de Reportes &amp; Contabilidad</div>
+            <div style="font-size:11px;color:var(--muted);" id="L-reportesCardSub">Informes ejecutivos PDF a 300 DPI y exportación Excel multi-campo</div>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px;">
@@ -1064,7 +1149,7 @@
               <span class="settings-exec-hero-sub">Centro de Control · NOVYRA Titanium OS</span>
             </div>
           </div>
-          <span class="settings-version-pill">v4.0 PRO</span>
+          <span class="settings-version-pill">v4.1 PRO</span>
         </div>
 
         <!-- ========================================================== -->
@@ -1459,7 +1544,7 @@
 
         <!-- PIE DE SISTEMA EJECUTIVO -->
         <div class="settings-system-footer">
-          <div class="settings-system-brand">NOVYRA v4.0 · Titanium OS</div>
+          <div class="settings-system-brand">NOVYRA v4.1 · Titanium OS</div>
           <div class="settings-system-meta">Arquitectura Modular Zero-Latency · Cifrado Local AES-256</div>
         </div>
 
@@ -1572,7 +1657,7 @@
 
       <div class="drawer-footer">
         <span>© 2026 NOVYRA</span>
-        <span class="version-badge">v4.0</span>
+        <span class="version-badge">v4.1</span>
       </div>
     </div>
 

@@ -210,24 +210,24 @@ function mostrarModalClaveRecuperacion(codigo) {
   const codFormateado = `${codigo.slice(0, 4)} - ${codigo.slice(4, 8)}`;
 
   modal.innerHTML = `
-    <div style="background:#0d1322;border:1px solid rgba(34,197,94,0.3);border-radius:24px;padding:28px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.8);color:#e2e8f0;">
+    <div style="background:var(--card);border:1px solid rgba(34,197,94,0.35);border-radius:24px;padding:28px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.45);color:var(--text);">
       
-      <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:28px;">
-        🔑
+      <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;color:var(--verde);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
       </div>
       
-      <div style="font-size:17px;font-weight:900;color:#fff;margin-bottom:6px;">Clave Maestra de Emergencia</div>
+      <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">Clave Maestra de Emergencia</div>
       
-      <p style="font-size:12px;color:#94a3b8;margin:0 0 16px;line-height:1.5;">
-        Si alguna vez olvidas tu PIN, esta clave de 8 dígitos es la <strong style="color:#22c55e;">ÚNICA forma</strong> de restablecer tu acceso.
+      <p style="font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.5;">
+        Si alguna vez olvidas tu PIN, esta clave de 8 dígitos es la <strong style="color:var(--verde);">ÚNICA forma</strong> de restablecer tu acceso.
       </p>
 
-      <div style="background:#131a2b;border:1px dashed rgba(34,197,94,0.5);border-radius:16px;padding:16px 12px;margin-bottom:14px;">
-        <div style="font-size:24px;font-weight:900;letter-spacing:4px;color:#22c55e;font-family:monospace;" id="backupCodeDisplay">
+      <div style="background:var(--card2);border:1px dashed rgba(34,197,94,0.5);border-radius:16px;padding:16px 12px;margin-bottom:14px;">
+        <div style="font-size:24px;font-weight:900;letter-spacing:4px;color:var(--verde);font-family:monospace;" id="backupCodeDisplay">
           ${codFormateado}
         </div>
-        <div style="font-size:10px;color:#cbd5e1;margin-top:6px;">
-          ⚠️ Por seguridad, no guardes esta clave en capturas públicas.
+        <div style="font-size:10.5px;color:var(--muted);margin-top:6px;">
+          Por seguridad, guarda esta clave en un lugar privado fuera de capturas públicas.
         </div>
       </div>
 

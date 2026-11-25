@@ -504,13 +504,13 @@ function evaluarSimulacionCompra() {
   }
 
   const diarioInfoHtml = `
-    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
-      <div style="font-weight:800;color:#e2e8f0;margin-bottom:4px;">Impacto en tu Presupuesto Diario (${diasRestantes} días restantes):</div>
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
+      <div style="font-weight:800;color:var(--text);margin-bottom:4px;">Impacto en tu Presupuesto Diario (${diasRestantes} días restantes):</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
-        <span style="color:#94a3b8;">Disponible por día:</span>
-        <span><strong style="color:#94a3b8;">${fmtMoneda(diarioAntes)}/día</strong> ➔ <strong style="color:${diarioDespues < 15000 ? '#ef4444' : '#22c55e'};">${fmtMoneda(diarioDespues)}/día</strong></span>
+        <span style="color:var(--muted);">Disponible por día:</span>
+        <span><strong style="color:var(--muted);">${fmtMoneda(diarioAntes)}/día</strong> ➔ <strong style="color:${diarioDespues < 15000 ? '#ef4444' : '#22c55e'};">${fmtMoneda(diarioDespues)}/día</strong></span>
       </div>
-      <div style="font-size:10.5px;color:#facc15;margin-top:3px;">
+      <div style="font-size:10.5px;color:#d97706;font-weight:600;margin-top:3px;">
         Reduce tu margen de gasto seguro en <strong>-${fmtMoneda(impactoDiario)}/día</strong> de aquí a fin de mes.
       </div>
     </div>
@@ -1152,11 +1152,11 @@ function abrirOpcionesGasto(id) {
   const fFmt = new Date(g.fecha).toLocaleDateString(typeof T === "function" ? T("locale") : "es-CO", { day: "2-digit", month: "short", year: "numeric" });
 
   modal.innerHTML = `
-    <div class="modal-card card" style="max-width:430px;width:100%;background:#0d1322;border-radius:26px 26px 20px 20px;padding:20px 20px 24px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 -12px 40px rgba(0,0,0,0.7);animation:slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+    <div class="modal-card card" style="max-width:430px;width:100%;background:var(--card);border-radius:26px 26px 20px 20px;padding:20px 20px 24px;border:1px solid var(--border2);box-shadow:0 -12px 40px rgba(0,0,0,0.45);animation:slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
       <!-- Grab Bar -->
-      <div style="width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);margin:0 auto 16px;"></div>
+      <div style="width:36px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 16px;"></div>
 
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">
         <div style="flex:1;min-width:0;">
           <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">${g.categoria} • ${fFmt}</div>
           <h3 style="margin:4px 0 0;font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.nota || g.categoria}</h3>
@@ -1171,7 +1171,7 @@ function abrirOpcionesGasto(id) {
         </button>
 
         ${g.foto ? `
-          <button onclick="cerrarOpcionesGasto(); verFotoCompleta('${g.foto}')" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:700;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <button onclick="cerrarOpcionesGasto(); verFotoCompleta('${g.foto}')" class="btn-gris" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:700;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
             <i data-lucide="image" style="width:17px;height:17px;"></i>
             <span>Ver Recibo / Factura</span>
           </button>
@@ -2674,23 +2674,55 @@ function cerrarTutorial() {
   actualizarVisibilidadTutorial();
 }
 
+function irAPasoTutorial(idx) {
+  let pasos = T("tut");
+  if (!Array.isArray(pasos) || idx < 0 || idx >= pasos.length) return;
+  tutorialPaso = idx;
+  renderTutorialPaso();
+}
+window.irAPasoTutorial = irAPasoTutorial;
+
 function renderTutorialPaso() {
   let pasos = T("tut"), total = pasos.length, paso = pasos[tutorialPaso];
   let badgeEl = document.getElementById("tutStepBadge");
-  if (badgeEl) badgeEl.innerText = `${idioma === "es" ? "Paso" : "Step"} ${tutorialPaso + 1} ${idioma === "es" ? "de" : "of"} ${total}`;
+  if (badgeEl) badgeEl.innerText = `${idioma === "es" ? "PASO" : "STEP"} ${tutorialPaso + 1} / ${total}`;
   let progEl = document.getElementById("tutProgreso");
   if (progEl) progEl.style.width = `${((tutorialPaso + 1) / total) * 100}%`;
   let dots = document.getElementById("tutDots");
   if (dots) {
     dots.innerHTML = "";
-    for (let i = 0; i < total; i++) dots.innerHTML += `<div class="tut-dot ${i === tutorialPaso ? "activo" : ""}"></div>`;
+    for (let i = 0; i < total; i++) {
+      dots.innerHTML += `<button type="button" class="tut-dot ${i === tutorialPaso ? "activo" : ""}" onclick="irAPasoTutorial(${i})" aria-label="Paso ${i + 1}"></button>`;
+    }
   }
+  const cleanTitulo = String(paso.titulo || "").replace(/^\d+\.\s*/, "");
   let contEl = document.getElementById("tutContenido");
-  if (contEl) contEl.innerHTML = `<div class="tut-icon">${reemplazarEmojisA3D(paso.icon, 36)}</div><div class="tut-titulo">${reemplazarEmojisA3D(paso.titulo)}</div><div class="tut-desc">${reemplazarEmojisA3D(paso.desc)}</div>`;
+  if (contEl) {
+    contEl.innerHTML = `
+      <div class="tut-slide-body">
+        <div class="tut-icon-showcase">
+          ${render3DEmoji(paso.icon, 30)}
+        </div>
+        <div class="tut-titulo">${reemplazarEmojisA3D(cleanTitulo)}</div>
+        <div class="tut-desc">${reemplazarEmojisA3D(paso.desc)}</div>
+      </div>
+    `;
+  }
   if (typeof lucide !== "undefined") lucide.createIcons();
-  let ant = document.getElementById("tutBtnAnt"); if (ant) ant.style.display = tutorialPaso > 0 ? "block" : "none";
+  let ant = document.getElementById("tutBtnAnt");
+  if (ant) {
+    ant.style.display = tutorialPaso > 0 ? "inline-flex" : "none";
+    ant.innerHTML = idioma === "es" ? `← Anterior` : `← Back`;
+  }
   let sig = document.getElementById("tutBtnSig");
-  if (sig) sig.innerText = tutorialPaso === total - 1 ? (idioma === "es" ? "✅ ¡Completar tutorial!" : "✅ Complete tutorial!") : (idioma === "es" ? "Siguiente →" : "Next →");
+  if (sig) {
+    if (tutorialPaso === total - 1) {
+      const checkSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      sig.innerHTML = `${checkSvg}<span>${idioma === "es" ? "¡Comenzar ahora!" : "Get Started!"}</span>`;
+    } else {
+      sig.innerHTML = `<span>${idioma === "es" ? "Siguiente" : "Next"}</span><span>→</span>`;
+    }
+  }
 }
 
 function tutNav(dir) {
@@ -2819,14 +2851,15 @@ async function verificarDeudas() {
   }
 }
 
-let obMonedaEleg = "COP";
+let obMonedaEleg = localStorage.getItem("moneda") || "COP";
 
 function terminarOnboarding(verTut) {
-  moneda = obMonedaEleg;
+  moneda = obMonedaEleg || moneda || "COP";
   localStorage.setItem("moneda", moneda);
 
   localStorage.setItem("onboardingDone", "1");
   aplicarIdioma();
+  mostrar();
 
   let ob = document.getElementById("onboarding");
   if (ob) {
@@ -2836,7 +2869,8 @@ function terminarOnboarding(verTut) {
       if (verTut) abrirTutorial();
       if (pinActivo()) mostrarPinLock("unlock");
       else renderConfigPin();
-    }, 400);
+      sincronizarWidget();
+    }, 340);
   }
 }
 
@@ -3321,12 +3355,20 @@ window.onload = async function () {
       verificarRachaEnPeligro();
     }
 
+    actualizarVisibilidadTutorial();
+
     if (!localStorage.getItem("onboardingDone")) {
       let loc = navigator.language || "es";
       let mon = loc.startsWith("en-US") ? "USD" : loc.startsWith("es-MX") ? "MXN" : "COP";
-      obSelMoneda(mon);
       if (loc.startsWith("en")) { idioma = "en"; localStorage.setItem("idioma", "en"); }
+      obSelMoneda(mon, true);
       aplicarIdioma();
+      let ob = document.getElementById("onboarding");
+      if (ob) {
+        ob.style.display = "flex";
+        ob.classList.remove("oculto");
+      }
+      obGoTo(0);
     } else {
       let ob = document.getElementById("onboarding");
       if (ob) ob.style.display = "none";

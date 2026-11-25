@@ -238,7 +238,7 @@ window.SharedExpenses = (function () {
             👥
           </div>
 
-          <h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:#fff;text-align:center;width:100%;letter-spacing:-0.01em;">
+          <h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:var(--text);text-align:center;width:100%;letter-spacing:-0.01em;">
             ${isEn ? "Couple & Group Finances" : "Finanzas en Pareja & Grupos"}
           </h2>
 
