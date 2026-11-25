@@ -857,6 +857,7 @@ function crearPerfil() {
   if (document.getElementById("nuevoPerfilNombreSec")) document.getElementById("nuevoPerfilNombreSec").value = "";
 
   activarPerfil(id);
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   toast(T("tPerfilCreadoOk"));
 }
 function activarPerfil(id) {
@@ -875,6 +876,7 @@ function activarPerfil(id) {
   renderRacha();
   renderSemana();
   renderLimiteDiario();
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
 
   let p = getPerfiles().find(x => x.id === id);
   toast(T("tPerfilActivo", p?.nombre || id));
@@ -886,6 +888,7 @@ function eliminarPerfil(id) {
   let prefix = id === "default" ? "" : `${id}__`;
   ["gastos", "categorias", "presupuesto", "recurrentes", "meta", "recordatoriosCal"].forEach(k => localStorage.removeItem(id === "default" ? k : `${id}__${k}`));
   if (getPerfilActual() === id) activarPerfil(perfiles[0]?.id || "default");
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   renderPerfiles(); toast(T("tPerfilElim"));
 }
 

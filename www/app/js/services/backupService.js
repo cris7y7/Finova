@@ -12,7 +12,7 @@ export class BackupService {
     const todosLosDatos = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime")) {
+      if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime") && k !== "driveRefreshToken" && k !== "bioCachedPin") {
         todosLosDatos[k] = localStorage.getItem(k);
       }
     }

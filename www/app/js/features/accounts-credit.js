@@ -66,6 +66,9 @@ function cargarCuentas() {
 function guardarCuentas(cuentas) {
   const key = typeof claveP === "function" ? claveP("cuentas") : "novyra_cuentas";
   localStorage.setItem(key, JSON.stringify(cuentas));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 
 // ── Sistema de Amortización Francés Bancario ───────────────────────────

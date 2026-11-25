@@ -296,6 +296,7 @@ function agregarCategoria() {
   if (categorias.includes(n)) return toast(T("tCatExiste"), "warn");
   categorias.push(n);
   localStorage.setItem(claveP("categorias"), JSON.stringify(categorias));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("nuevaCat").value = "";
   cargarCategorias(); rellenarFiltros(); toast(T("tCatOk"));
 }
@@ -769,10 +770,6 @@ async function agregarGasto() {
   limpiarFormularioFoto();
   programarNotificacionesInteligentes().catch(e => console.warn("Notif:", e));
   cerrarBottomSheetGasto();
-
-  if (localStorage.getItem("driveConectado") === "true" && driveAccessToken && !driveSubiendoAhora) {
-    subirBackupDrive().catch(e => console.warn("Drive backup:", e));
-  }
 }
 
 // ── BANNER NOTIFICACIÓN BANCARIA (PRODUCTION GRADE) ─────────────
@@ -1210,6 +1207,7 @@ function guardarLimiteDiario() {
   let val = parseFloat(document.getElementById("inputLimiteDiario").value);
   if (!val || val <= 0) return toast(T("tLimMal"), "warn");
   localStorage.setItem("limiteDiario", String(toCOP(val)));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   toast(T("limiteDiarioOk", fmtMoneda(toCOP(val))));
   renderLimiteDiario();
   sincronizarWidget();
@@ -1663,6 +1661,7 @@ function guardarPresupuesto() {
   if (!val || val <= 0) return toast(T("tLimMal"), "warn");
   presupuesto[cat] = toCOP(val);
   localStorage.setItem(claveP("presupuesto"), JSON.stringify(presupuesto));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("presVal").value = ""; toast(T("tLimOk", cat)); mostrar();
 }
 function renderPresupuesto() {
@@ -1699,6 +1698,7 @@ function guardarMeta() {
   if (!ing || !aho) return toast(T("tMetaMal"), "warn");
   meta = { ahorro: toCOP(aho), ingreso: toCOP(ing) };
   localStorage.setItem(claveP("meta"), JSON.stringify(meta));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("inputIngreso").value = ""; document.getElementById("inputMeta").value = "";
   toast(T("tMetaOk")); mostrar();
 }
@@ -1749,12 +1749,14 @@ function agregarRecurrente() {
   if (!n || !m || m <= 0) return toast(T("tRecMal"), "warn");
   recurrentes.push({ id: Date.now(), nombre: n, monto: toCOP(m), categoria: cat });
   localStorage.setItem(claveP("recurrentes"), JSON.stringify(recurrentes));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("recNombre").value = ""; document.getElementById("recMonto").value = "";
   renderRec(); toast(T("tRecOk"));
 }
 function eliminarRec(id) {
   recurrentes = recurrentes.filter(r => r.id !== id);
   localStorage.setItem(claveP("recurrentes"), JSON.stringify(recurrentes));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   renderRec(); toast(T("tRecElim"));
 }
 function renderRec() {
@@ -1795,7 +1797,7 @@ async function exportarBackup() {
   const todosLosDatos = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime")) {
+    if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime") && k !== "driveRefreshToken" && k !== "bioCachedPin") {
       todosLosDatos[k] = localStorage.getItem(k);
     }
   }
@@ -2318,6 +2320,7 @@ async function guardarRecordatorioDia() {
   let id = Date.now();
   recordatoriosCal[clave].push({ id, titulo, hora, tipo });
   localStorage.setItem(claveP("recordatoriosCal"), JSON.stringify(recordatoriosCal));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   await programarRecordatorioDia(año, mes, dia, hora, titulo, id);
   renderRecDia(clave); generarCalendario(); renderRecMes();
   document.getElementById("recDiaTitulo").value = "";
@@ -2340,6 +2343,7 @@ function eliminarRecDia(clave, id) {
   recordatoriosCal[clave] = recordatoriosCal[clave].filter(r => r.id !== id);
   if (!recordatoriosCal[clave].length) delete recordatoriosCal[clave];
   localStorage.setItem(claveP("recordatoriosCal"), JSON.stringify(recordatoriosCal));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   renderRecDia(clave); generarCalendario(); renderRecMes(); toast(T("recElimOk"));
 }
 
@@ -2805,7 +2809,12 @@ function cerrarQuick() {
 }
 
 function cargarDeudas() { return JSON.parse(localStorage.getItem(claveP("deudas")) || "[]"); }
-function guardarDeudas(d) { localStorage.setItem(claveP("deudas"), JSON.stringify(d)); }
+function guardarDeudas(d) {
+  localStorage.setItem(claveP("deudas"), JSON.stringify(d));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
+}
 function agregarDeuda() {
   let nombre = document.getElementById("deudaNombre").value.trim();
   let monto = parseFloat(document.getElementById("deudaMonto").value);

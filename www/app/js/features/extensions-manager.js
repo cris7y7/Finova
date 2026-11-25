@@ -187,6 +187,9 @@
   function guardarEstadoExtensiones(estado) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      if (typeof window.notificarCambioYBackupDrive === 'function') {
+        window.notificarCambioYBackupDrive();
+      }
     } catch (e) {
       console.warn('Error guardando novyra_active_extensions:', e);
     }

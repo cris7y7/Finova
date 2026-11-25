@@ -38,6 +38,9 @@ function cargarConfigFreelancer() {
 function guardarConfigFreelancer(cfg) {
   const key = typeof claveP === "function" ? claveP("freelancer_buffer") : "novyra_freelancer_buffer";
   localStorage.setItem(key, JSON.stringify(cfg));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 
 function calcularDesglose50_30_20() {

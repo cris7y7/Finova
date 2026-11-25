@@ -87,12 +87,16 @@ function guardarTodoElEstado() {
 let driveDebounceTimer = null;
 function subirBackupDriveDebounced() {
   if (localStorage.getItem("driveConectado") !== "true") return;
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+    return;
+  }
   if (driveDebounceTimer) clearTimeout(driveDebounceTimer);
   driveDebounceTimer = setTimeout(() => {
     if (typeof subirBackupDrive === "function") {
-      subirBackupDrive().catch(e => console.warn("Drive debounced backup:", e));
+      subirBackupDrive(false).catch(e => console.warn("Drive debounced backup:", e));
     }
-  }, 2000);
+  }, 1500);
 }
 
 const guardar = () => {

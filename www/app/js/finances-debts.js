@@ -10,6 +10,9 @@ function cargarMetas() {
 }
 function guardarMetas(metas) {
   localStorage.setItem(claveP("metasAhorro"), JSON.stringify(metas));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 
 let metaEmojiSel = "✈️";
@@ -648,12 +651,18 @@ function cargarActivos() {
 }
 function guardarActivos(a) {
   localStorage.setItem(claveP("activos"), JSON.stringify(a));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 function cargarIngresos() {
   return JSON.parse(localStorage.getItem(claveP("ingresosFijos")) || "[]");
 }
 function guardarIngresos(i) {
   localStorage.setItem(claveP("ingresosFijos"), JSON.stringify(i));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 
 function agregarActivo() {

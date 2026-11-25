@@ -140,6 +140,9 @@ window.onBiometriaNativaExitosa = async function () {
     ocultarPinLock();
     localStorage.removeItem("pinIntentos");
     reiniciarAutoLock();
+    if (window.driveBackupPendiente && typeof window.notificarCambioYBackupDrive === "function") {
+      window.notificarCambioYBackupDrive();
+    }
     toast(typeof idioma !== "undefined" && idioma === "es" ? "¡Bienvenido! Desbloqueado con Huella / Face ID 🧬" : "Welcome! Biometric Unlock 🧬", "success");
     if (typeof vibrarNativo === "function") vibrarNativo(60);
   } catch (e) {
@@ -416,6 +419,7 @@ async function ejecutarRecuperacionConCodigo() {
   localStorage.removeItem("pinHash");
   localStorage.removeItem("pinSalt");
   localStorage.removeItem("pinBackupHash");
+  localStorage.removeItem("pinWrappedByMaster");
   localStorage.removeItem("bioActiva");
   localStorage.removeItem("biometriaActiva");
   localStorage.removeItem("bioCachedPin");
@@ -657,12 +661,24 @@ async function procesarPinCompleto() {
       const hashCodigo = await sha256(codigoRespaldo + salt);
       localStorage.setItem("pinBackupHash", hashCodigo);
 
+      // Envolver el PIN con la Clave Maestra (AES-GCM-256) para permitir descifrado E2E en la nube con cualquiera de los dos
+      try {
+        const masterWrapKey = await derivarClave(codigoRespaldo, salt);
+        const wrappedPin = await cifrar(pinBuffer, masterWrapKey);
+        localStorage.setItem("pinWrappedByMaster", wrappedPin);
+      } catch (eWrap) {
+        console.warn("No se pudo generar envoltura de recuperación:", eWrap);
+      }
+
       _aesKey = await derivarClave(pinBuffer, salt);
       ocultarPinLock();
       mostrarModalClaveRecuperacion(codigoRespaldo);
 
       renderConfigPin();
       renderConfigBio();
+      if (typeof window.notificarCambioYBackupDrive === "function") {
+        window.notificarCambioYBackupDrive();
+      }
       if (typeof ganarXP === "function") ganarXP(50, "PIN Activado");
     } else {
       if (pIn) pIn.innerText = "Los PINs no coinciden. Intenta de nuevo.";
@@ -683,6 +699,9 @@ async function procesarPinCompleto() {
       ocultarPinLock();
       localStorage.removeItem("pinIntentos");
       reiniciarAutoLock();
+      if (window.driveBackupPendiente && typeof window.notificarCambioYBackupDrive === "function") {
+        window.notificarCambioYBackupDrive();
+      }
       toast(typeof idioma !== "undefined" && idioma === "es" ? "¡Bienvenido a NOVYRA! 🚀" : "Welcome to NOVYRA! 🚀", "success");
     } else {
       let intentos = parseInt(localStorage.getItem("pinIntentos") || "0") + 1;
@@ -758,6 +777,9 @@ document.addEventListener("visibilitychange", () => {
     clearTimeout(pinAutoLockTimer);
     localStorage.setItem("pinLastHide", String(Date.now()));
     if (timeoutMin === "0") {
+      if (typeof window.flushPendingDriveSyncBeforeLock === "function") {
+        window.flushPendingDriveSyncBeforeLock();
+      }
       _aesKey = null;
       appDebeBloquear = true;
     }
@@ -781,6 +803,7 @@ function desactivarPin() {
   localStorage.removeItem("pinHash");
   localStorage.removeItem("pinSalt");
   localStorage.removeItem("pinBackupHash");
+  localStorage.removeItem("pinWrappedByMaster");
   localStorage.removeItem("bioActiva");
   localStorage.removeItem("biometriaActiva");
   localStorage.removeItem("bioCachedPin");
@@ -788,6 +811,9 @@ function desactivarPin() {
   localStorage.removeItem("pinIntentos");
   _aesKey = null;
   clearTimeout(pinAutoLockTimer);
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
   toast("Seguridad por PIN desactivada 🔓", "info");
   renderConfigPin();
   renderConfigBio();
