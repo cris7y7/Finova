@@ -41,8 +41,13 @@ let DRIVE_BACKUP_INTERVALO = 3 * 60 * 1000; // 3 minutos (solo sube si el hash d
 let driveSubiendoAhora = false;
 let driveSyncEnCola = false;
 let driveSyncManualEnCola = false;
+let driveSyncUsuarioEnCola = false;
+let driveCambioUsuarioPendiente = false;
 let driveSyncDebounceTimer = null;
 let driveConflictoPendienteFecha = null;
+let _ultimoIntentoAutoOAuth = 0;
+let _autoRenovacionSilenciosaActiva = false;
+let _ultimoToastAutoSyncTs = 0;
 
 // Claves estrictamente locales que NUNCA deben viajar en perfilesFull ni en backups JSON
 const DRIVE_EXCLUDED_LOCAL_KEYS = new Set([
@@ -59,6 +64,7 @@ const DRIVE_VOLATILE_HASH_KEYS = new Set([
   "driveUltimoSize",
   "driveEsCifrado",
   "driveFileId",
+  "driveTokenExpiresIn",
   "pinLastHide",
   "pinIntentos",
   "pinRecupIntentos"
@@ -66,15 +72,18 @@ const DRIVE_VOLATILE_HASH_KEYS = new Set([
 
 function esClaveSensibleExcluida(k) {
   if (!k) return true;
-  if (k.startsWith("driveAccessToken") || k.startsWith("driveTokenTime")) return true;
+  if (k.startsWith("driveAccessToken") || k.startsWith("driveTokenTime") || k === "driveTokenExpiresIn") return true;
   return DRIVE_EXCLUDED_LOCAL_KEYS.has(k);
 }
 
 function esTokenDriveVigente() {
   const tok = driveAccessToken || localStorage.getItem("driveAccessToken");
   if (!tok || tok === "undefined" || tok === "null") return false;
+  if (!driveAccessToken) driveAccessToken = tok;
   const storedTime = parseInt(localStorage.getItem("driveTokenTime") || "0", 10);
-  return storedTime > 0 && (Date.now() - storedTime < 50 * 60 * 1000); // 50 minutos de vigencia segura
+  const expiresInSec = parseInt(localStorage.getItem("driveTokenExpiresIn") || "3599", 10);
+  const vigenciaSeguraMs = Math.max(45 * 60 * 1000, ((isNaN(expiresInSec) ? 3599 : expiresInSec) - 90) * 1000);
+  return storedTime > 0 && (Date.now() - storedTime < vigenciaSeguraMs);
 }
 
 function tieneDatosLocalesReales() {
@@ -165,18 +174,25 @@ async function inicializarDrive() {
           driveAccessToken = response.access_token;
           localStorage.setItem("driveAccessToken", response.access_token);
           localStorage.setItem("driveTokenTime", String(Date.now()));
+          if (response.expires_in) {
+            localStorage.setItem("driveTokenExpiresIn", String(response.expires_in));
+          }
           localStorage.setItem("driveConectado", "true");
+          const eraAutoRenovacion = _autoRenovacionSilenciosaActiva;
+          _autoRenovacionSilenciosaActiva = false;
 
-          if (typeof ganarXP === "function") ganarXP(100, "Google Drive Conectado");
-          if (typeof desbloquearMedalla === "function") desbloquearMedalla("cloud_sync");
+          if (!eraAutoRenovacion) {
+            if (typeof ganarXP === "function") ganarXP(100, "Google Drive Conectado");
+            if (typeof desbloquearMedalla === "function") desbloquearMedalla("cloud_sync");
+          }
 
-          const seRestauro = await buscarArchivoDrive();
+          const seRestauro = eraAutoRenovacion ? false : await buscarArchivoDrive();
           renderDriveEstado();
           iniciarAutoBackupDrive();
 
-          if (!seRestauro && tieneDatosLocalesReales() && (window.driveBackupPendiente || !nubeTieneRespaldoReal())) {
-            await subirBackupDrive(true);
-          } else {
+          if (!seRestauro && tieneDatosLocalesReales() && (window.driveBackupPendiente || driveCambioUsuarioPendiente || !nubeTieneRespaldoReal())) {
+            await subirBackupDrive(!eraAutoRenovacion, true);
+          } else if (!eraAutoRenovacion) {
             toast(idioma === "es" ? "☁️ Google Drive conectado con éxito" : "☁️ Google Drive connected successfully", "success");
           }
         }
@@ -299,11 +315,12 @@ window.descartarAvisoNubeMasReciente = descartarAvisoNubeMasReciente;
 function notificarCambioYBackupDrive() {
   if (localStorage.getItem("driveConectado") !== "true") return;
   window.driveBackupPendiente = true;
+  driveCambioUsuarioPendiente = true;
   if (driveSyncDebounceTimer) clearTimeout(driveSyncDebounceTimer);
   driveSyncDebounceTimer = setTimeout(() => {
     driveSyncDebounceTimer = null;
-    subirBackupDrive(false).catch(e => console.warn("Auto-sync Drive:", e));
-  }, 1200);
+    subirBackupDrive(false, true).catch(e => console.warn("Auto-sync Drive:", e));
+  }, 1100);
 }
 window.notificarCambioYBackupDrive = notificarCambioYBackupDrive;
 
@@ -311,16 +328,25 @@ function flushPendingDriveSyncBeforeLock() {
   if (driveSyncDebounceTimer && localStorage.getItem("driveConectado") === "true") {
     clearTimeout(driveSyncDebounceTimer);
     driveSyncDebounceTimer = null;
-    subirBackupDrive(false).catch(e => console.warn("Flush before lock Drive:", e));
+    subirBackupDrive(false, false).catch(e => console.warn("Flush before lock Drive:", e));
   }
 }
 window.flushPendingDriveSyncBeforeLock = flushPendingDriveSyncBeforeLock;
 
-// Si el usuario minimiza o cierra la app mientras hay un debounce de 1.2s en espera, disparar subida inmediata
+// Si el usuario minimiza o cierra la app mientras hay un debounce en espera, disparar subida inmediata si hay token vigente
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       flushPendingDriveSyncBeforeLock();
+    }
+  });
+}
+
+// Reanudar respaldo pendiente apenas regrese la conexión a Internet
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("online", () => {
+    if (localStorage.getItem("driveConectado") === "true" && window.driveBackupPendiente) {
+      subirBackupDrive(false, driveCambioUsuarioPendiente).catch(e => console.warn("Online resume Drive:", e));
     }
   });
 }
@@ -348,13 +374,21 @@ async function ejecutarSubidaMultipartPOST(jsonStr, nombreArchivo = DRIVE_FILE_N
   return res;
 }
 
-async function subirBackupDrive(manual = false) {
+async function subirBackupDrive(manual = false, porCambioUsuario = false) {
   if (localStorage.getItem("driveConectado") !== "true") return false;
+
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    window.driveBackupPendiente = true;
+    if (porCambioUsuario) driveCambioUsuarioPendiente = true;
+    renderDriveEstado(false);
+    return false;
+  }
 
   // ── COLA ATÓMICA: Si ya hay una subida en vuelo, encolar la siguiente para no perder el último cambio ──
   if (driveSubiendoAhora) {
     driveSyncEnCola = true;
     if (manual) driveSyncManualEnCola = true;
+    if (porCambioUsuario) driveSyncUsuarioEnCola = true;
     return false;
   }
 
@@ -379,12 +413,16 @@ async function subirBackupDrive(manual = false) {
   }
 
   // ── ESCUDO ANTI-DOWNGRADE DE CIFRADO E2E ──
-  // Capturamos snapshot atómico de _aesKey en RAM para evitar condiciones de carrera si auto-lock limpia _aesKey durante un await
+  // Si _aesKey no está en variable pero existe llave de sesión activa en sessionStorage, restaurarla antes de cifrar
+  if (typeof pinActivo === "function" && pinActivo() && (typeof _aesKey === "undefined" || !_aesKey) && typeof window.restaurarClaveSesionActiva === "function") {
+    await window.restaurarClaveSesionActiva();
+  }
   const requiereCifradoPin = typeof pinActivo === "function" && pinActivo();
   const claveRamSnapshot = (typeof _aesKey !== "undefined" && _aesKey) ? _aesKey : null;
   const tieneClaveRam = !!claveRamSnapshot;
   if (requiereCifradoPin && !tieneClaveRam) {
     window.driveBackupPendiente = true;
+    if (porCambioUsuario) driveCambioUsuarioPendiente = true;
     renderDriveEstado();
     if (manual) {
       toast(
@@ -398,10 +436,11 @@ async function subirBackupDrive(manual = false) {
     return false;
   }
 
-  // ── VALIDACIÓN DE VIGENCIA DE TOKEN OAUTH ──
+  // ── VALIDACIÓN DE VIGENCIA DE TOKEN OAUTH (Renovación automática si fue cambio real del usuario) ──
   if (!esTokenDriveVigente()) {
     window.driveBackupPendiente = true;
-    await manejarTokenExpirado(manual);
+    if (porCambioUsuario) driveCambioUsuarioPendiente = true;
+    await manejarTokenExpirado(manual, porCambioUsuario);
     return false;
   }
 
@@ -513,8 +552,9 @@ async function subirBackupDrive(manual = false) {
 
       if (res.status === 401) {
         window.driveBackupPendiente = true;
+        if (porCambioUsuario) driveCambioUsuarioPendiente = true;
         driveSubiendoAhora = false;
-        await manejarTokenExpirado(manual);
+        await manejarTokenExpirado(manual, porCambioUsuario);
         return false;
       }
 
@@ -535,8 +575,9 @@ async function subirBackupDrive(manual = false) {
 
       if (res.status === 401) {
         window.driveBackupPendiente = true;
+        if (porCambioUsuario) driveCambioUsuarioPendiente = true;
         driveSubiendoAhora = false;
-        await manejarTokenExpirado(manual);
+        await manejarTokenExpirado(manual, porCambioUsuario);
         return false;
       }
 
@@ -565,6 +606,7 @@ async function subirBackupDrive(manual = false) {
     localStorage.setItem("driveUltimoSize", String(blob.size));
 
     window.driveBackupPendiente = false;
+    driveCambioUsuarioPendiente = false;
     driveConflictoPendienteFecha = null;
     renderDriveEstado(false);
 
@@ -575,6 +617,14 @@ async function subirBackupDrive(manual = false) {
         idioma === "es"
           ? "☁️ Sincronizado en Google Drive (SHA-256 Verificado)"
           : "☁️ Synced to Google Drive (SHA-256 Verified)",
+        "success"
+      );
+    } else if (porCambioUsuario && Date.now() - _ultimoToastAutoSyncTs > 15000) {
+      _ultimoToastAutoSyncTs = Date.now();
+      toast(
+        idioma === "es"
+          ? "☁️ Respaldo automático guardado en Google Drive"
+          : "☁️ Auto-backup saved to Google Drive",
         "success"
       );
     }
@@ -597,12 +647,14 @@ async function subirBackupDrive(manual = false) {
     driveSubiendoAhora = false;
     if (driveSyncEnCola) {
       const eraManual = driveSyncManualEnCola;
+      const eraUsuario = driveSyncUsuarioEnCola;
       driveSyncEnCola = false;
       driveSyncManualEnCola = false;
+      driveSyncUsuarioEnCola = false;
       if (driveSyncDebounceTimer) clearTimeout(driveSyncDebounceTimer);
       driveSyncDebounceTimer = setTimeout(() => {
         driveSyncDebounceTimer = null;
-        subirBackupDrive(eraManual).catch(err => console.warn("Queued sync Drive:", err));
+        subirBackupDrive(eraManual, eraUsuario).catch(err => console.warn("Queued sync Drive:", err));
       }, 850);
     }
   }
@@ -1298,8 +1350,12 @@ function renderDriveEstado(subiendo = false) {
   }
 }
 
-async function conectarDrive() {
+async function conectarDrive(promptOverride = null) {
   const yaEstabaConectado = localStorage.getItem("driveConectado") === "true";
+  const promptMode = promptOverride !== null
+    ? promptOverride
+    : (yaEstabaConectado ? "select_account" : "consent");
+
   if (window.Capacitor?.isNativePlatform()) {
     const { Browser } = window.Capacitor.Plugins;
     const params = new URLSearchParams({
@@ -1308,7 +1364,7 @@ async function conectarDrive() {
       response_type: "token",
       scope: DRIVE_SCOPES,
       include_granted_scopes: "true",
-      prompt: yaEstabaConectado ? "select_account" : "consent"
+      prompt: promptMode
     });
     await Browser.open({
       url: `https://accounts.google.com/o/oauth2/v2/auth?${params}`,
@@ -1317,7 +1373,7 @@ async function conectarDrive() {
   } else {
     if (!driveTokenClient) await inicializarDrive();
     if (driveTokenClient) {
-      driveTokenClient.requestAccessToken({ prompt: "select_account" });
+      driveTokenClient.requestAccessToken({ prompt: promptMode });
     }
   }
 }
@@ -1325,34 +1381,58 @@ async function conectarDrive() {
 window.manejarDriveAccessToken = async function (fragment) {
   try {
     if (!fragment) return;
-    const cleanFrag = fragment.startsWith("#") ? fragment.substring(1) : fragment;
+    const cleanFrag = fragment.startsWith("#") || fragment.startsWith("?") ? fragment.substring(1) : fragment;
     const params = new URLSearchParams(cleanFrag);
+    const oauthErr = params.get("error");
     const token = params.get("access_token");
     const rToken = params.get("refresh_token");
+    const expiresIn = params.get("expires_in");
+
+    if (window.Capacitor?.Plugins?.Browser) {
+      try { await window.Capacitor.Plugins.Browser.close(); } catch (e) {}
+    }
+
+    if (oauthErr) {
+      const eraSilencioso = _autoRenovacionSilenciosaActiva;
+      _autoRenovacionSilenciosaActiva = false;
+      // Si prompt=none requirió selección de cuenta, abrir selector 1 sola vez para completar el auto-respaldo
+      if (eraSilencioso && (oauthErr === "interaction_required" || oauthErr === "login_required" || oauthErr === "account_selection_required")) {
+        await conectarDrive("select_account");
+        return;
+      }
+      renderDriveEstado(false);
+      return;
+    }
 
     if (token) {
+      const eraAutoRenovacion = _autoRenovacionSilenciosaActiva;
+      _autoRenovacionSilenciosaActiva = false;
+
       driveAccessToken = token;
       localStorage.setItem("driveAccessToken", token);
       localStorage.setItem("driveTokenTime", String(Date.now()));
+      if (expiresIn) {
+        localStorage.setItem("driveTokenExpiresIn", String(expiresIn));
+      }
       localStorage.setItem("driveConectado", "true");
       if (rToken) {
         localStorage.setItem("driveRefreshToken", rToken);
       }
 
-      if (window.Capacitor?.Plugins?.Browser) {
-        try { await window.Capacitor.Plugins.Browser.close(); } catch (e) {}
+      if (!eraAutoRenovacion) {
+        toast(idioma === "es" ? "☁️ Google Drive conectado exitosamente" : "☁️ Google Drive connected successfully", "success");
       }
 
-      toast(idioma === "es" ? "☁️ Google Drive conectado exitosamente" : "☁️ Google Drive connected successfully", "success");
-      const seRestauro = await buscarArchivoDrive();
+      const seRestauro = eraAutoRenovacion ? false : await buscarArchivoDrive();
       renderDriveEstado();
       iniciarAutoBackupDrive();
 
-      if (!seRestauro && tieneDatosLocalesReales() && (window.driveBackupPendiente || !nubeTieneRespaldoReal())) {
-        await subirBackupDrive(true);
+      if (!seRestauro && tieneDatosLocalesReales() && (window.driveBackupPendiente || driveCambioUsuarioPendiente || !nubeTieneRespaldoReal())) {
+        await subirBackupDrive(!eraAutoRenovacion, true);
       }
     }
   } catch (e) {
+    _autoRenovacionSilenciosaActiva = false;
     console.error("Error procesando token de Drive:", e);
     toast(idioma === "es" ? "Error al procesar conexión con Drive" : "Error processing Drive connection", "error");
   }
@@ -1365,7 +1445,7 @@ function iniciarAutoBackupDrive() {
   }
   driveBackupTimer = setInterval(async () => {
     if (localStorage.getItem("driveConectado") === "true" && !driveSubiendoAhora) {
-      await subirBackupDrive(false);
+      await subirBackupDrive(false, false);
     }
   }, DRIVE_BACKUP_INTERVALO);
 }
@@ -1381,7 +1461,12 @@ function detenerAutoBackupDrive() {
   }
 }
 
-async function manejarTokenExpirado(esManual = false) {
+async function manejarTokenExpirado(esManual = false, porCambioUsuario = false) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    renderDriveEstado(false);
+    return false;
+  }
+
   const storedRefreshToken = localStorage.getItem("driveRefreshToken");
 
   // 1. Intento de refresco 100% silencioso en segundo plano vía HTTP POST si existe refresh_token
@@ -1405,12 +1490,15 @@ async function manejarTokenExpirado(esManual = false) {
           driveAccessToken = data.access_token;
           localStorage.setItem("driveAccessToken", data.access_token);
           localStorage.setItem("driveTokenTime", String(Date.now()));
+          if (data.expires_in) {
+            localStorage.setItem("driveTokenExpiresIn", String(data.expires_in));
+          }
           if (data.refresh_token) {
             localStorage.setItem("driveRefreshToken", data.refresh_token);
           }
           renderDriveEstado(false);
           if (window.driveBackupPendiente) {
-            await subirBackupDrive(esManual);
+            await subirBackupDrive(esManual, porCambioUsuario);
           }
           return true;
         }
@@ -1426,23 +1514,43 @@ async function manejarTokenExpirado(esManual = false) {
   localStorage.removeItem("driveTokenTime");
   renderDriveEstado(false);
 
-  // 3. NUNCA abrir el navegador de golpe en segundo plano (!esManual). Solo solicitar interacción si el usuario tocó Sincronizar/Conectar.
-  if (!esManual) {
+  // 3. Si es un timer pasivo en reposo (!esManual && !porCambioUsuario), NO interrumpir al usuario mientras navega
+  if (!esManual && !porCambioUsuario) {
     return false;
   }
 
+  // 4. Si el usuario acaba de guardar un gasto/cambio (porCambioUsuario) o tocó Sincronizar (esManual), renovar automáticamente
   if (localStorage.getItem("driveConectado") === "true") {
     if (window.Capacitor?.isNativePlatform()) {
-      toast(idioma === "es" ? "🔑 Renovando sesión segura con Google..." : "🔑 Refreshing Google session...", "info");
-      await conectarDrive();
-    } else if (driveTokenClient) {
-      try {
-        driveTokenClient.requestAccessToken({ prompt: "select_account" });
-      } catch (e) {
-        await conectarDrive();
+      if (esManual) {
+        toast(idioma === "es" ? "🔑 Renovando sesión segura con Google..." : "🔑 Refreshing Google session...", "info");
+        await conectarDrive("select_account");
+      } else if (porCambioUsuario && (Date.now() - _ultimoIntentoAutoOAuth > 90000)) {
+        _ultimoIntentoAutoOAuth = Date.now();
+        _autoRenovacionSilenciosaActiva = true;
+        toast(idioma === "es" ? "☁️ Renovando sesión automática de Google Drive..." : "☁️ Auto-refreshing Google Drive session...", "info");
+        await conectarDrive("none");
       }
     } else {
-      await conectarDrive();
+      if (!driveTokenClient) await inicializarDrive();
+      if (driveTokenClient) {
+        if (!esManual && porCambioUsuario) {
+          _autoRenovacionSilenciosaActiva = true;
+          try {
+            driveTokenClient.requestAccessToken({ prompt: "" });
+          } catch (e) {
+            _autoRenovacionSilenciosaActiva = false;
+          }
+        } else if (esManual) {
+          try {
+            driveTokenClient.requestAccessToken({ prompt: "select_account" });
+          } catch (e) {
+            await conectarDrive("select_account");
+          }
+        }
+      } else if (esManual) {
+        await conectarDrive("select_account");
+      }
     }
   }
   return false;

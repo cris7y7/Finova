@@ -279,7 +279,7 @@ function aplicarTema() {
   document.body.classList.toggle("light", esC);
   document.body.classList.toggle("claro", esC);
   let track = document.getElementById("temaTrack"), icono = document.getElementById("temaIcono"), label = document.getElementById("temaLabel");
-  if (track) track.classList.toggle("on", esC);
+  if (track) track.classList.toggle("on", !esC);
   if (icono) {
     icono.innerHTML = esC
       ? (typeof window.svgIcon === "function" ? window.svgIcon("sun", 18) : "")

@@ -38,6 +38,34 @@ async function validarIntegridadPayload(datos, hashEsperado) {
   }
 }
 
+async function persistirClaveSesionActiva(clave) {
+  try {
+    if (!clave || typeof sessionStorage === "undefined" || !crypto?.subtle?.exportKey) return;
+    const raw = await crypto.subtle.exportKey("raw", clave);
+    sessionStorage.setItem("novyra_session_aes", bytesToHex(raw));
+  } catch (e) {}
+}
+
+async function limpiarClaveSesionActiva() {
+  try {
+    if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("novyra_session_aes");
+  } catch (e) {}
+}
+
+async function restaurarClaveSesionActiva() {
+  try {
+    if (_aesKey) return _aesKey;
+    if (typeof sessionStorage === "undefined") return null;
+    const hex = sessionStorage.getItem("novyra_session_aes");
+    if (!hex || hex.length !== 64) return null;
+    _aesKey = await crypto.subtle.importKey("raw", hexToBytes(hex), { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+    return _aesKey;
+  } catch (e) {
+    return null;
+  }
+}
+window.restaurarClaveSesionActiva = restaurarClaveSesionActiva;
+
 async function derivarClave(pin, saltHex) {
   if (!saltHex) {
     const hash = await sha256(pin);
@@ -50,7 +78,7 @@ async function derivarClave(pin, saltHex) {
     { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
     keyMat,
     { name: "AES-GCM", length: 256 },
-    false,
+    true,
     ["encrypt", "decrypt"]
   );
 }
@@ -136,6 +164,13 @@ window.onBiometriaNativaExitosa = async function () {
     if (rawPin) {
       const salt = localStorage.getItem("pinSalt") || "";
       _aesKey = await derivarClave(rawPin, salt);
+      await persistirClaveSesionActiva(_aesKey);
+    } else if (pinActivo()) {
+      // Si se restauró copia y aún no hay bioCachedPin local, solicitar el PIN una sola vez para activar la llave E2E
+      toast(typeof idioma !== "undefined" && idioma === "es"
+        ? "Ingresa tu PIN de 4 dígitos una vez para vincular tu huella con el cifrado E2E"
+        : "Enter your 4-digit PIN once to link biometrics with E2E encryption", "info");
+      return;
     }
     ocultarPinLock();
     localStorage.removeItem("pinIntentos");
@@ -426,6 +461,7 @@ async function ejecutarRecuperacionConCodigo() {
   localStorage.removeItem("pinBloqueadoHasta");
   localStorage.removeItem("pinIntentos");
   _aesKey = null;
+  limpiarClaveSesionActiva();
   clearTimeout(pinAutoLockTimer);
 
   toast("🔑 Clave verificada con éxito. Crea tu nuevo PIN.", "success");
@@ -671,6 +707,7 @@ async function procesarPinCompleto() {
       }
 
       _aesKey = await derivarClave(pinBuffer, salt);
+      await persistirClaveSesionActiva(_aesKey);
       ocultarPinLock();
       mostrarModalClaveRecuperacion(codigoRespaldo);
 
@@ -695,6 +732,7 @@ async function procesarPinCompleto() {
 
     if (hash === localStorage.getItem("pinHash")) {
       _aesKey = await derivarClave(pinBuffer, salt);
+      await persistirClaveSesionActiva(_aesKey);
       localStorage.setItem("bioCachedPin", pinBuffer);
       ocultarPinLock();
       localStorage.removeItem("pinIntentos");
@@ -755,6 +793,7 @@ function reiniciarAutoLock() {
     pinAutoLockTimer = setTimeout(() => {
       if (_camaraOcrActiva) return;
       _aesKey = null;
+      limpiarClaveSesionActiva();
       appDebeBloquear = true;
       const pL = document.getElementById("pinLock");
       if (pL && pL.style.display === "none") mostrarPinLock("unlock");
@@ -781,6 +820,7 @@ document.addEventListener("visibilitychange", () => {
         window.flushPendingDriveSyncBeforeLock();
       }
       _aesKey = null;
+      limpiarClaveSesionActiva();
       appDebeBloquear = true;
     }
   } else {
@@ -789,6 +829,7 @@ document.addEventListener("visibilitychange", () => {
     const debeBloquear = appDebeBloquear || (timeoutMin === "0") || (ms > 0 && Date.now() - lastHide > ms);
     if (debeBloquear) {
       _aesKey = null;
+      limpiarClaveSesionActiva();
       appDebeBloquear = false;
       mostrarPinLock("unlock");
     } else {
@@ -810,6 +851,7 @@ function desactivarPin() {
   localStorage.removeItem("pinBloqueadoHasta");
   localStorage.removeItem("pinIntentos");
   _aesKey = null;
+  limpiarClaveSesionActiva();
   clearTimeout(pinAutoLockTimer);
   if (typeof window.notificarCambioYBackupDrive === "function") {
     window.notificarCambioYBackupDrive();

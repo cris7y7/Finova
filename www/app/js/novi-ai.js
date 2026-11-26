@@ -12,34 +12,105 @@ function obtenerIaProxyUrl() {
   return "https://novyranet.vercel.app/api/ia";
 }
 
-async function fetchIaProxy(payload) {
-  let url = obtenerIaProxyUrl();
+async function fetchConTimeoutIA(url, payload, timeoutMs = 14000) {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    let res = await fetch(url, {
+    return await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
     });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function fetchIaProxy(payload, timeoutMs = 14000) {
+  let url = obtenerIaProxyUrl();
+  try {
+    let res = await fetchConTimeoutIA(url, payload, timeoutMs);
     if (!res.ok && url !== "https://novyranet.vercel.app/api/ia") {
       url = "https://novyranet.vercel.app/api/ia";
-      res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      res = await fetchConTimeoutIA(url, payload, timeoutMs);
     }
     return res;
   } catch (e) {
     if (url !== "https://novyranet.vercel.app/api/ia") {
-      return await fetch("https://novyranet.vercel.app/api/ia", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      return await fetchConTimeoutIA("https://novyranet.vercel.app/api/ia", payload, timeoutMs);
     }
     throw e;
   }
 }
+
+let _iaUltimaLlamadaTs = 0;
+const IA_MIN_INTERVAL_MS = 1200;
+
+function prepararMensajesParaProxy(mensajes) {
+  if (!Array.isArray(mensajes) || mensajes.length === 0) return [];
+  const limpios = mensajes
+    .filter(m => m && typeof m === "object" && ["system", "user", "assistant"].includes(m.role))
+    .map(m => ({
+      role: m.role,
+      content: Array.isArray(m.content)
+        ? m.content
+        : String(m.content || "").trim().slice(0, 7600)
+    }))
+    .filter(m => Array.isArray(m.content) ? m.content.length > 0 : m.content.length > 0);
+
+  if (limpios.length <= 20) return limpios;
+  // Conservar el primer mensaje (dossier financiero en vivo) + los últimos 19 turnos
+  return [limpios[0], ...limpios.slice(-19)];
+}
+
+async function llamarGemini(mensajes, opciones = {}) {
+  const msgsNormalizados = prepararMensajesParaProxy(mensajes);
+  if (msgsNormalizados.length === 0) {
+    return typeof generarRespuestaLocalInteligente === "function"
+      ? generarRespuestaLocalInteligente(mensajes || [])
+      : null;
+  }
+
+  // Si no hay conexión a internet, responder al instante con el motor local inteligente sin hacer esperar al usuario
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return typeof generarRespuestaLocalInteligente === "function"
+      ? generarRespuestaLocalInteligente(msgsNormalizados)
+      : null;
+  }
+
+  const ahora = Date.now();
+  const delta = ahora - _iaUltimaLlamadaTs;
+  if (delta < IA_MIN_INTERVAL_MS && delta >= 0) {
+    await new Promise(r => setTimeout(r, IA_MIN_INTERVAL_MS - delta));
+  }
+  _iaUltimaLlamadaTs = Date.now();
+
+  try {
+    const res = await fetchIaProxy({ messages: msgsNormalizados }, opciones.timeoutMs || 14000);
+    if (res && res.ok) {
+      const data = await res.json().catch(() => null);
+      let textoRemoto = data?.choices?.[0]?.message?.content || "";
+      if (typeof limpiarRazonamientoInternoIA === "function") {
+        textoRemoto = limpiarRazonamientoInternoIA(textoRemoto);
+      }
+      if (textoRemoto && textoRemoto.trim().length > 0) {
+        return textoRemoto.trim();
+      }
+    } else if (res) {
+      console.warn("Proxy IA respondió HTTP", res.status);
+    }
+  } catch (err) {
+    console.warn("Proxy IA no disponible o timeout, activando motor local:", err?.message || err);
+  }
+
+  // Fallback determinista instantáneo Zero-Downtime cuando el proxy o la red fallan
+  if (typeof generarRespuestaLocalInteligente === "function") {
+    return generarRespuestaLocalInteligente(msgsNormalizados);
+  }
+  return null;
+}
+window.llamarGemini = llamarGemini;
 
 // ── Gestión de Memoria Persistente del Chat ──────────────────────────────
 let iaChatHistorial = [];
@@ -58,6 +129,7 @@ function sanitizarTextoHistorial(txt) {
     .replace(/🧘‍♂️?\s*COACH\s*ALIADO/gi, "COACH ALIADO")
     .replace(/🧘‍♂️?\s*ALLY\s*COACH/gi, "ALLY COACH")
     .replace(/📊\s*Panel\s*Predictivo/gi, "Panel Predictivo")
+    .replace(/\bcategor[ií]a\s+Compras\b/gi, "Compra en comercio")
     .replace(/[🌀-🧿☀-⛿✀-➿]/gu, "")
     .replace(/\s{2,}/g, " ");
 }
@@ -85,15 +157,35 @@ function cargarMemoriaChat() {
   restaurarChatEnContenedores();
 }
 
+function limpiarLoadersHuerfanosHTML(htmlStr) {
+  if (!htmlStr || typeof htmlStr !== "string") return "";
+  let cleaned = htmlStr;
+  try {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = cleaned;
+    const found = tmp.querySelectorAll(".cargando-temp");
+    if (found && found.length > 0) {
+      found.forEach(el => el.remove());
+      cleaned = tmp.innerHTML;
+    }
+  } catch (e) {}
+  if (cleaned.includes("cargando-temp")) {
+    cleaned = cleaned
+      .replace(/<div[^>]*class="[^"]*cargando-temp[^"]*"[^>]*>[\s\S]*?<\/div>\s*<\/div>/gi, "")
+      .replace(/<div[^>]*class="[^"]*cargando-temp[^"]*"[^>]*>[\s\S]*?<\/div>/gi, "");
+  }
+  return cleaned;
+}
+
 function guardarMemoriaChat() {
   try {
     localStorage.setItem("novyra_ia_chat_historial", JSON.stringify(iaChatHistorial));
     const c1 = document.getElementById("iaChatBox");
     const c2 = document.getElementById("iaChat2");
     if (c1 && c1.innerHTML.trim() !== "") {
-      localStorage.setItem("novyra_ia_chat_html", sanitizarTextoHistorial(c1.innerHTML));
+      localStorage.setItem("novyra_ia_chat_html", limpiarLoadersHuerfanosHTML(sanitizarTextoHistorial(c1.innerHTML)));
     } else if (c2 && c2.innerHTML.trim() !== "") {
-      localStorage.setItem("novyra_ia_chat_html", sanitizarTextoHistorial(c2.innerHTML));
+      localStorage.setItem("novyra_ia_chat_html", limpiarLoadersHuerfanosHTML(sanitizarTextoHistorial(c2.innerHTML)));
     }
   } catch (e) {
     console.warn("Error guardando historial de chat:", e);
@@ -110,7 +202,7 @@ function restaurarChatEnContenedores() {
     return;
   }
 
-  htmlGuardado = sanitizarTextoHistorial(htmlGuardado);
+  htmlGuardado = limpiarLoadersHuerfanosHTML(sanitizarTextoHistorial(htmlGuardado));
   try { localStorage.setItem("novyra_ia_chat_html", htmlGuardado); } catch (e) {}
 
   const c1 = document.getElementById("iaChatBox");
@@ -374,9 +466,13 @@ function construirContextoFinanciero() {
   });
 
   // Deudas activas
-  const deudas = typeof cargarDeudas === "function" ? cargarDeudas() : ((typeof deudas !== "undefined" && Array.isArray(deudas)) ? deudas : (Array.isArray(window.deudas) ? window.deudas : []));
-  const deudasDebo = deudas.filter(function(d) { return (d.tipo === "debo" || d.tipo === "yo_debo") && !d.pagada; });
-  const deudasMeDeben = deudas.filter(function(d) { return (d.tipo === "medeban" || d.tipo === "me_deben") && !d.pagada; });
+  const listaDeudasCtx = typeof cargarDeudas === "function"
+    ? cargarDeudas()
+    : (Array.isArray(window.deudas)
+        ? window.deudas
+        : JSON.parse(localStorage.getItem(typeof claveP === "function" ? claveP("deudas") : "deudas") || "[]"));
+  const deudasDebo = listaDeudasCtx.filter(function(d) { return (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo) && !d.pagada; });
+  const deudasMeDeben = listaDeudasCtx.filter(function(d) { return (d.tipo === "medeban" || d.tipo === "me_deben") && !d.pagada; });
   const totalDebo = deudasDebo.reduce(function(s, d) { return s + Number(d.saldoPendiente != null ? d.saldoPendiente : d.monto || 0); }, 0);
   const totalMeDeban = deudasMeDeben.reduce(function(s, d) { return s + Number(d.saldoPendiente != null ? d.saldoPendiente : d.monto || 0); }, 0);
   const deudasDetalleDebo = deudasDebo.map(function(d) {
@@ -389,7 +485,11 @@ function construirContextoFinanciero() {
   });
 
   // Metas de ahorro activas
-  const metasAhorro = typeof cargarMetas === "function" ? cargarMetas() : ((typeof metas !== "undefined" && Array.isArray(metas)) ? metas : (Array.isArray(window.metas) ? window.metas : []));
+  const metasAhorro = typeof cargarMetas === "function"
+    ? cargarMetas()
+    : (Array.isArray(window.metas)
+        ? window.metas
+        : JSON.parse(localStorage.getItem(typeof claveP === "function" ? claveP("metasAhorro") : "metasAhorro") || "[]"));
   const metasResumen = metasAhorro.map(function(m) {
     const actual = Number(m.actual || 0);
     const obj = Number(m.objetivo || 0);
@@ -408,9 +508,13 @@ function construirContextoFinanciero() {
   });
 
   // Cuentas espejo y saldos reales conciliados
-  const cuentas = typeof cargarCuentas === "function" ? cargarCuentas() : ((typeof cuentas !== "undefined" && Array.isArray(cuentas)) ? cuentas : (Array.isArray(window.cuentas) ? window.cuentas : []));
-  const liquidezTotal = cuentas.filter(function(c) { return c.tipo !== "credito"; }).reduce(function(s, c) { return s + (Number(c.saldo) || 0); }, 0);
-  const cuentasDetalle = cuentas.map(function(c) {
+  const listaCuentasCtx = typeof cargarCuentas === "function"
+    ? cargarCuentas()
+    : (Array.isArray(window.cuentas)
+        ? window.cuentas
+        : JSON.parse(localStorage.getItem(typeof claveP === "function" ? claveP("cuentas") : "cuentas") || "[]"));
+  const liquidezTotal = listaCuentasCtx.filter(function(c) { return c.tipo !== "credito"; }).reduce(function(s, c) { return s + (Number(c.saldo) || 0); }, 0);
+  const cuentasDetalle = listaCuentasCtx.map(function(c) {
     if (c.tipo === "credito") {
       const cupoLibre = Math.max(0, (Number(c.limiteCredito) || 0) - (Number(c.deudaActual) || 0));
       return "• " + c.nombre + " (Tarjeta de Crédito): Deuda actual " + fmt(Number(c.deudaActual) || 0) + " | Cupo libre " + fmt(cupoLibre);
@@ -791,6 +895,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
       if (typeof guardar === "function") guardar();
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
       if (typeof renderCuentas === "function") renderCuentas();
 
       if (btn) {
@@ -833,6 +938,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
       if (typeof guardar === "function") guardar();
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
       if (typeof renderCuentas === "function") renderCuentas();
 
       if (btn) {
@@ -862,6 +968,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
       if (typeof renderCuentas === "function") renderCuentas();
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
 
       if (btn) {
         btn.disabled = true;
@@ -887,6 +994,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
       if (typeof renderCuentas === "function") renderCuentas();
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
 
       if (btn) {
         btn.disabled = true;
@@ -1047,6 +1155,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
 
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
 
       if (btn) {
         btn.disabled = true;
@@ -1072,6 +1181,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
       if (typeof guardar === "function") guardar();
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
       if (typeof renderCuentas === "function") renderCuentas();
 
       if (btn) {
@@ -1102,6 +1212,7 @@ function ejecutarAccionOmnipotenteNOVI(btn, accion, param1, param2, param3, para
       if (typeof guardar === "function") guardar();
       if (typeof mostrar === "function") mostrar();
       if (typeof sincronizarWidget === "function") sincronizarWidget();
+      if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
       if (typeof renderCuentas === "function") renderCuentas();
 
       if (btn) {
@@ -1402,12 +1513,83 @@ function generarRespuestaLocalInteligente(mensajes) {
       "• Si te mantienes bajo este tope, tu presupuesto diario de lunes a viernes seguirá protegido en " + fmt(seguroHoy) + "/día.";
   }
 
+  // Conversación natural: saludos, preguntas directas de estado, cuentas, deudas y recortes
+  if (/^(hola|buenas|buenos\s+d[ií]as|buenas\s+tardes|buenas\s+noches|hey|ey|bro\??|parcero|parce|qu[eé]\s+tal|como\s+vas|c[oó]mo\s+est[aá]s|saludos|sal[uú]dame)/i.test(txt) || txt.includes("me saludes") || txt.includes("saludame") || txt.includes("salúdame")) {
+    if (personalidad === "roast") {
+      return isEn
+        ? "**NOVI AI ONLINE (NO-FILTER MODE)**\nHey! Ready to audit every cent before impulse spending strikes. Right now your real available liquidity is **" + fmt(dispReal) + "** and you've spent **" + fmt(totalGastosMes) + "** this month. Tell me what you spent or ask me if you can afford something."
+        : "**NOVI AI EN LÍNEA (MODO SIN FILTRO)**\n¡Qué más bro! Aquí estoy con la lupa lista para cuidar tu bolsillo. Hoy tienes **" + fmt(dispReal) + "** disponibles y llevas **" + fmt(totalGastosMes) + "** gastados este mes (margen seguro: **" + fmt(seguroHoy) + "/día**). Dime qué gasto anotamos o qué compra quieres poner a prueba.";
+    }
+    if (personalidad === "coach") {
+      return isEn
+        ? "**Hello! Great to see you here**\nYour finances are synced: you currently have **" + fmt(dispReal) + "** available and a healthy daily target of **" + fmt(seguroHoy) + "/day** for the next " + diasRestantes + " days. How can we move closer to your goals today?"
+        : "**¡Hola bro! Qué gusto saludarte**\nYa sincronicé todo tu panorama financiero: cuentas con **" + fmt(dispReal) + "** disponibles y una guía diaria saludable de **" + fmt(seguroHoy) + "/día** para los próximos " + diasRestantes + " días. ¿Quieres registrar un movimiento, revisar tus metas o planear tu semana?";
+    }
+    return isEn
+      ? "**Hello! NOVI AI Executive Copilot Ready**\n• Available liquidity: **" + fmt(dispReal) + "**\n• Spent this month: **" + fmt(totalGastosMes) + "**\n• Safe daily allowance: **" + fmt(seguroHoy) + "/day**\n\nTell me an expense to log, attach a receipt photo, or ask for any financial projection."
+      : "**¡Hola bro! NOVI AI activo y sincronizado**\n• Liquidez disponible: **" + fmt(dispReal) + "**\n• Gastado este mes: **" + fmt(totalGastosMes) + "**\n• Margen diario seguro: **" + fmt(seguroHoy) + "/día**\n\nDime qué gasto quieres registrar, envíame la foto de un recibo o pregúntame cualquier análisis sobre tus cuentas.";
+  }
+
+  if (txt.includes("gracias") || txt.includes("excelente") || txt.includes("perfecto") || txt.includes("genial")) {
+    return isEn
+      ? "Always at your service. Your safe daily margin stands at **" + fmt(seguroHoy) + "/day**. Let me know whenever you want to log or simulate another transaction."
+      : "¡Con todo gusto bro! Aquí sigo atento. Recuerda que tu margen diario seguro está en **" + fmt(seguroHoy) + "/día**. Avísame cuando quieras anotar o analizar otro movimiento.";
+  }
+
+  if (txt.includes("cuanto tengo") || txt.includes("cuánto tengo") || txt.includes("mis cuentas") || txt.includes("mi saldo")) {
+    const detalleCtas = cuentas.length
+      ? cuentas.map(function(c) {
+          return c.tipo === "credito"
+            ? "• **" + c.nombre + "** (Crédito): Deuda " + fmt(Number(c.deudaActual) || 0)
+            : "• **" + c.nombre + "**: " + fmt(Number(c.saldo) || 0);
+        }).join("\n")
+      : "• Aún no has configurado saldos en tus cuentas espejo.";
+    return "**CONSOLIDADO DE CUENTAS Y LIQUIDEZ**\n" +
+      detalleCtas + "\n\n" +
+      "• **Liquidez total inmediata:** " + fmt(dispReal) + " (" + fmt(seguroHoy) + "/día seguros).";
+  }
+
+  if (txt.includes("deuda") || txt.includes("debo") || txt.includes("prestamo") || txt.includes("préstamo")) {
+    const listaDeudas = typeof cargarDeudas === "function" ? cargarDeudas() : [];
+    const activas = listaDeudas.filter(function(d) { return !d.pagada && (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo); });
+    const sumaDeudas = activas.reduce(function(s, d) { return s + Number(d.saldoPendiente != null ? d.saldoPendiente : d.monto || 0); }, 0);
+    if (!activas.length) {
+      return "**ESTADO DE DEUDAS**\nNo tienes deudas pendientes registradas actualmente. Es un momento ideal para fortalecer tus metas de ahorro.";
+    }
+    return "**ESTADO DE DEUDAS ACTIVAS**\n" +
+      "• Total por pagar: **" + fmt(sumaDeudas) + "** en " + activas.length + " compromiso(s).\n" +
+      activas.slice(0, 4).map(function(d) { return "• " + d.nombre + ": " + fmt(d.saldoPendiente != null ? d.saldoPendiente : d.monto); }).join("\n") +
+      "\n\nPrioriza abonar excedentes a la deuda con mayor tasa de interés (Método Avalancha) para ahorrar intereses.";
+  }
+
+  if (txt.includes("recorte") || txt.includes("ahorrar") || txt.includes("consejo")) {
+    const porCat = {};
+    (Array.isArray(window.gastos) ? window.gastos : []).forEach(function(g) {
+      const f = new Date(g.fecha);
+      if (!isNaN(f.getTime()) && f.getMonth() === ahora.getMonth() && f.getFullYear() === ahora.getFullYear()) {
+        const c = g.categoria || "Otros";
+        porCat[c] = (porCat[c] || 0) + (Number(g.monto) || 0);
+      }
+    });
+    const top = Object.entries(porCat).sort(function(a, b) { return b[1] - a[1]; })[0];
+    if (top) {
+      const ahorroPotencial = Math.round(top[1] * 0.15);
+      return "**PLAN DE RECORTE INTELIGENTE**\n" +
+        "• Tu mayor foco de gasto este mes es **" + top[0] + "** con **" + fmt(top[1]) + "**.\n" +
+        "• Un ajuste táctico del 15% en esa categoría libera **" + fmt(ahorroPotencial) + "** inmediatos sin afectar tus gastos esenciales.";
+    }
+  }
+
   // Respuesta ejecutiva general
-  return "**ANÁLISIS FINANCIERO EJECUTIVO (NOVI GOD-MODE)**\n" +
-    "• Liquidez disponible: " + fmt(dispReal) + "\n" +
-    "• Gasto mensual acumulado: " + fmt(totalGastosMes) + "\n" +
-    "• Capacidad diaria segura: " + fmt(seguroHoy) + "/día (" + diasRestantes + " días restantes)\n\n" +
-    "Puedes pedirme que registre un gasto, dicte varios pagos por voz, ajuste tus saldos o simule cualquier compra para proteger tu salud financiera.";
+  return "**ANÁLISIS FINANCIERO EJECUTIVO (NOVI AI)**\n" +
+    "• Liquidez disponible: **" + fmt(dispReal) + "**\n" +
+    "• Gasto mensual acumulado: **" + fmt(totalGastosMes) + "**\n" +
+    "• Capacidad diaria segura: **" + fmt(seguroHoy) + "/día** (" + diasRestantes + " días restantes)\n\n" +
+    "Dime si deseas registrar un gasto (ej. *\"Almuerzo 18k por Nequi\"*), simular una compra o revisar tus deudas y metas.";
+}
+
+function generarMiniTarjetaDiagnosticoIA() {
+  return generarReporteLocalInteligente();
 }
 
 function procesarRespuestaIAConAcciones(textoRaw) {
@@ -1717,7 +1899,10 @@ async function procesarImagenChatIA(event) {
   let respuestaTexto = "";
 
   if (resultadoOCR && resultadoOCR.montoTotal > 0) {
-    const comercio = (resultadoOCR.comercio && resultadoOCR.comercio !== "Recibo de Compra") ? resultadoOCR.comercio : "Recibo / Comprobante";
+    let rawComercio = (resultadoOCR.comercio || "").replace(/^categor[ií]a\s+/i, "").trim();
+    const comercio = (rawComercio && rawComercio !== "Recibo de Compra" && rawComercio.toLowerCase() !== "compras")
+      ? rawComercio
+      : "Compra en comercio";
     const monto = resultadoOCR.montoTotal;
     const cat = resultadoOCR.categoria || "Compras";
     const metodoRaw = resultadoOCR.metodoPago || "Efectivo";
@@ -1825,12 +2010,68 @@ function cambiarPersonalidadNovi(modo) {
   if (typeof toast === "function") toast(descripciones[modo] || modo, "info");
 }
 
-// ── Dictado por Voz Inteligente para NOVI AI ────────────────────────────
+// ── Dictado por Voz Inteligente para NOVI AI (Android Nativo + Web) ────
+function restaurarIconoMicIA() {
+  const btnMic = document.getElementById("btnMicIA");
+  if (btnMic) {
+    btnMic.innerHTML = "<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"23\"/><line x1=\"8\" y1=\"23\" x2=\"16\" y2=\"23\"/></svg>";
+    btnMic.style.background = "transparent";
+  }
+}
+
 function iniciarDictadoVozIA() {
   const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+  const btnMic = document.getElementById("btnMicIA");
+
+  // 1. Puente Nativo Android (APK WebView donde webkitSpeechRecognition no existe)
+  if (window.Android && typeof window.Android.iniciarReconocimientoVozNativo === "function") {
+    if (typeof window.Android.tienePermisoMicrofono === "function" && !window.Android.tienePermisoMicrofono()) {
+      if (typeof window.Android.solicitarPermisoMicrofono === "function") {
+        window.Android.solicitarPermisoMicrofono();
+      }
+      toast(isEn ? "Grant microphone permission to talk to NOVI AI" : "Concede permiso de micrófono para hablar con NOVI AI", "info");
+      return;
+    }
+
+    if (btnMic) {
+      btnMic.innerHTML = "<span style=\"color:#ef4444;font-size:11px;font-weight:900;\">REC</span>";
+      btnMic.style.background = "rgba(239,68,68,0.2)";
+    }
+    toast(isEn ? "Listening... Speak to NOVI AI" : "Escuchando... Habla con NOVI AI", "info");
+
+    const prevHandler = window.recibirTranscripcionVozNativa;
+    const prevEvent = window.recibirEventoVozNativo;
+    const restaurarHandlers = () => {
+      restaurarIconoMicIA();
+      if (prevHandler) window.recibirTranscripcionVozNativa = prevHandler;
+      if (prevEvent) window.recibirEventoVozNativo = prevEvent;
+    };
+
+    window.recibirTranscripcionVozNativa = function (texto, esFinal) {
+      const input = document.getElementById("iaPrompt") || document.getElementById("iaChatInput2");
+      if (input && texto) input.value = texto;
+      if (esFinal) {
+        restaurarHandlers();
+        if (texto && texto.trim()) enviarPromptIA();
+      }
+    };
+    window.recibirEventoVozNativo = function (tipo) {
+      if (tipo === "error") restaurarHandlers();
+    };
+
+    try {
+      window.Android.iniciarReconocimientoVozNativo();
+      setTimeout(restaurarHandlers, 12000);
+    } catch (e) {
+      restaurarHandlers();
+    }
+    return;
+  }
+
+  // 2. Web Speech API estándar (Navegadores de escritorio / Chrome)
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    toast(isEn ? "Voice dictation available in compatible browser or mobile app" : "Dictado por voz disponible en navegador compatible o app móvil", "info");
+    toast(isEn ? "Voice dictation available in compatible browser or Android app" : "Dictado por voz disponible en Chrome o en la app Android", "info");
     return;
   }
 
@@ -1839,9 +2080,8 @@ function iniciarDictadoVozIA() {
   rec.continuous = false;
   rec.interimResults = false;
 
-  const btnMic = document.getElementById("btnMicIA");
   if (btnMic) {
-    btnMic.innerHTML = "<span style=\"color:#ef4444;font-size:12px;font-weight:900;\">REC</span>";
+    btnMic.innerHTML = "<span style=\"color:#ef4444;font-size:11px;font-weight:900;\">REC</span>";
     btnMic.style.background = "rgba(239,68,68,0.2)";
   }
 
@@ -1856,27 +2096,18 @@ function iniciarDictadoVozIA() {
     }
   };
 
-  rec.onend = function () {
-    if (btnMic) {
-      btnMic.innerHTML = "<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"23\"/><line x1=\"8\" y1=\"23\" x2=\"16\" y2=\"23\"/></svg>";
-      btnMic.style.background = "transparent";
-    }
-  };
-
-  rec.onerror = function () {
-    if (btnMic) {
-      btnMic.innerHTML = "<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"23\"/><line x1=\"8\" y1=\"23\" x2=\"16\" y2=\"23\"/></svg>";
-      btnMic.style.background = "transparent";
-    }
-  };
+  rec.onend = restaurarIconoMicIA;
+  rec.onerror = restaurarIconoMicIA;
 
   rec.start();
 }
 
 // ── Envío Unificado de Mensajes y Sincronización de Memoria ─────────────
+let _noviEnviandoMensaje = false;
+
 async function enviarMensajeChatUnificado(inputId, chatContainerId, textoDirecto = null) {
   const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
-  const input = document.getElementById(inputId) || document.getElementById("iaChatInput2") || document.getElementById("iaPrompt");
+  const input = document.getElementById(inputId) || document.getElementById("iaPrompt") || document.getElementById("iaChatInput2");
   let texto = "";
   if (typeof textoDirecto === "string" && textoDirecto.trim() !== "") {
     texto = textoDirecto.trim();
@@ -1885,14 +2116,25 @@ async function enviarMensajeChatUnificado(inputId, chatContainerId, textoDirecto
     texto = input.value.trim();
     input.value = "";
   }
-  if (!texto) return;
+  if (!texto || _noviEnviandoMensaje) return;
 
-  const chatContainers = [
+  _noviEnviandoMensaje = true;
+  const btnSend = document.getElementById("btnEnviarChatIA");
+  if (btnSend) btnSend.disabled = true;
+
+  // Volver a consultar los contenedores vivos del DOM por si FinancialPredictor re-renderizó la vista
+  const getLiveContainers = () => [
     document.getElementById("iaChatBox"),
     document.getElementById("iaChat2")
   ].filter(Boolean);
 
-  const uDivHtml = `<div class="ai-msg user gemini-msg-user"><strong>${isEn ? "You:" : "Tú:"}</strong> ${texto.replace(/\n/g, "<br>")}</div>`;
+  const textoSeguroHTML = texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+
+  const uDivHtml = `<div class="ai-msg user gemini-msg-user"><strong>${isEn ? "You:" : "Tú:"}</strong> ${textoSeguroHTML}</div>`;
   const personalidad = localStorage.getItem("novi_personalidad") || "analista";
   const badgePersonalidad = personalidad === "roast"
     ? (isEn ? "NO-FILTER" : "SIN FILTRO")
@@ -1902,44 +2144,67 @@ async function enviarMensajeChatUnificado(inputId, chatContainerId, textoDirecto
 
   const loadDivHtml = `<div class="ai-msg bot cargando-temp gemini-msg-bot"><div class="gemini-bot-header"><span class="gemini-bot-sparkle">NOVI AI</span><span class="gemini-bot-badge">${badgePersonalidad}</span></div><div style="font-size:13px;color:#94a3b8;font-style:italic;padding:4px 0;">${isEn ? "NOVI AI analyzing your finances..." : "NOVI AI analizando tus finanzas..."}</div></div>`;
 
-  chatContainers.forEach(c => {
+  // Limpiar cualquier loader viejo colgado antes de insertar el nuevo
+  document.querySelectorAll(".cargando-temp").forEach(el => el.remove());
+
+  getLiveContainers().forEach(c => {
     c.insertAdjacentHTML("beforeend", uDivHtml + loadDivHtml);
     c.scrollTop = c.scrollHeight;
   });
 
-  const nuevoContexto = construirContextoFinanciero();
-  if (iaChatHistorial.length === 0) {
-    iaChatHistorial.push({
-      role: "user",
-      content: nuevoContexto + "\n\n" + (isEn ? "Understood! I'm ready to help you with your money. What would you like to consult?" : "¡Entendido! Estoy listo para ayudarte con tu dinero. ¿Qué deseas consultar?")
-    });
-  } else {
-    // Refrescar el contexto financiero en tiempo real en la cabecera de memoria
-    iaChatHistorial[0] = {
-      role: "user",
-      content: nuevoContexto + "\n\n" + (isEn ? "Context refreshed in real time." : "Contexto financiero actualizado en tiempo real.")
-    };
-  }
-  iaChatHistorial.push({ role: "user", content: texto });
+  let res = null;
+  try {
+    const nuevoContexto = construirContextoFinanciero();
+    if (iaChatHistorial.length === 0) {
+      iaChatHistorial.push({
+        role: "user",
+        content: nuevoContexto + "\n\n" + (isEn ? "Understood! I'm ready to help you with your money. What would you like to consult?" : "¡Entendido! Estoy listo para ayudarte con tu dinero. ¿Qué deseas consultar?")
+      });
+    } else {
+      iaChatHistorial[0] = {
+        role: "user",
+        content: nuevoContexto + "\n\n" + (isEn ? "Context refreshed in real time." : "Contexto financiero actualizado en tiempo real.")
+      };
+    }
+    iaChatHistorial.push({ role: "user", content: texto });
 
-  let res = await llamarGemini(iaChatHistorial);
-  if (res) {
-    res = typeof limpiarRazonamientoInternoIA === "function" ? limpiarRazonamientoInternoIA(res) : res;
-  }
+    // Limitar memoria en vivo para máxima velocidad y cumplimiento de límites HTTP
+    if (iaChatHistorial.length > 22) {
+      iaChatHistorial = [iaChatHistorial[0], ...iaChatHistorial.slice(-19)];
+    }
 
-  // Detección complementaria de acciones: Si el usuario pidió una acción directa y el LLM no generó el tag, lo adjuntamos
-  const accionTagDetectado = detectarIntencionesAccionUsuario(texto);
-  if (accionTagDetectado && res && !res.includes("[ACCION_OK:")) {
-    res = res.trim() + "\n\n" + accionTagDetectado;
-  }
+    res = await llamarGemini(iaChatHistorial);
+    if (res) {
+      res = typeof limpiarRazonamientoInternoIA === "function" ? limpiarRazonamientoInternoIA(res) : res;
+    }
+    if (!res || !res.trim()) {
+      res = generarRespuestaLocalInteligente(iaChatHistorial);
+    }
 
-  // Quitar loaders temporales
-  document.querySelectorAll(".cargando-temp").forEach(el => el.remove());
+    // Detección complementaria de acciones: Si el usuario pidió una acción directa y el LLM no generó el tag, lo adjuntamos
+    const accionTagDetectado = detectarIntencionesAccionUsuario(texto);
+    if (accionTagDetectado && res && !res.includes("[ACTION:") && !res.includes("[MEMORIA_")) {
+      res = res.trim() + "\n\n" + accionTagDetectado;
+    }
+  } catch (errChat) {
+    console.error("Error procesando mensaje en NOVI AI, usando motor local:", errChat);
+    try {
+      res = generarRespuestaLocalInteligente([{ role: "user", content: texto }]);
+    } catch (eFallback) {
+      res = isEn
+        ? "**NOVI AI Ready.** Tell me what expense, debt, or budget question you'd like to review."
+        : "**NOVI AI Activo.** Dime qué gasto deseas anotar o qué consulta financiera revisamos.";
+    }
+  } finally {
+    document.querySelectorAll(".cargando-temp").forEach(el => el.remove());
+    _noviEnviandoMensaje = false;
+    if (btnSend) btnSend.disabled = false;
+  }
 
   if (res) {
     iaChatHistorial.push({ role: "assistant", content: res });
     const botDivHtml = `<div class="ai-msg bot gemini-msg-bot"><div class="gemini-bot-header"><span class="gemini-bot-sparkle">NOVI AI</span><span class="gemini-bot-badge">${badgePersonalidad}</span></div><div class="gemini-bot-content">${procesarRespuestaIAConAcciones(res)}</div></div>`;
-    chatContainers.forEach(c => {
+    getLiveContainers().forEach(c => {
       c.insertAdjacentHTML("beforeend", botDivHtml);
       c.scrollTop = c.scrollHeight;
     });
@@ -2032,22 +2297,29 @@ async function generarAnalisisPredictivo() {
     cont.innerHTML = `<div style="color:#7a8a99;font-style:italic;">${isEn ? "Calculating predictive forecast..." : "Calculando proyección predictiva..."}</div>`;
   }
 
-  const promptPredictivo = isEn
-    ? "Generate a friendly 4-sentence forecast for the user's month-end with estimated balance, burn rate, and a tip to avoid overspending."
-    : "Genera una predicción y pronóstico amigable de 4 frases para el cierre de mes del usuario con saldo estimado, burn rate y consejo para no sobregirarse.";
+  try {
+    const contexto = construirContextoFinanciero();
+    const promptPredictivo = isEn
+      ? contexto + "\n\nGenerate a concise 4-sentence executive forecast for the user's month-end with estimated balance, burn rate, and one concrete tip to avoid overspending."
+      : contexto + "\n\nGenera una proyección ejecutiva concisa de 4 frases para el cierre de mes del usuario con saldo estimado, burn rate y un consejo matemático para no sobregirarse.";
 
-  const res = await llamarGemini([
-    { role: "user", content: promptPredictivo }
-  ]);
+    const res = await llamarGemini([
+      { role: "user", content: promptPredictivo }
+    ]);
 
-  if (cont && res) {
-    cont.innerHTML = procesarRespuestaIAConAcciones(res);
-  }
-
-  if (btn) {
-    btn.disabled = false;
-    btn.innerHTML = `<i data-lucide="brain" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"></i> ${isEn ? "Predict next month" : "Predecir próximo mes"}`;
-    if (typeof lucide !== "undefined") lucide.createIcons();
+    if (cont && res) {
+      cont.innerHTML = procesarRespuestaIAConAcciones(res);
+    }
+  } catch (ePred) {
+    if (cont) {
+      cont.innerHTML = procesarRespuestaIAConAcciones(generarRespuestaLocalInteligente([{ role: "user", content: "fin de mes" }]));
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="brain" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"></i> ${isEn ? "Predict next month" : "Predecir próximo mes"}`;
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
   }
 }
 

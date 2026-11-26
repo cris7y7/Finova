@@ -82,6 +82,7 @@ window.verificarPlataformaNativa = verificarPlataformaNativa;
 async function irA(sec) {
   if (sec === "presupuesto") sec = "pres";
   try { sessionStorage.setItem("novyra_seccion_activa", sec); } catch(e){}
+  if (document.body) document.body.setAttribute("data-seccion-activa", sec);
   cerrarDrawer();
   window.toggleHeaderTools?.(false);
   document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
@@ -3407,26 +3408,11 @@ window.onload = async function () {
       if (localStorage.getItem("driveConectado") === "true") {
         try {
           await inicializarDrive();
-
-          if (driveAccessToken) {
-            const test = await fetch("https://www.googleapis.com/drive/v3/about?fields=user", {
-              headers: { Authorization: `Bearer ${driveAccessToken}` }
-            }).catch(() => null);
-
-            if (test?.status === 401) {
-              // Token expirado: actualizar estado en la UI sin lanzar popups/reloads molestos
-              if (typeof manejarTokenExpirado === "function") await manejarTokenExpirado();
-            } else if (test?.ok) {
-              iniciarAutoBackupDrive();
-            }
-          } else {
-            renderDriveEstado();
-          }
         } catch (e) {
           console.error("Error iniciando Drive:", e);
         }
       }
-    }, 2000);
+    }, 1500);
 
   } catch (e) {
     console.error("Error en onload:", e);

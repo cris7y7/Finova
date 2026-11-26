@@ -462,18 +462,18 @@ window.InvestmentsNetWorth = (function () {
             }
 
             return `
-              <div style="background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 16px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                  <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:20px;">
+              <div style="background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 16px;box-sizing:border-box;max-width:100%;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">
+                  <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                    <div style="width:38px;height:38px;flex-shrink:0;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:20px;">
                       ${inv.emoji || '📈'}
                     </div>
-                    <div>
-                      <div style="font-size:13.5px;font-weight:800;color:var(--text);">${inv.nombre}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:13.5px;font-weight:800;color:var(--text);word-break:break-word;">${inv.nombre}</div>
                       <div style="font-size:11px;color:var(--muted);margin-top:1px;">${inv.institucion || (isEn ? 'Investment' : 'Inversión')} ${inv.tasaAnual ? `• ${inv.tasaAnual}% E.A.` : ''}</div>
                     </div>
                   </div>
-                  <div style="text-align:right;">
+                  <div style="text-align:right;flex-shrink:0;white-space:nowrap;">
                     <div style="font-size:15px;font-weight:900;color:var(--text);">${fmt(inv.valorActual || inv.capitalInvertido)}</div>
                     <div style="font-size:11px;color:${ganancia >= 0 ? 'var(--verde)' : '#ef4444'};font-weight:800;margin-top:1px;">
                       ${ganancia >= 0 ? '+' : ''}${fmt(ganancia)} (${ganPct}%)
@@ -481,14 +481,14 @@ window.InvestmentsNetWorth = (function () {
                   </div>
                 </div>
 
-                <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.05);padding-top:10px;margin-top:8px;font-size:11.5px;">
-                  <div style="display:flex;gap:6px;align-items:center;">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid rgba(255,255,255,0.05);padding-top:10px;margin-top:8px;font-size:11.5px;">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <span style="color:var(--muted);">${isEn ? 'Invested' : 'Invertido'}: <strong>${fmt(inv.capitalInvertido)}</strong></span>
                     ${badgeVence}
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    <button onclick="InvestmentsNetWorth.abrirModalActualizarValor('${inv.id}')" class="btn-sm btn-gris" style="padding:4px 10px;font-size:11px;margin:0;border-radius:8px;">${isEn ? '✏️ Update' : '✏️ Actualizar'}</button>
-                    <button onclick="InvestmentsNetWorth.eliminarInversion('${inv.id}')" class="btn-sm btn-gris" style="padding:4px 8px;font-size:11px;margin:0;color:var(--hint);border-radius:8px;">✕</button>
+                  <div style="display:flex;gap:6px;align-items:center;margin-left:auto;">
+                    <button onclick="InvestmentsNetWorth.abrirModalActualizarValor('${inv.id}')" class="btn-sm btn-gris" style="padding:5px 10px;font-size:11px;margin:0;border-radius:8px;">${isEn ? '✏️ Update' : '✏️ Actualizar'}</button>
+                    <button onclick="InvestmentsNetWorth.eliminarInversion('${inv.id}')" class="btn-sm btn-gris" style="padding:5px 8px;font-size:11px;margin:0;color:var(--hint);border-radius:8px;">✕</button>
                   </div>
                 </div>
               </div>

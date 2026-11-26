@@ -1005,7 +1005,7 @@ public class MainActivity extends BridgeActivity {
             String fullDataStr = data.getFragment() != null ? data.getFragment() : data.getQuery();
             if (fullDataStr == null) fullDataStr = data.toString();
 
-            if (fullDataStr.contains("access_token") || fullDataStr.contains("code")) {
+            if (fullDataStr.contains("access_token") || fullDataStr.contains("code") || fullDataStr.contains("error")) {
                 oauthYaProcesado = true;
                 setIntent(new Intent());
                 final String tokenPayload = fullDataStr;

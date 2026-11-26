@@ -786,18 +786,22 @@ body.light .btn-gris {
 
 .btn-fab-agregar {
   position: fixed;
-  bottom: 148px;
-  right: 18px;
-  width: 50px;
-  height: 50px;
+  bottom: 92px;
+  right: 16px;
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   border-radius: 25px;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, var(--verde, #10b981), var(--verde-d, #059669));
   color: #ffffff;
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
   cursor: pointer;
   z-index: 4800;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, box-shadow 0.2s ease;
@@ -3696,13 +3700,17 @@ body.claro .gasto-monto {
 /* DEUDAS */
 .deuda-item {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 14px;
   background: var(--card2);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   margin-top: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
   transition: background .3s;
 }
 
@@ -4647,6 +4655,8 @@ body.claro .gasto-monto {
   font-size: 14px;
   font-weight: 800;
   color: var(--text);
+  flex-wrap: wrap;
+  word-break: break-word;
 }
 .cuenta-sub {
   font-size: 11px;
@@ -4661,8 +4671,8 @@ body.claro .gasto-monto {
   padding: 8px 12px;
   font-size: 11px;
   font-weight: 700;
-  margin-top: 10px;
-  width: 100%;
+  margin-top: 0;
+  width: auto;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -5600,11 +5610,43 @@ body.claro .gasto-monto {
   pointer-events: auto;
 }
 
-/* 2. Ocultar el FAB '+' en #sec-inicio (donde ya existe el botón Hero principal) 
-      y mostrarlo automáticamente en las demás secciones */
-#sec-inicio.activa ~ .btn-fab-agregar {
-  opacity: 0;
-  pointer-events: none;
+/* 2. Ocultar el FAB '+' en Inicio y en secciones con controles dedicados propios
+      para evitar superposición sobre tarjetas y botones de acción */
+#sec-inicio.activa ~ .btn-fab-agregar,
+#sec-config.activa ~ .btn-fab-agregar,
+#sec-deudas.activa ~ .btn-fab-agregar,
+#sec-metas.activa ~ .btn-fab-agregar,
+#sec-cuentas.activa ~ .btn-fab-agregar,
+#sec-extensiones.activa ~ .btn-fab-agregar,
+#sec-perfiles.activa ~ .btn-fab-agregar,
+#sec-compartido.activa ~ .btn-fab-agregar,
+#sec-patrimonio.activa ~ .btn-fab-agregar,
+#sec-suscripciones.activa ~ .btn-fab-agregar,
+#sec-ia.activa ~ .btn-fab-agregar,
+body[data-seccion-activa="inicio"] .btn-fab-agregar,
+body[data-seccion-activa="config"] .btn-fab-agregar,
+body[data-seccion-activa="deudas"] .btn-fab-agregar,
+body[data-seccion-activa="metas"] .btn-fab-agregar,
+body[data-seccion-activa="cuentas"] .btn-fab-agregar,
+body[data-seccion-activa="extensiones"] .btn-fab-agregar,
+body[data-seccion-activa="perfiles"] .btn-fab-agregar,
+body[data-seccion-activa="compartido"] .btn-fab-agregar,
+body[data-seccion-activa="patrimonio"] .btn-fab-agregar,
+body[data-seccion-activa="suscripciones"] .btn-fab-agregar,
+body[data-seccion-activa="ia"] .btn-fab-agregar,
+body:has(#sec-inicio.activa) .btn-fab-agregar,
+body:has(#sec-config.activa) .btn-fab-agregar,
+body:has(#sec-deudas.activa) .btn-fab-agregar,
+body:has(#sec-metas.activa) .btn-fab-agregar,
+body:has(#sec-cuentas.activa) .btn-fab-agregar,
+body:has(#sec-extensiones.activa) .btn-fab-agregar,
+body:has(#sec-perfiles.activa) .btn-fab-agregar,
+body:has(#sec-compartido.activa) .btn-fab-agregar,
+body:has(#sec-patrimonio.activa) .btn-fab-agregar,
+body:has(#sec-suscripciones.activa) .btn-fab-agregar,
+body:has(#sec-ia.activa) .btn-fab-agregar {
+  opacity: 0 !important;
+  pointer-events: none !important;
   transform: scale(0.75);
 }
 
@@ -7060,13 +7102,14 @@ body.claro .nlp-quick-input {
 
 /* 1. Barra Superior Compacta Estilo Gemini */
 .gemini-top-bar {
-  height: 42px;
-  max-height: 42px;
+  min-height: 46px;
+  height: auto;
+  max-height: 50px;
   display: flex;
   align-items: center;
   gap: 6px;
   overflow-x: auto;
-  padding: 4px 12px;
+  padding: 6px 12px;
   box-sizing: border-box;
   flex-shrink: 0;
   border-bottom: 1px solid var(--border);
@@ -7094,19 +7137,20 @@ body.claro .nlp-quick-input {
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
+  padding-bottom: 0;
 }
 .gemini-pers-scroll::-webkit-scrollbar {
   display: none;
 }
 
 .gemini-pers-chip {
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 16px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   border: 1px solid var(--border);
   background: var(--card2);
   color: var(--muted);
@@ -7171,7 +7215,7 @@ body.claro .nlp-quick-input {
 .gemini-chat-canvas {
   flex: 1;
   overflow-y: auto;
-  padding: 14px 14px 8px;
+  padding: 16px 14px 14px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -7499,7 +7543,7 @@ body.light .gemini-input-pill {
    UNIFORMIDAD GLOBAL STEALTH (HISTORIAL, FINANZAS, CUENTAS, METAS, DEUDAS)
 ═════════════════════════════════════════════════════════════════════════ */
 .seccion {
-  padding-bottom: 110px !important;
+  padding-bottom: 128px !important;
 }
 
 .seccion > .card,
@@ -7513,6 +7557,20 @@ body.light .gemini-input-pill {
   background: var(--card);
   border: 1px solid var(--border);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.gasto-item,
+.deuda-item,
+.cuenta-item,
+.transaccion-item,
+.activo-item,
+.ingreso-item,
+.recurrente-item,
+.perfil-item {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .gasto-item,
@@ -7526,6 +7584,40 @@ body.light .gemini-input-pill {
   margin-bottom: 10px;
   line-height: 1.45;
   transition: all .2s ease;
+}
+
+.gasto-left,
+.gasto-info,
+.rec-info,
+.perfil-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.gasto-nota,
+.rec-nombre,
+.perfil-nombre {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.btn-sm {
+  width: auto !important;
+  flex-shrink: 0;
+}
+
+.card-icon-btn {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  flex: 0 0 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
 }
 
 .gasto-item:hover,
@@ -7547,7 +7639,7 @@ body.light .gemini-input-pill {
 /* Botones de acción estándar en formularios y listas: 44px uniformes */
 .form-actions button,
 .modal-actions button,
-.seccion button:not(.btn-sm):not(.mini-tab):not(.header-icon-btn):not(.nlp-btn-mic):not(.nlp-btn-submit):not(.nlp-tag-chip):not(.btn-resumen-share):not(.buscar-clear):not(.settings-seg-btn):not(.settings-btn-inline):not(.btn-tutorial-pill):not(.tut-close):not(.foto-cerrar):not(.gemini-send-btn):not(.gemini-pill-btn):not(.gemini-pers-chip):not(.gemini-btn-predictivo):not(.gemini-quick-chip):not(.gemini-drawer-tab):not(.gemini-drawer-close):not(.ext-toggle-btn):not(.ext-preset-chip) {
+.seccion button:not(.btn-sm):not(.card-icon-btn):not(.btn-fab-agregar):not(.mini-tab):not(.header-icon-btn):not(.nlp-btn-mic):not(.nlp-btn-submit):not(.nlp-tag-chip):not(.btn-resumen-share):not(.buscar-clear):not(.settings-seg-btn):not(.settings-btn-inline):not(.btn-tutorial-pill):not(.tut-close):not(.foto-cerrar):not(.gemini-send-btn):not(.gemini-pill-btn):not(.gemini-pers-chip):not(.gemini-btn-predictivo):not(.gemini-quick-chip):not(.gemini-drawer-tab):not(.gemini-drawer-close):not(.ext-toggle-btn):not(.ext-preset-chip) {
   min-height: 44px;
   border-radius: var(--radius-sm);
   display: inline-flex;
@@ -8293,11 +8385,22 @@ body.claro .ext-empty-state {
 
 .settings-profile-creator {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
+}
+
+.settings-profile-creator #nuevoPerfilNombre {
+  flex: 1 1 180px !important;
+  min-width: 0;
+}
+
+.settings-profile-creator #nuevoPerfilEmoji {
+  flex: 1 1 100px !important;
+  min-width: 96px;
 }
 
 .settings-btn-inline {
@@ -8350,11 +8453,56 @@ body.claro .ext-empty-state {
   padding: 10px 12px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
+  line-height: 1.3 !important;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
   border-radius: 11px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 7px !important;
+}
+
+.settings-action-btn svg {
+  flex-shrink: 0;
+}
+
+.settings-file-restore-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-file-restore-stack input[type="file"] {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 9px 10px !important;
+  font-size: 12px !important;
+  border-radius: 10px !important;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  box-sizing: border-box;
+}
+
+.settings-file-restore-stack input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.claro .settings-file-restore-stack input[type="file"]::file-selector-button,
+body.light .settings-file-restore-stack input[type="file"]::file-selector-button {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 .settings-danger-zone {

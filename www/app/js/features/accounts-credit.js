@@ -196,15 +196,15 @@ function renderCuentas() {
 
     return `
       <div class="cuenta-card" style="border-left: 5px solid ${c.color || '#3b82f6'};">
-        <div class="cuenta-header">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div class="cuenta-icono">${c.icono || '💳'}</div>
-            <div>
-              <div class="cuenta-nombre" style="display:flex;align-items:center;gap:6px;">
-                ${c.nombre}
+        <div class="cuenta-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
+            <div class="cuenta-icono" style="flex-shrink:0;">${c.icono || '💳'}</div>
+            <div style="flex:1;min-width:0;">
+              <div class="cuenta-nombre" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;word-break:break-word;">
+                <span>${c.nombre}</span>
                 ${badgeU4}
                 ${badgeMoneda}
-                ${esTC ? `<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(168,85,247,0.2);color:#c084fc;font-weight:700;">${isEn ? "CREDIT CARD" : "TARJETA CRÉDITO"}</span>` : ''}
+                ${esTC ? `<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(168,85,247,0.2);color:#c084fc;font-weight:700;white-space:nowrap;">${isEn ? "CREDIT CARD" : "TARJETA CRÉDITO"}</span>` : ''}
               </div>
               <div class="cuenta-sub">
                 ${subTxt}
@@ -212,19 +212,19 @@ function renderCuentas() {
               </div>
             </div>
           </div>
-          <div style="text-align:right;">
+          <div style="text-align:right;flex-shrink:0;white-space:nowrap;">
             ${valTxt}
           </div>
         </div>
-        <div style="display:flex;gap:6px;margin-top:10px;">
-          <button class="btn-extracto-tc" onclick="verExtractoTC('${c.id}')" style="flex:1.2;font-size:11px;padding:8px 10px;margin:0;display:flex;align-items:center;justify-content:center;gap:4px;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;">
+          <button class="btn-extracto-tc" onclick="verExtractoTC('${c.id}')" style="flex:1 1 115px;width:auto;min-height:38px;font-size:11px;padding:8px 10px;margin:0;display:flex;align-items:center;justify-content:center;gap:4px;">
             <span>📋</span> <span>${isEn ? "Transactions" : "Ver Movimientos"}</span>
           </button>
-          <button class="btn-primary" onclick="abrirModalReconciliarCuenta('${c.id}')" style="flex:1.2;font-size:11px;padding:8px 10px;margin:0;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;font-weight:800;border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;">
+          <button class="btn-primary" onclick="abrirModalReconciliarCuenta('${c.id}')" style="flex:1 1 110px;width:auto;min-height:38px;font-size:11px;padding:8px 10px;margin:0;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;font-weight:800;border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;">
             <span>⚖️</span> <span>${isEn ? "Match Balance" : "Cuadrar Saldo"}</span>
           </button>
-          ${!esTC ? `<button class="btn-gris" onclick="abrirModalAjustarSaldo('${c.id}')" style="font-size:11px;padding:8px 10px;margin:0;border-radius:10px;" title="${isEn ? 'Edit balance' : 'Editar saldo'}">✏️</button>` : ''}
-          <button class="btn-gris" onclick="eliminarCuenta('${c.id}')" style="width:36px;height:36px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:10px;" title="${isEn ? 'Delete account' : 'Eliminar cuenta'}">🗑️</button>
+          ${!esTC ? `<button class="btn-gris card-icon-btn" onclick="abrirModalAjustarSaldo('${c.id}')" title="${isEn ? 'Edit balance' : 'Editar saldo'}">✏️</button>` : ''}
+          <button class="btn-gris card-icon-btn" onclick="eliminarCuenta('${c.id}')" style="color:#ef4444;" title="${isEn ? 'Delete account' : 'Eliminar cuenta'}">🗑️</button>
         </div>
       </div>
     `;
