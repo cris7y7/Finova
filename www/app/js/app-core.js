@@ -302,6 +302,68 @@ function agregarCategoria() {
   cargarCategorias(); rellenarFiltros(); toast(T("tCatOk"));
 }
 
+function calcularMetricasSafeToSpendYRunway() {
+  const hoy = new Date();
+  const diaActual = Math.max(1, hoy.getDate());
+  const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
+  const diasRestantes = Math.max(1, ultimoDia - diaActual + 1);
+
+  const tMes = (Array.isArray(gastos) ? gastos : []).reduce((s, g) => {
+    const f = parseFechaLocal(g.fecha);
+    return (f.getMonth() === mesHoy() && f.getFullYear() === anioHoy()) ? s + (Number(g.monto) || 0) : s;
+  }, 0);
+
+  let ingMensual = (typeof meta !== "undefined" && meta && Number(meta.ingreso) > 0)
+    ? Number(meta.ingreso)
+    : parseFloat(localStorage.getItem("ingresoMensual") || "0");
+  if (ingMensual <= 0 && typeof cargarIngresos === "function") {
+    try {
+      ingMensual = cargarIngresos().reduce((s, i) => s + (Number(i.mensual) || 0), 0);
+    } catch (e) {}
+  }
+  const metaAhorro = (typeof meta !== "undefined" && meta && Number(meta.ahorro) > 0) ? Number(meta.ahorro) : 0;
+
+  // Descontar suscripciones aún pendientes este mes (estilo Rocket Money Safe-to-Spend)
+  let subsPendientes = 0;
+  if (typeof SubscriptionsRadar !== "undefined" && typeof SubscriptionsRadar.cargarSuscripciones === "function") {
+    try {
+      SubscriptionsRadar.cargarSuscripciones().forEach(s => {
+        if (s && s.estado === "activa" && Number(s.diaCobro) > diaActual) {
+          subsPendientes += Number(s.monto) || 0;
+        }
+      });
+    } catch (e) {}
+  }
+
+  // Liquidez disponible consolidada para calcular Age of Money / Días de Autonomía (estilo YNAB)
+  let liquidez = 0;
+  if (typeof cargarCuentas === "function") {
+    try {
+      liquidez = cargarCuentas()
+        .filter(c => c.tipo !== "credito")
+        .reduce((a, c) => a + Math.max(0, Number(c.saldo) || 0), 0);
+    } catch (e) {}
+  }
+  if (liquidez <= 0 && ingMensual > 0) {
+    liquidez = Math.max(0, ingMensual - tMes);
+  }
+
+  const burnDiario = tMes > 0 ? (tMes / diaActual) : 0;
+  const diasAutonomia = burnDiario > 0 && liquidez > 0 ? Math.min(365, Math.round(liquidez / burnDiario)) : null;
+
+  const limDiarioManual = parseFloat(localStorage.getItem("limiteDiario") || "0");
+  let margenSeguroHoy = null;
+  if (ingMensual > 0) {
+    const bolsaLibreRestante = Math.max(0, ingMensual - metaAhorro - tMes - subsPendientes);
+    margenSeguroHoy = Math.round(bolsaLibreRestante / diasRestantes);
+  } else if (limDiarioManual > 0) {
+    margenSeguroHoy = Math.max(0, Math.round(limDiarioManual - totalHoyGastos()));
+  }
+
+  return { margenSeguroHoy, diasAutonomia, subsPendientes, burnDiario };
+}
+window.calcularMetricasSafeToSpendYRunway = calcularMetricasSafeToSpendYRunway;
+
 function renderNoviAiNudge() {
   const card = document.getElementById("noviAiNudgeCard");
   if (!card) return;
@@ -315,11 +377,22 @@ function renderNoviAiNudge() {
   const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
   const mHoy = totalHoyGastos();
   const lim = parseFloat(localStorage.getItem("limiteDiario") || "0");
-  const ingr = parseFloat(localStorage.getItem("ingresoMensual") || "0");
+  const ingr = (typeof meta !== "undefined" && meta && Number(meta.ingreso) > 0)
+    ? Number(meta.ingreso)
+    : parseFloat(localStorage.getItem("ingresoMensual") || "0");
   const tMes = gastos.reduce((s, g) => {
     const f = parseFechaLocal(g.fecha);
     return (f.getMonth() === mesHoy() && f.getFullYear() === anioHoy()) ? s + g.monto : s;
   }, 0);
+
+  const pulse = calcularMetricasSafeToSpendYRunway();
+  let pillsPulseHtml = "";
+  if (pulse.margenSeguroHoy !== null || pulse.diasAutonomia !== null) {
+    pillsPulseHtml = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+      ${pulse.margenSeguroHoy !== null ? `<span style="font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);color:var(--verde);">${isEn ? "Safe today:" : "Seguro hoy:"} ${fmtMoneda(pulse.margenSeguroHoy)}</span>` : ""}
+      ${pulse.diasAutonomia !== null ? `<span style="font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;">${isEn ? "Runway:" : "Autonomía:"} ${pulse.diasAutonomia}d</span>` : ""}
+    </div>`;
+  }
 
   let badge = isEn ? "NOVI AI Financial Insights" : "Consejos de NOVI AI";
   let mensaje = "";
@@ -349,9 +422,10 @@ function renderNoviAiNudge() {
     });
     let topCat = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a])[0];
     if (topCat && catMap[topCat] > 0) {
-      mensaje = isEn
+      mensaje = (pillsPulseHtml || "") + (isEn
         ? `Your highest spending this month is in <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). Want to simulate if a new purchase fits your budget?`
-        : `Tu mayor consumo este mes es en <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). ¿Quieres simular si te conviene una nueva compra?`;
+        : `Tu mayor consumo este mes es en <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). ¿Quieres simular si te conviene una nueva compra?`);
+      pillsPulseHtml = "";
     } else {
       mensaje = isEn
         ? `Great financial pace! You have <strong>${calcularRacha()} consecutive days</strong> recording your expenses.`
@@ -1308,6 +1382,47 @@ function rellenarFiltros() {
   }
 }
 
+let filtroRapidoHistorial = "todos"; // "todos" | "hoy" | "recurrentes" | "recibo" | "duplicados"
+let alertaDuplicadosOcultaSesion = false;
+
+function detectarIdsPosiblesDuplicados(listaGastos) {
+  const ids = new Set();
+  const arr = Array.isArray(listaGastos) ? listaGastos : [];
+  for (let i = 0; i < arr.length; i++) {
+    const a = arr[i];
+    if (!a || a.esRecurrente || !(Number(a.monto) > 0)) continue;
+    const tA = parseFechaLocal(a.fecha).getTime();
+    const nA = String(a.nota || a.categoria || "").trim().toLowerCase().slice(0, 18);
+    for (let j = i + 1; j < arr.length; j++) {
+      const b = arr[j];
+      if (!b || b.esRecurrente || Number(a.monto) !== Number(b.monto)) continue;
+      const tB = parseFechaLocal(b.fecha).getTime();
+      if (Math.abs(tA - tB) <= 24 * 60 * 60 * 1000) {
+        const nB = String(b.nota || b.categoria || "").trim().toLowerCase().slice(0, 18);
+        if (a.categoria === b.categoria || (nA && nA === nB)) {
+          ids.add(String(a.id));
+          ids.add(String(b.id));
+        }
+      }
+    }
+  }
+  return ids;
+}
+window.detectarIdsPosiblesDuplicados = detectarIdsPosiblesDuplicados;
+
+function setFiltroRapidoHistorial(modo) {
+  filtroRapidoHistorial = modo || "todos";
+  mostrar();
+}
+window.setFiltroRapidoHistorial = setFiltroRapidoHistorial;
+
+function descartarAlertaDuplicadosHistorial() {
+  alertaDuplicadosOcultaSesion = true;
+  if (filtroRapidoHistorial === "duplicados") filtroRapidoHistorial = "todos";
+  mostrar();
+}
+window.descartarAlertaDuplicadosHistorial = descartarAlertaDuplicadosHistorial;
+
 function mostrar() {
   let hoyStr = new Date().toDateString(), tD = 0, tM = 0, cD = 0, cM = 0;
   gastos.forEach(g => {
@@ -1324,12 +1439,18 @@ function mostrar() {
   let fm = document.getElementById("filtroMes")?.value || "";
   let fc = document.getElementById("filtroCat")?.value || "";
   let busq = (document.getElementById("buscarInput")?.value || "").toLowerCase().trim();
+  const idsDuplicados = detectarIdsPosiblesDuplicados(gastos);
+  const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
 
   let filtrados = gastos.filter(g => {
     let f = parseFechaLocal(g.fecha);
     let mk = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}`;
     if (fm && mk !== fm) return false;
     if (fc && g.categoria !== fc) return false;
+    if (filtroRapidoHistorial === "hoy" && f.toDateString() !== hoyStr) return false;
+    if (filtroRapidoHistorial === "recurrentes" && !g.esRecurrente) return false;
+    if (filtroRapidoHistorial === "recibo" && !(g.foto || g.fotoRecibo)) return false;
+    if (filtroRapidoHistorial === "duplicados" && !idsDuplicados.has(String(g.id))) return false;
     if (busq) {
       const interp = interpretarBusquedaNatural(busq);
       if (interp) {
@@ -1349,8 +1470,35 @@ function mostrar() {
   else if (ordenHistorial === "cat") filtrados.sort((a, b) => a.categoria.localeCompare(b.categoria));
   else filtrados.sort((a, b) => parseFechaLocal(b.fecha) - parseFechaLocal(a.fecha));
 
-  let html = "";
-  if (!filtrados.length) { html = `<div class="empty">${T("sinGastos")}</div>`; }
+  const chips = [
+    { id: "todos", lbl: isEn ? "All" : "Todos" },
+    { id: "hoy", lbl: isEn ? "Today" : "Hoy" },
+    { id: "recibo", lbl: isEn ? "With Receipt" : "Con Recibo" },
+    { id: "recurrentes", lbl: isEn ? "Recurring" : "Recurrentes" }
+  ];
+  if (idsDuplicados.size > 0) {
+    chips.push({ id: "duplicados", lbl: `${isEn ? "Duplicates" : "Duplicados"} (${idsDuplicados.size})` });
+  }
+
+  let smartHeaderHtml = `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none;">
+    ${chips.map(ch => {
+      const sel = filtroRapidoHistorial === ch.id;
+      return `<button type="button" class="btn-sm ${sel ? "" : "btn-gris"}" onclick="setFiltroRapidoHistorial('${ch.id}')" style="width:auto !important;margin:0;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;${sel ? "background:rgba(16,185,129,0.18);color:var(--verde);border:1px solid rgba(16,185,129,0.45);" : ""}">${ch.lbl}</button>`;
+    }).join("")}
+  </div>`;
+
+  if (idsDuplicados.size >= 2 && !alertaDuplicadosOcultaSesion && filtroRapidoHistorial !== "duplicados") {
+    smartHeaderHtml += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.32);font-size:11.5px;color:#fcd34d;">
+      <span style="flex:1;min-width:0;">⚠️ ${isEn ? `Detected <strong>${idsDuplicados.size}</strong> possible duplicate charges (<24h).` : `Detectamos <strong>${idsDuplicados.size}</strong> posibles cobros duplicados (<24h).`}</span>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn-sm btn-gris" onclick="setFiltroRapidoHistorial('duplicados')" style="padding:4px 9px;font-size:10.5px;margin:0;color:#fde047;border-color:rgba(245,158,11,0.4);">${isEn ? "Review" : "Revisar"}</button>
+        <button type="button" class="btn-sm btn-gris" onclick="descartarAlertaDuplicadosHistorial()" style="padding:4px 7px;font-size:10.5px;margin:0;">✕</button>
+      </div>
+    </div>`;
+  }
+
+  let html = smartHeaderHtml;
+  if (!filtrados.length) { html += `<div class="empty">${T("sinGastos")}</div>`; }
   else if (ordenHistorial === "fecha") {
     let grupos = {};
     filtrados.forEach(g => {
@@ -1383,6 +1531,16 @@ function gastoHTML(g) {
   const nn = notaTexto ? `<div class="gasto-nota"><i data-lucide="message-square" style="width:11px;height:11px;vertical-align:-1px;margin-right:3px;"></i>${notaTexto}</div>` : "";
   const rec = g.esRecurrente ? `<span class="gasto-badge-rec"><i data-lucide="repeat" style="width:9px;height:9px;"></i></span>` : "";
 
+  let cuentaBadge = "";
+  if (g.cuentaId && typeof cargarCuentas === "function") {
+    try {
+      const cObj = cargarCuentas().find(c => String(c.id) === String(g.cuentaId));
+      if (cObj && cObj.nombre) {
+        cuentaBadge = `<span style="font-size:9.5px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--muted);font-weight:600;">${cObj.nombre}</span>`;
+      }
+    } catch (e) {}
+  }
+
   return `
 <div class="gasto-item" id="gasto-${g.id}"
   data-id="${g.id}"
@@ -1401,9 +1559,9 @@ function gastoHTML(g) {
     <div class="gasto-left">
       <div class="gasto-cat-icon">${g.categoria.charAt(0).toUpperCase()}</div>
       <div class="gasto-info">
-        <div class="gasto-cat-row">
+        <div class="gasto-cat-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
           <span class="gasto-cat-name">${g.categoria}</span>
-          ${rec}${ee}
+          ${rec}${ee}${cuentaBadge}
         </div>
         ${nn}
       </div>
@@ -2755,12 +2913,34 @@ function actualizarVisibilidadTutorial() {
 
 function calcularRacha() {
   if (!gastos.length) return 0;
-  let diasConGasto = new Set(gastos.map(g => { let f = new Date(g.fecha); f.setHours(0, 0, 0, 0); return f.getTime(); }));
+  let diasConGasto = new Set(gastos.map(g => { let f = parseFechaLocal(g.fecha); f.setHours(0, 0, 0, 0); return f.getTime(); }));
+  let diasCongelados = new Set();
+  if (typeof window.obtenerDiasEscudoRacha === "function") {
+    try {
+      diasCongelados = new Set(window.obtenerDiasEscudoRacha());
+    } catch (e) {}
+  }
+
   let racha = 0;
   for (let i = 0; i < 365; i++) {
     let d = new Date(); d.setDate(d.getDate() - i); d.setHours(0, 0, 0, 0);
-    if (diasConGasto.has(d.getTime())) racha++;
-    else if (i > 0) break;
+    const ts = d.getTime();
+    if (diasConGasto.has(ts)) {
+      racha++;
+    } else if (diasCongelados.has(ts)) {
+      racha++;
+    } else if (i === 1 && diasConGasto.size > 0 && typeof window.consumirEscudoRachaParaFecha === "function") {
+      // Si ayer olvidó registrar pero antesdeayer sí tenía racha y posee Escudo Protector (estilo Duolingo), aplicarlo automáticamente
+      let anteayer = new Date(); anteayer.setDate(anteayer.getDate() - 2); anteayer.setHours(0, 0, 0, 0);
+      if (diasConGasto.has(anteayer.getTime()) && window.consumirEscudoRachaParaFecha(ts)) {
+        diasCongelados.add(ts);
+        racha++;
+      } else {
+        break;
+      }
+    } else if (i > 0) {
+      break;
+    }
   }
   return racha;
 }
@@ -2771,15 +2951,19 @@ function renderRacha() {
   if (r >= 7 && typeof desbloquearMedalla === "function") {
     desbloquearMedalla("racha_7");
   }
+  let escudosDisp = typeof window.obtenerEscudosRachaDisponibles === "function" ? window.obtenerEscudosRachaDisponibles() : 0;
   let emoji = r === 0 ? "💤" : r < 3 ? "🌱" : r < 7 ? "🔥" : r < 14 ? "⚡" : r < 30 ? "🚀" : "👑";
   let msgs_es = ["Empieza hoy 💪", "¡Buen comienzo!", "¡Vas bien!", "¡Excelente racha!", "¡Imparable! 🏆"];
   let msgs_en = ["Start today 💪", "Good start!", "Keep it up!", "Excellent streak!", "Unstoppable! 🏆"];
   let msgs = idioma === "es" ? msgs_es : msgs_en;
   let msg = r === 0 ? msgs[0] : r < 3 ? msgs[1] : r < 7 ? msgs[2] : r < 14 ? msgs[3] : msgs[4];
   let label = idioma === "es" ? `día${r !== 1 ? "s" : ""} consecutivo${r !== 1 ? "s" : ""}` : `consecutive day${r !== 1 ? "s" : ""}`;
+  let shieldBadge = escudosDisp > 0
+    ? `<div style="margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;">🛡️ ${escudosDisp} ${idioma === "es" ? (escudosDisp === 1 ? "Escudo protector activo" : "Escudos protectores activos") : "Streak Freeze active"}</div>`
+    : "";
   cont.innerHTML = `<div class="racha-box">
 <div class="racha-fuego">${render3DEmoji(emoji, 34)}</div>
-<div class="racha-info"><div class="racha-num">${r}</div><div class="racha-label">${label}</div><div class="racha-msg">${reemplazarEmojisA3D(msg)}</div></div>
+<div class="racha-info"><div class="racha-num">${r}</div><div class="racha-label">${label}</div><div class="racha-msg">${reemplazarEmojisA3D(msg)}</div>${shieldBadge}</div>
 </div>`;
 }
 

@@ -369,6 +369,34 @@ window.SubscriptionsRadar = (function () {
     const hormiga = analizarGastosHormiga();
     const candidatosOcultos = detectarSuscripcionesEnHistorial();
 
+    // Detector de Subidas de Precio ("Price Hike Radar" estilo Rocket Money) + Compromiso a 7 días
+    let listaGastosRecientes = [];
+    try {
+      listaGastosRecientes = (typeof window.gastos !== "undefined" && Array.isArray(window.gastos))
+        ? window.gastos
+        : JSON.parse(localStorage.getItem(typeof claveP === "function" ? claveP("gastos") : "gastos") || "[]");
+    } catch (e) {}
+
+    const subidasDetectadas = [];
+    let compromisoProx7Dias = 0;
+    activas.forEach(s => {
+      const prox = calcularProximoCobro(s.diaCobro, s);
+      if (prox && prox.diasRestantes >= 0 && prox.diasRestantes <= 7 && !verificarSiPagadaEsteMes(s)) {
+        compromisoProx7Dias += (Number(s.monto) || 0);
+      }
+      const keyNom = String(s.nombre || "").trim().toLowerCase().split(" ")[0];
+      if (keyNom && keyNom.length >= 3 && Number(s.monto) > 0) {
+        const cobroMayor = listaGastosRecientes.find(g => {
+          const txt = `${g.nota || ""} ${g.desc || ""}`.toLowerCase();
+          return txt.includes(keyNom) && Number(g.monto) > Number(s.monto) * 1.03 && Number(g.monto) < Number(s.monto) * 3;
+        });
+        if (cobroMayor) {
+          const pctSubida = Math.round(((Number(cobroMayor.monto) - Number(s.monto)) / Number(s.monto)) * 100);
+          subidasDetectadas.push({ sub: s, montoNuevo: Number(cobroMayor.monto), pctSubida });
+        }
+      }
+    });
+
     // Ordenar activas por días restantes
     activas.sort((a, b) => {
       const dA = calcularProximoCobro(a.diaCobro, a).diasRestantes;
@@ -436,8 +464,9 @@ window.SubscriptionsRadar = (function () {
             <div style="font-size:34px;font-weight:900;color:var(--text);margin:2px 0 2px;letter-spacing:-0.02em;">
               ${fmt(totalMensual)}<span style="font-size:15px;color:var(--muted);font-weight:600;">${isEn ? '/mo' : '/mes'}</span>
             </div>
-            <div style="font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;">
+            <div style="font-size:11px;color:var(--text2);display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
               <span>${isEn ? 'Accumulated annual impact:' : 'Impacto anual acumulado:'} <strong style="color:#f87171;">${fmt(totalAnual)}</strong></span>
+              ${compromisoProx7Dias > 0 ? `<span style="font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);color:#fde047;font-weight:800;">⏳ ${isEn ? 'Next 7d:' : 'Próx. 7 días:'} ${fmt(compromisoProx7Dias)}</span>` : ''}
             </div>
           </div>
           <div style="width:44px;height:44px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;color:var(--verde);box-shadow:0 0 15px rgba(16,185,129,0.15);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
@@ -462,6 +491,26 @@ window.SubscriptionsRadar = (function () {
           </button>
         </div>
       </div>
+
+      <!-- ALERTA DE SUBIDA DE TARIFA (ROCKET MONEY STYLE PRICE HIKE) -->
+      ${subidasDetectadas.length > 0 ? `
+        <div class="card" style="background:linear-gradient(135deg,rgba(245,158,11,0.14),rgba(239,68,68,0.08));border:1px solid rgba(245,158,11,0.4);padding:14px 16px;border-radius:20px;margin-bottom:16px;">
+          <div style="font-size:12.5px;font-weight:800;color:#fde047;margin-bottom:8px;">📈 ${isEn ? 'Subscription Price Hike Detected' : 'Alerta: Subida de Tarifa Detectada'}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${subidasDetectadas.map(item => `
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(0,0,0,0.28);padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:12.5px;font-weight:800;color:var(--text);">${item.sub.emoji || '🔁'} ${item.sub.nombre} <span style="color:#f87171;font-size:11px;">(+${item.pctSubida}%)</span></div>
+                  <div style="font-size:10.5px;color:var(--muted);">${fmt(item.sub.monto)} ➔ <strong style="color:#fde047;">${fmt(item.montoNuevo)}</strong></div>
+                </div>
+                <button type="button" onclick="SubscriptionsRadar.sincronizarNuevoPrecio('${item.sub.id}', ${item.montoNuevo})" class="btn-sm btn-gris" style="margin:0;padding:5px 10px;font-size:10.5px;border-radius:9px;color:#fde047;border-color:rgba(245,158,11,0.4);">
+                  ${isEn ? 'Update fee' : 'Actualizar tarifa'}
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : ''}
 
       <!-- AUTO-DISCOVERY: DETECCIÓN INTELIGENTE EN EL HISTORIAL -->
       ${candidatosOcultos.length > 0 ? `
@@ -1148,6 +1197,33 @@ window.SubscriptionsRadar = (function () {
     modal.style.display = "flex";
   }
 
+  function sincronizarNuevoPrecio(subId, nuevoMonto) {
+    const montoLimpio = Math.round(Number(nuevoMonto) || 0);
+    if (!subId || montoLimpio <= 0) return false;
+    const subs = cargarSuscripciones();
+    const idx = subs.findIndex(s => String(s.id) === String(subId));
+    if (idx < 0) return false;
+    const anterior = Number(subs[idx].monto || 0);
+    subs[idx].monto = montoLimpio;
+    subs[idx].ultimoPago = new Date().toISOString();
+    guardarSuscripciones(subs);
+    if (typeof window.notificarCambioYBackupDrive === "function") {
+      window.notificarCambioYBackupDrive();
+    }
+    renderVistaRadar();
+    const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+    const fmt = typeof fmtMoneda === "function" ? fmtMoneda : (v) => "$" + Number(v || 0).toLocaleString();
+    if (typeof toast === "function") {
+      toast(
+        isEn
+          ? `${subs[idx].nombre} fee updated (${fmt(anterior)} -> ${fmt(montoLimpio)})`
+          : `Tarifa de ${subs[idx].nombre} actualizada (${fmt(anterior)} -> ${fmt(montoLimpio)})`,
+        "success"
+      );
+    }
+    return true;
+  }
+
   // ── Auto-Detección y Registro desde Notificaciones Bancarias ───────────
   function detectarYRegistrarSuscripcionAutomatica(data) {
     if (!data) return false;
@@ -1247,9 +1323,11 @@ window.SubscriptionsRadar = (function () {
     eliminarSuscripcion,
     reactivarSuscripcion,
     abrirDetalleGastosHormiga,
+    sincronizarNuevoPrecio,
     detectarYRegistrarSuscripcionAutomatica
   };
 })();
+window.SubscriptionsRadar = SubscriptionsRadar;
 
 window.renderRadarSuscripciones = function() {
   if (window.SubscriptionsRadar) {

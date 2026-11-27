@@ -556,6 +556,13 @@ function construirContextoFinanciero() {
     ? (isEn ? "HIGH / OVERSPENDING RISK" : "ALTO (Riesgo de sobregiro)")
     : (isEn ? "HEALTHY & CONTROLLED" : "SALUDABLE (Dentro del margen)");
 
+  const metricasRunway = typeof calcularMetricasSafeToSpendYRunway === "function"
+    ? calcularMetricasSafeToSpendYRunway()
+    : { margenSeguroHoy: Math.max(0, presupuestoDiarioSeguro - gastoHoy), diasAutonomia: burnRateDiario > 0 ? Math.floor(dispReal / burnRateDiario) : 30 };
+  const idsDuplicadosCtx = typeof detectarIdsPosiblesDuplicados === "function"
+    ? detectarIdsPosiblesDuplicados(gastosMesActual)
+    : new Set();
+
   // Personalidad de NOVI AI: analista | roast | coach
   const personalidad = localStorage.getItem("novi_personalidad") || "analista";
 
@@ -587,6 +594,8 @@ ${instruccionesPersonalidad}
 • Liquidez Total Real Disponible (Cuentas/Efectivo): ${fmt(liquidezTotal)}
 • Disponible Neto Calculado: ${fmt(dispReal)}
 • Presupuesto Diario Seguro para no quebrar: ${fmt(presupuestoDiarioSeguro)}/día
+• Margen Seguro Restante Hoy (Safe-to-Spend): ${fmt(metricasRunway.margenSeguroHoy)} | Autonomía de Liquidez (Runway): ${metricasRunway.diasAutonomia} días
+• Posibles Cobros Duplicados Detectados este Mes: ${idsDuplicadosCtx.size}
 • Burn Rate Real Actual: ${fmt(burnRateDiario)}/día (${burnRateEstado})
 
 ── GASTOS DEL MES ACTUAL (${mesActualKey}) ──
@@ -1560,6 +1569,29 @@ function generarRespuestaLocalInteligente(mensajes) {
       "• Total por pagar: **" + fmt(sumaDeudas) + "** en " + activas.length + " compromiso(s).\n" +
       activas.slice(0, 4).map(function(d) { return "• " + d.nombre + ": " + fmt(d.saldoPendiente != null ? d.saldoPendiente : d.monto); }).join("\n") +
       "\n\nPrioriza abonar excedentes a la deuda con mayor tasa de interés (Método Avalancha) para ahorrar intereses.";
+  }
+
+  if (txt.includes("cuanto puedo gastar") || txt.includes("cuánto puedo gastar") || txt.includes("seguro hoy") || txt.includes("safe to spend") || txt.includes("autonomia") || txt.includes("autonomía") || txt.includes("runway")) {
+    const mRunway = typeof calcularMetricasSafeToSpendYRunway === "function"
+      ? calcularMetricasSafeToSpendYRunway()
+      : { margenSeguroHoy: seguroHoy, cuotaDiariaBase: seguroHoy, gastoHoy: 0, diasAutonomia: diasRestantes, fijosPendientesMes: 0 };
+    return "**MARGEN SEGURO HOY & AUTONOMÍA (SAFE-TO-SPEND)**\n" +
+      "• Disponible seguro para gastar hoy: **" + fmt(mRunway.margenSeguroHoy) + "** (cuota base: " + fmt(mRunway.cuotaDiariaBase || seguroHoy) + "/día)\n" +
+      "• Compromisos fijos reservados este mes: **" + fmt(mRunway.fijosPendientesMes || 0) + "**\n" +
+      "• Autonomía de liquidez (Runway): **" + (mRunway.diasAutonomia || diasRestantes) + " días** a tu ritmo actual.";
+  }
+
+  if (txt.includes("duplicad") || txt.includes("cobro doble") || txt.includes("anomal")) {
+    const listaG = Array.isArray(window.gastos) ? window.gastos : [];
+    const dupSet = typeof detectarIdsPosiblesDuplicados === "function" ? detectarIdsPosiblesDuplicados(listaG) : new Set();
+    if (!dupSet || dupSet.size === 0) {
+      return "**AUDITORÍA DE DUPLICADOS Y ANOMALÍAS**\nNo detecté cobros duplicados ni cargos gemelos sospechosos en tu historial reciente.";
+    }
+    const itemsDup = listaG.filter(function(g) { return dupSet.has(String(g.id)); }).slice(0, 4);
+    return "**ALERTA DE POSIBLES COBROS DUPLICADOS**\n" +
+      "Detecté **" + dupSet.size + "** transacciones con monto y comercio/categoría repetidos en ventana corta:\n" +
+      itemsDup.map(function(g) { return "• " + (g.nota || g.categoria || "Gasto") + ": **" + fmt(g.monto) + "**"; }).join("\n") +
+      "\n\nPuedes filtrarlos en 1 toque usando el chip **Duplicados** en la pestaña Historial.";
   }
 
   if (txt.includes("recorte") || txt.includes("ahorrar") || txt.includes("consejo")) {

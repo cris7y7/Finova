@@ -253,8 +253,58 @@ function renderMetasAhorro() {
           </div>
         </div>`;
     });
+
+  // Micro-Ahorro por Redondeo Inteligente ("Round-Up Vault" estilo Revolut)
+  const primeraMetaActiva = metas.find(m => (Number(m.actual) || 0) < (Number(m.objetivo) || 0));
+  if (primeraMetaActiva) {
+    const mesKeyRound = `${new Date().getFullYear()}-${new Date().getMonth()}`;
+    const yaAplicadoEsteMes = localStorage.getItem(claveP("roundup_aplicado_mes")) === mesKeyRound;
+    if (!yaAplicadoEsteMes) {
+      const listaG = Array.isArray(window.gastos) ? window.gastos : [];
+      const ahoraR = new Date();
+      let totalVueltos = 0;
+      listaG.forEach(g => {
+        const f = new Date(g.fecha);
+        if (f.getMonth() === ahoraR.getMonth() && f.getFullYear() === ahoraR.getFullYear() && Number(g.monto) > 0) {
+          const escalon = Number(g.monto) >= 10000 ? 5000 : 1000;
+          const resto = Number(g.monto) % escalon;
+          if (resto > 0) totalVueltos += (escalon - resto);
+        }
+      });
+      if (totalVueltos > 0) {
+        const roundBanner = `
+          <div style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(56,189,248,0.08));border:1px solid rgba(16,185,129,0.32);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="flex:1;min-width:180px;">
+              <div style="font-size:12px;font-weight:800;color:var(--verde);">🪙 ${idioma === "es" ? "Alcancía de Redondeo Inteligente" : "Smart Round-Up Vault"}</div>
+              <div style="font-size:11px;color:var(--text2);margin-top:2px;">${idioma === "es" ? `Tus compras del mes acumulan <strong>${fmtMoneda(totalVueltos)}</strong> en "vueltos" para <strong>${primeraMetaActiva.nombre}</strong>.` : `Your monthly purchases rounded up <strong>${fmtMoneda(totalVueltos)}</strong> for <strong>${primeraMetaActiva.nombre}</strong>.`}</div>
+            </div>
+            <button type="button" onclick="aplicarRedondeoInteligenteMeta(${primeraMetaActiva.id}, ${totalVueltos})" class="btn-sm" style="margin:0;padding:7px 12px;font-size:11px;font-weight:800;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+              +${fmtMoneda(totalVueltos)}
+            </button>
+          </div>`;
+        html = roundBanner + html;
+      }
+    }
+  }
+
   cont.innerHTML = html;
 }
+
+function aplicarRedondeoInteligenteMeta(metaId, montoRedondeo) {
+  const metas = cargarMetas();
+  const m = metas.find(x => String(x.id) === String(metaId));
+  if (!m || !(montoRedondeo > 0)) return;
+  m.actual = Math.min(m.objetivo, (Number(m.actual) || 0) + Number(montoRedondeo));
+  guardarMetas(metas);
+  const mesKeyRound = `${new Date().getFullYear()}-${new Date().getMonth()}`;
+  localStorage.setItem(claveP("roundup_aplicado_mes"), mesKeyRound);
+  renderMetasAhorro();
+  if (typeof ganarXP === "function") ganarXP(30, "Redondeo Inteligente");
+  if (typeof toast === "function") {
+    toast(`🪙 +${fmtMoneda(montoRedondeo)} enviados a "${m.nombre}" por redondeo`, "success");
+  }
+}
+window.aplicarRedondeoInteligenteMeta = aplicarRedondeoInteligenteMeta;
 
 // ── ESTRATEGIAS DE LIQUIDACIÓN DE DEUDAS (BOLA DE NIEVE & AVALANCHA PRO) 
 let estrategiaDeudaActiva = localStorage.getItem("estrategiaDeuda") || "avalancha";

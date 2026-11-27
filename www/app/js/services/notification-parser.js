@@ -49,6 +49,28 @@ const BANCOS_SUPPORTED = {
   credibanco: { nombre: "Credibanco", icono: "🟢", color: "#16a34a", pkg: "credibanco" }
 };
 
+/**
+ * Escudo Anti-Smishing Bancario & Bre-B (Banco de la República / Superfinanciera):
+ * Detecta mensajes falsos que intentan engañar al usuario con enlaces externos para
+ * "aprobar/aceptar/liberar una transferencia Bre-B" o "evitar bloqueo de cuenta".
+ */
+function detectarIntentoSmishingBancario(textoCompleto, packageName = "") {
+  if (!textoCompleto) return false;
+  const norm = String(textoCompleto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const tieneUrlSospechosa = /(https?:\/\/|www\.|bit\.ly|tinyurl|cutt\.ly|t\.co|rb\.gy|\.[a-z]{2,4}\/[a-z0-9])/i.test(norm);
+  if (!tieneUrlSospechosa) return false;
+
+  const patronesTrampa = [
+    /transferencia\s+pendiente\s+por\s+(?:recibir|aprobar|aceptar|liberar)/i,
+    /(?:aprobar|aceptar|liberar|reclamar)\s+(?:el\s+)?(?:dinero|pago|transferencia|giro|abono)/i,
+    /bre-?b.*(?:enlace|link|aprobar|aceptar|24\s*horas)/i,
+    /(?:cuenta|tarjeta|clave|nequi|bancolombia|daviplata)\s+(?:sera\s+|fue\s+|ha\s+sido\s+)?(?:bloqueada|suspendida|restringida)/i,
+    /evite\s+(?:el\s+)?bloqueo.*(?:ingrese|link|enlace)/i
+  ];
+  return patronesTrampa.some(rx => rx.test(norm));
+}
+window.detectarIntentoSmishingBancario = detectarIntentoSmishingBancario;
+
 // Cache en memoria para deduplicación instantánea
 const _cacheNotificacionesProcesadas = new Map();
 
@@ -674,6 +696,15 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
 
   const ftLower = fullText.toLowerCase();
   const pkgLower = packageName.toLowerCase();
+
+  // ── ESCUDO ANTI-SMISHING / ANTI-ESTAFA BRE-B, PSE Y BANCOS (LINEAMIENTOS BANREP) ──
+  if (detectarIntentoSmishingBancario(fullText, packageName)) {
+    console.warn("🛡️ [Escudo Anti-Smishing NOVYRA] Mensaje fraudulento bloqueado:", fullText);
+    if (typeof toast === "function") {
+      toast("🛡️ Alerta Anti-Fraude: Bloqueamos un mensaje sospechoso con enlace. Bre-B y tu banco nunca piden abrir links para aprobar pagos.", "warn");
+    }
+    return null;
+  }
 
   // ── FILTRO ANTI-SPAM DE OPERADORES Y TELEFONÍA MÓVIL ──
   if (esNotificacionSpam(fullText, packageName, esSimulado)) {

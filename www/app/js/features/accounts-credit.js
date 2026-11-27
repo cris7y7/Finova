@@ -189,6 +189,15 @@ function renderCuentas() {
       subTxt = isEn ? `Available balance in ${mon}` : `Saldo disponible en ${mon}`;
     }
 
+    const cupoMaxTC = Number(c.limiteCredito || c.cupoTotal || c.cupo || 0);
+    const usoPctTC = (esTC && cupoMaxTC > 0)
+      ? Math.min(100, Math.round(((Number(c.deudaActual) || 0) / cupoMaxTC) * 100))
+      : 0;
+    const colUsoTC = usoPctTC <= 30 ? "var(--verde)" : usoPctTC <= 60 ? "#f59e0b" : "#ef4444";
+    const badgeUsoTC = (esTC && cupoMaxTC > 0)
+      ? `<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.05);border:1px solid ${colUsoTC};color:${colUsoTC};font-weight:700;white-space:nowrap;">${isEn ? `Use: ${usoPctTC}%` : `Uso: ${usoPctTC}%`}</span>`
+      : "";
+
     const valTxt = esTC
       ? `<div style="font-weight:900;color:#ef4444;font-size:15px;">-${fmtMonedaCuenta(c.deudaActual || 0, mon)}</div>
          <div style="font-size:10px;color:var(--hint);">${isEn ? "Available credit: " : "Cupo libre: "}${fmtMonedaCuenta(Math.max(0, (c.limiteCredito || 0) - (c.deudaActual || 0)), mon)}</div>`
@@ -205,6 +214,7 @@ function renderCuentas() {
                 ${badgeU4}
                 ${badgeMoneda}
                 ${esTC ? `<span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(168,85,247,0.2);color:#c084fc;font-weight:700;white-space:nowrap;">${isEn ? "CREDIT CARD" : "TARJETA CRÉDITO"}</span>` : ''}
+                ${badgeUsoTC}
               </div>
               <div class="cuenta-sub">
                 ${subTxt}

@@ -986,6 +986,37 @@ Reglas críticas de extracción colombiana:
     if (validas.includes(catOriginal)) return catOriginal;
     return "Compras";
   }
+
+  /**
+   * Evalúa el nivel de confianza del escaneo (estilo Ramp / Expensify SmartScan)
+   * y verifica si ya existe un gasto idéntico cercano para evitar doble registro.
+   */
+  static evaluarConfianzaYDuplicado(resultado) {
+    const res = resultado || {};
+    const monto = Number(res.montoTotal) || 0;
+    const tieneComercioReal = Boolean(res.comercio && res.comercio !== "Recibo de Compra" && res.comercio.length >= 2);
+    const tieneItems = Array.isArray(res.items) && res.items.length > 0;
+
+    let confianzaPct = 45;
+    if (monto > 0 && tieneComercioReal && tieneItems) confianzaPct = 96;
+    else if (monto > 0 && tieneComercioReal) confianzaPct = 90;
+    else if (monto > 0) confianzaPct = 72;
+
+    let duplicado = null;
+    if (monto > 0) {
+      const lista = (typeof window !== "undefined" && Array.isArray(window.gastos))
+        ? window.gastos
+        : (typeof gastos !== "undefined" && Array.isArray(gastos) ? gastos : []);
+      const fechaRef = res.fecha ? new Date(res.fecha + "T12:00:00").getTime() : Date.now();
+      duplicado = lista.find(g => {
+        if (!g || Number(g.monto) !== monto) return false;
+        const tG = new Date(g.fecha).getTime();
+        return !isNaN(tG) && Math.abs(tG - fechaRef) <= 36 * 60 * 60 * 1000;
+      }) || null;
+    }
+
+    return { confianzaPct, duplicado };
+  }
 }
 
 // Global OCR Handlers for UI
@@ -1099,13 +1130,20 @@ async function procesarFoto(event) {
     }
 
     if (estadoTexto) {
+      const auditOCR = OCRService.evaluarConfianzaYDuplicado(resultado);
+      const colConf = auditOCR.confianzaPct >= 85 ? "var(--verde)" : "#f59e0b";
+      const badgeConf = `<span style="display:inline-block;margin-left:6px;font-size:10px;padding:1px 7px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid ${colConf};color:${colConf};font-weight:800;">Confianza ${auditOCR.confianzaPct}%</span>`;
+      const warnDup = auditOCR.duplicado
+        ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.38);color:#fde047;font-size:11px;font-weight:700;">⚠️ Posible recibo ya registrado (${auditOCR.duplicado.nota || auditOCR.duplicado.categoria}). Verifica antes de guardar.</div>`
+        : "";
+
       if (resultado.montoTotal > 0 && resultado.comercio && resultado.comercio !== "Recibo de Compra") {
         const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(resultado.montoTotal) : "$" + resultado.montoTotal;
-        estadoTexto.innerHTML = "<strong>Detectado:</strong> " + resultado.comercio + " · " + montoFmt + (resultado.metodoPago ? " (" + resultado.metodoPago + ")" : "");
+        estadoTexto.innerHTML = "<strong>Detectado:</strong> " + resultado.comercio + " · " + montoFmt + (resultado.metodoPago ? " (" + resultado.metodoPago + ")" : "") + badgeConf + warnDup;
         estadoTexto.style.color = "var(--verde)";
       } else if (resultado.montoTotal > 0) {
         const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(resultado.montoTotal) : "$" + resultado.montoTotal;
-        estadoTexto.innerHTML = "<strong>Monto detectado:</strong> " + montoFmt;
+        estadoTexto.innerHTML = "<strong>Monto detectado:</strong> " + montoFmt + badgeConf + warnDup;
         estadoTexto.style.color = "var(--verde)";
       } else {
         estadoTexto.innerText = "Revisa y confirma los datos del recibo:";

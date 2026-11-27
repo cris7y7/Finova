@@ -59,6 +59,10 @@ window.QuickInputNLP = (function () {
     { key: "nequi", label: "Nequi" },
     { key: "daviplata", label: "DaviPlata" },
     { key: "bancolombia", label: "Bancolombia" },
+    { key: "bre-b", label: "Bre-B" },
+    { key: "breb", label: "Bre-B" },
+    { key: "transfiya", label: "Transfiya" },
+    { key: "pse", label: "PSE" },
     { key: "tarjeta de credito", label: "Tarjeta de Crédito" },
     { key: "tarjeta de debito", label: "Tarjeta Débito" },
     { key: "tarjeta", label: "Tarjeta" },
@@ -119,12 +123,13 @@ window.QuickInputNLP = (function () {
     t = t.replace(/\b([0-9]+)\s*(?:palos?)\b/gi, (m, n) => `${parseFloat(n) * 1000000}`);
     t = t.replace(/\bun\s*palo\b|\bpalo\b/gi, "1000000");
 
-    // 2. Jerga Colombiana: Lucas y Barras (Miles)
+    // 2. Jerga Colombiana & LATAM: Lucas, Barras (Miles) y Varos/Bucks
     t = t.replace(/\b([0-9]+)\s*(?:lucas?|barras?)\s*y\s*media\b/gi, (m, n) => `${(parseFloat(n) * 1000) + 500}`);
     t = t.replace(/\bmedia\s*(?:luca|barra)\b/gi, "500");
     t = t.replace(/\buna\s*luca\s*y\s*media\b|\bluca\s*y\s*media\b/gi, "1500");
     t = t.replace(/\b([0-9]+)\s*(?:lucas?|barras?)\b/gi, (m, n) => `${parseFloat(n) * 1000}`);
     t = t.replace(/\buna\s*luca\b|\bluca\b|\buna\s*barra\b|\bbarra\b/gi, "1000");
+    t = t.replace(/\b([0-9]+)\s*(?:varos?|pesos\s+mexicanos|mxn|bucks?|dolares?|usd)\b/gi, "$1");
 
     // 3. Millones en lenguaje natural
     t = t.replace(/\b([0-9]+)\s*(?:millones|millon)\s*y\s*medio\b/gi, (m, n) => `${(parseFloat(n) * 1000000) + 500000}`);
@@ -331,33 +336,81 @@ window.QuickInputNLP = (function () {
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // ⚡ PROCESAMIENTO Y REGISTRO EN VIVO
+  // ⚡ SOPORTE MULTI-GASTO EN UNA SOLA LÍNEA ("Café 6k + Pan 4k por Nequi")
+  // ════════════════════════════════════════════════════════════════════════
+  function parsearMultiplesTextos(textoRaw) {
+    if (!textoRaw || typeof textoRaw !== "string") return [];
+    // Proteger expresiones numéricas "y medio / y media / treinta y cinco" antes de dividir por "+" o ";" o " y "
+    const protegido = textoRaw
+      .replace(/\by\s+(medio|media|cinco|uno|una|dos|tres|cuatro|seis|siete|ocho|nueve)\b/gi, "__Y_$1__");
+
+    const segmentos = protegido
+      .split(/\s*(?:\+|;|(?:\s+y\s+(?=[a-zA-ZáéíóúñÑ$0-9]+\s*\$?[0-9])))\s*/i)
+      .map(s => s.replace(/__Y_([a-zA-Z]+)__/g, "y $1").trim())
+      .filter(Boolean);
+
+    if (segmentos.length <= 1) {
+      const uno = parsearTexto(textoRaw);
+      return uno ? [uno] : [];
+    }
+
+    const resultados = segmentos.map(seg => parsearTexto(seg)).filter(Boolean);
+    if (resultados.length <= 1) {
+      const uno = parsearTexto(textoRaw);
+      return uno ? [uno] : [];
+    }
+
+    // Si el último segmento especificó método de pago (ej. "... + Pan 4k por Nequi"), propagarlo a los anteriores sin método
+    const metodoCompartido = resultados[resultados.length - 1].metodoPago;
+    if (metodoCompartido) {
+      resultados.forEach(r => {
+        if (!r.metodoPago) {
+          r.metodoPago = metodoCompartido;
+          if (!r.nota.includes(`(${metodoCompartido})`)) {
+            r.nota = `${r.nota} (${metodoCompartido})`;
+          }
+        }
+      });
+    }
+    return resultados;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // ⚡ PROCESAMIENTO Y REGISTRO EN VIVO (INDIVIDUAL O LOTE MULTI-GASTO)
   // ════════════════════════════════════════════════════════════════════════
   function procesarEntradaRapida(texto) {
-    const res = parsearTexto(texto);
-    if (!res) {
+    const lote = parsearMultiplesTextos(texto);
+    if (!lote.length) {
       if (typeof toast === "function") {
-        toast("Escribe monto y concepto (ej: 'Almuerzo 25k', '50 lucas uber con nequi')", "warn");
+        toast("Escribe monto y concepto (ej: 'Almuerzo 25k' o 'Café 6k + Pan 4k nequi')", "warn");
       }
       return false;
     }
 
-    const nuevoGasto = {
-      id: Date.now() + Math.random(),
-      fecha: res.fecha,
-      monto: res.monto,
-      categoria: res.categoria,
-      nota: res.nota,
-      esRecurrente: false,
-      origen: "quick_input_nlp"
-    };
-
-    // Vincular con la cuenta espejo si se detectó método de pago (Nequi, Bancolombia, Nu, DaviPlata, Efectivo, Tarjeta)
+    if (typeof gastos === "undefined" || !Array.isArray(gastos)) gastos = [];
+    let cuentasCache = null;
+    let cuentasModificadas = false;
     if (typeof cargarCuentas === "function") {
-      try {
-        const cuentas = cargarCuentas();
+      try { cuentasCache = cargarCuentas(); } catch (e) {}
+    }
+
+    let totalLote = 0;
+    lote.forEach((res, idx) => {
+      const montoCOP = typeof toCOP === "function" ? toCOP(res.monto) : res.monto;
+      totalLote += montoCOP;
+      const nuevoGasto = {
+        id: Date.now() + idx + Math.random(),
+        fecha: res.fecha,
+        monto: montoCOP,
+        categoria: res.categoria,
+        nota: res.nota,
+        esRecurrente: false,
+        origen: "quick_input_nlp"
+      };
+
+      if (Array.isArray(cuentasCache)) {
         const met = (res.metodoPago || "Efectivo").toLowerCase();
-        const cMatch = cuentas.find(c => {
+        const cMatch = cuentasCache.find(c => {
           const nom = (c.nombre || "").toLowerCase();
           return (met.includes("nequi") && nom.includes("nequi")) ||
                  (met.includes("bancolombia") && nom.includes("bancolombia")) ||
@@ -365,39 +418,47 @@ window.QuickInputNLP = (function () {
                  (met.includes("nu") && (nom === "nu" || nom.includes("nu ") || nom.includes("nubank"))) ||
                  (met.includes("crédito") && c.tipo === "credito") ||
                  (met.includes("efectivo") && c.tipo === "efectivo");
-        }) || cuentas.find(c => c.id === "efectivo");
+        }) || cuentasCache.find(c => c.id === "efectivo");
 
         if (cMatch) {
           nuevoGasto.cuentaId = cMatch.id;
           if (cMatch.tipo === "credito") {
-            cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + Number(res.monto || 0);
+            cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + Number(montoCOP || 0);
           } else {
-            cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - Number(res.monto || 0));
+            cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - Number(montoCOP || 0));
           }
-          if (typeof guardarCuentas === "function") guardarCuentas(cuentas);
-          if (typeof renderCuentas === "function") renderCuentas();
+          cuentasModificadas = true;
         }
-      } catch (eCta) {}
-    }
+      }
 
-    if (typeof gastos === "undefined" || !Array.isArray(gastos)) gastos = [];
-    gastos.unshift(nuevoGasto);
+      gastos.unshift(nuevoGasto);
+    });
+
+    if (cuentasModificadas && Array.isArray(cuentasCache)) {
+      try {
+        if (typeof guardarCuentas === "function") guardarCuentas(cuentasCache);
+        if (typeof renderCuentas === "function") renderCuentas();
+      } catch (e) {}
+    }
 
     if (typeof guardarDatosPerfil === "function") guardarDatosPerfil();
     if (typeof mostrar === "function") mostrar();
     if (typeof sincronizarWidget === "function") sincronizarWidget();
     if (typeof notificarCambioYBackupDrive === "function") notificarCambioYBackupDrive();
 
-    // Gamificación XP y Medallas
-    if (typeof ganarXP === "function") ganarXP(15, "Entrada rápida Ultra-NLP");
+    if (typeof ganarXP === "function") ganarXP(15 * lote.length, "Entrada rápida Ultra-NLP");
     if (typeof desbloquearMedalla === "function") {
       desbloquearMedalla("nlp_master");
-      if (gastos.length === 1) desbloquearMedalla("primer_registro");
+      if (gastos.length >= 1) desbloquearMedalla("primer_registro");
     }
 
-    const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(nuevoGasto.monto) : `$${nuevoGasto.monto}`;
+    const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(totalLote) : `$${totalLote}`;
     if (typeof toast === "function") {
-      toast(`⚡ ${montoFmt} en ${nuevoGasto.nota} registrado`, "success");
+      if (lote.length > 1) {
+        toast(`⚡ ${lote.length} gastos registrados (${montoFmt} en total)`, "success");
+      } else {
+        toast(`⚡ ${montoFmt} en ${lote[0].nota} registrado`, "success");
+      }
     }
 
     return true;
@@ -405,6 +466,7 @@ window.QuickInputNLP = (function () {
 
   return {
     parsearTexto,
+    parsearMultiplesTextos,
     procesarEntradaRapida
   };
 })();
@@ -447,12 +509,27 @@ window.actualizarPreviewNLP = function (texto) {
     preview.innerHTML = "";
     return;
   }
-  const parsed = QuickInputNLP.parsearTexto(texto);
-  if (!parsed) {
+  const lote = typeof QuickInputNLP.parsearMultiplesTextos === "function"
+    ? QuickInputNLP.parsearMultiplesTextos(texto)
+    : [];
+  if (!lote.length) {
     preview.style.display = "none";
     preview.innerHTML = "";
     return;
   }
+
+  if (lote.length > 1) {
+    const suma = lote.reduce((s, i) => s + (typeof toCOP === "function" ? toCOP(i.monto) : i.monto), 0);
+    const sumaFmt = typeof fmtMoneda === "function" ? fmtMoneda(suma) : `$${suma}`;
+    preview.style.display = "flex";
+    preview.innerHTML = `
+      <span style="background:rgba(16,185,129,0.18);color:var(--verde);padding:2px 8px;border-radius:6px;font-weight:800;">⚡ Lote: ${lote.length} gastos (${sumaFmt})</span>
+      ${lote.map(it => `<span style="background:rgba(255,255,255,0.06);color:var(--text);padding:2px 8px;border-radius:6px;font-size:10.5px;">${it.categoria}: ${it.nota}</span>`).join(" ")}
+    `;
+    return;
+  }
+
+  const parsed = lote[0];
 
   const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(parsed.monto) : `$${parsed.monto}`;
   const dFmt = new Date(parsed.fecha).toLocaleDateString(typeof T === "function" ? T("locale") : "es-CO", { day: "2-digit", month: "short" });

@@ -36,6 +36,8 @@ function cargarEstadoGamification() {
   if (!raw) {
     const init = {
       xp: 120,
+      escudosRacha: 1,
+      diasEscudoUsados: [],
       medallas: ["primer_registro"],
       desafiosSemana: [
         { id: "desafio_hormiga", titulo: "Semana sin Gastos Hormiga", desc: "Evita compras menores a $10.000 durante 5 días", completado: false, xp: 120 },
@@ -47,15 +49,64 @@ function cargarEstadoGamification() {
     return init;
   }
   try {
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.escudosRacha !== "number") parsed.escudosRacha = 1;
+    if (!Array.isArray(parsed.diasEscudoUsados)) parsed.diasEscudoUsados = [];
+    return parsed;
   } catch (e) {
-    return { xp: 0, medallas: [], desafiosSemana: [] };
+    return { xp: 0, escudosRacha: 1, diasEscudoUsados: [], medallas: [], desafiosSemana: [] };
   }
 }
 
 function guardarEstadoGamification(state) {
   localStorage.setItem("novyra_gamification", JSON.stringify(state));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
+
+// ── Escudo Protector de Racha ("Streak Freeze" estilo Duolingo Fintech) ──
+window.obtenerEscudosRachaDisponibles = function () {
+  return cargarEstadoGamification().escudosRacha || 0;
+};
+
+window.obtenerDiasEscudoRacha = function () {
+  return cargarEstadoGamification().diasEscudoUsados || [];
+};
+
+window.consumirEscudoRachaParaFecha = function (timestampDia) {
+  const st = cargarEstadoGamification();
+  if ((st.diasEscudoUsados || []).includes(timestampDia)) return true;
+  if ((st.escudosRacha || 0) <= 0) return false;
+  st.escudosRacha -= 1;
+  st.diasEscudoUsados.push(timestampDia);
+  guardarEstadoGamification(st);
+  if (typeof toast === "function") {
+    const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+    toast(isEn ? "🛡️ Streak Freeze activated! Your daily streak is safe." : "🛡️ ¡Escudo de Racha activado! Tu racha diaria quedó protegida.", "info");
+  }
+  return true;
+};
+
+window.canjearEscudoRachaConXP = function () {
+  const st = cargarEstadoGamification();
+  const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+  if ((st.escudosRacha || 0) >= 2) {
+    if (typeof toast === "function") toast(isEn ? "You already have the maximum of 2 Streak Freezes" : "Ya tienes el máximo de 2 Escudos Protectores activos", "info");
+    return;
+  }
+  if ((st.xp || 0) < 150) {
+    if (typeof toast === "function") toast(isEn ? "You need 150 XP to equip a Streak Freeze" : "Necesitas al menos 150 XP para recargar un Escudo Protector", "warn");
+    return;
+  }
+  st.xp -= 150;
+  st.escudosRacha = (st.escudosRacha || 0) + 1;
+  guardarEstadoGamification(st);
+  renderWidgetNivel();
+  if (typeof renderRacha === "function") renderRacha();
+  abrirModalMedallas();
+  if (typeof toast === "function") toast(isEn ? "🛡️ +1 Streak Freeze equipped!" : "🛡️ ¡+1 Escudo Protector de Racha equipado!", "success");
+};
 
 function obtenerNivelActual(xp) {
   let actual = NIVELES_FINANCIEROS[0];
@@ -203,6 +254,17 @@ function abrirModalMedallas() {
         <div style="width:100%;height:6px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
           <div style="width:${progresoEnNivel}%;height:100%;background:var(--verde);border-radius:4px;"></div>
         </div>
+      </div>
+
+      <!-- Escudo Protector de Racha (Streak Freeze) -->
+      <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="flex:1;min-width:170px;">
+          <div style="font-size:12px;font-weight:800;color:#38bdf8;">🛡️ ${isEn ? "Streak Freeze Shield" : "Escudo Protector de Racha"} (${state.escudosRacha || 0}/2)</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${isEn ? "Automatically protects your streak if you miss 1 day." : "Protege tu racha automáticamente si un día olvidas registrar."}</div>
+        </div>
+        <button type="button" onclick="canjearEscudoRachaConXP()" class="btn-sm btn-gris" style="margin:0;padding:6px 11px;font-size:11px;border-radius:9px;color:#38bdf8;border-color:rgba(56,189,248,0.35);" ${(state.escudosRacha || 0) >= 2 ? "disabled" : ""}>
+          ${(state.escudosRacha || 0) >= 2 ? (isEn ? "Max Equipped" : "Al Máximo") : (isEn ? "Equip (150 XP)" : "Recargar (150 XP)")}
+        </button>
       </div>
 
       <!-- Desafíos Semanales -->
