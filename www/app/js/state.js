@@ -392,7 +392,8 @@ function aplicarIdioma() {
     "L-notifTitle": "notifTitle", "L-btnActivarNotif": "btnActivarNotif", "L-btnProbarNotif": "btnProbarNotif",
     "L-recuerdoTitle": "recuerdoTitle", "L-recuerdoHoraLabel": "recuerdoHoraLabel",
     "L-recuerdoHoraBtn": "recuerdoHoraBtn", "L-recuerdo24hLabel": "recuerdo24hLabel",
-    "L-peligroTitle": "peligroTitle", "L-resetBtn": "resetBtn",
+    "L-peligroTitle": "peligroTitle", "L-peligroSub": "peligroSub", "L-resetBtn": "resetBtn",
+    "L-fabricaTitle": "fabricaTitle", "L-fabricaSub": "fabricaSub", "L-fabricaBtn": "fabricaBtn",
     "L-perfilesDesc": "perfilesDesc", "L-crearPerfil": "crearPerfil",
     "L-csvTitle": "csvTitle", "L-csvImportar": "csvImportar",
     "L-tutTitle": "tutTitle", "L-tutBtn": "tutBtn", "L-verTutorial": "verTutorial",
@@ -578,6 +579,10 @@ function aplicarIdioma() {
   for (let id in M) {
     let el = document.getElementById(id);
     if (el) {
+      // Escudo estructural: jamás sobrescribir contenedores que albergan controles interactivos
+      if (typeof el.querySelector === "function" && el.querySelector("button, input, select, .settings-row-left")) {
+        continue;
+      }
       const txt = T(M[id]);
       el.innerHTML = reemplazarEmojisA3D(txt);
     }

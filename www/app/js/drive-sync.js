@@ -3,7 +3,7 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const DRIVE_CLIENT_ID = "670694817798-do0b02vuvtt8236qeo3d4bi3b7m71q5b.apps.googleusercontent.com";
-const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.appdata";
+const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.appdata email profile";
 const DRIVE_FILE_NAME = "novyra_backup.json";
 
 let driveTokenClient = null;
@@ -53,7 +53,11 @@ let _ultimoToastAutoSyncTs = 0;
 const DRIVE_EXCLUDED_LOCAL_KEYS = new Set([
   "driveRefreshToken",
   "bioCachedPin",
-  "driveBackupPendiente"
+  "driveBackupPendiente",
+  "driveUserEmail",
+  "driveUserName",
+  "driveUserPicture",
+  "driveUserSub"
 ]);
 
 // Claves volátiles de telemetría excluidas únicamente del cálculo de huella de cambios (para evitar subidas redundantes)
@@ -65,10 +69,138 @@ const DRIVE_VOLATILE_HASH_KEYS = new Set([
   "driveEsCifrado",
   "driveFileId",
   "driveTokenExpiresIn",
+  "driveUserEmail",
+  "driveUserName",
+  "driveUserPicture",
+  "driveUserSub",
   "pinLastHide",
   "pinIntentos",
   "pinRecupIntentos"
 ]);
+
+let _anclandoIdentidadEnCurso = false;
+
+function obtenerEmailCuentaAnclada() {
+  const em = (localStorage.getItem("driveUserEmail") || "").trim();
+  return (em && em !== "undefined" && em !== "null" && em.includes("@")) ? em : "";
+}
+window.obtenerEmailCuentaAnclada = obtenerEmailCuentaAnclada;
+
+async function anclarIdentidadGoogleDrive(token) {
+  const tok = token || driveAccessToken || localStorage.getItem("driveAccessToken");
+  if (!tok || _anclandoIdentidadEnCurso) return obtenerEmailCuentaAnclada();
+  _anclandoIdentidadEnCurso = true;
+  try {
+    // 1. Endpoint estándar OpenID UserInfo
+    const ctrl1 = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const t1 = ctrl1 ? setTimeout(() => ctrl1.abort(), 3500) : null;
+    try {
+      const r1 = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${tok}` },
+        signal: ctrl1 ? ctrl1.signal : undefined
+      });
+      if (t1) clearTimeout(t1);
+      if (r1 && r1.ok) {
+        const u = await r1.json();
+        if (u && u.email) {
+          localStorage.setItem("driveUserEmail", String(u.email).trim());
+          if (u.name) localStorage.setItem("driveUserName", String(u.name).trim());
+          if (u.picture) localStorage.setItem("driveUserPicture", String(u.picture).trim());
+          if (u.sub) localStorage.setItem("driveUserSub", String(u.sub).trim());
+          renderDriveEstado(false);
+          return String(u.email).trim();
+        }
+      }
+    } catch (e1) {
+      if (t1) clearTimeout(t1);
+    }
+
+    // 2. Fallback vía tokeninfo (compatible incluso con tokens emitidos antes de añadir scope email)
+    const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const t2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 3500) : null;
+    try {
+      const r2 = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(tok)}`, {
+        signal: ctrl2 ? ctrl2.signal : undefined
+      });
+      if (t2) clearTimeout(t2);
+      if (r2 && r2.ok) {
+        const ti = await r2.json();
+        if (ti && ti.email) {
+          localStorage.setItem("driveUserEmail", String(ti.email).trim());
+          if (ti.sub) localStorage.setItem("driveUserSub", String(ti.sub).trim());
+          renderDriveEstado(false);
+          return String(ti.email).trim();
+        }
+      }
+    } catch (e2) {
+      if (t2) clearTimeout(t2);
+    }
+  } finally {
+    _anclandoIdentidadEnCurso = false;
+  }
+  return obtenerEmailCuentaAnclada();
+}
+window.anclarIdentidadGoogleDrive = anclarIdentidadGoogleDrive;
+
+// Renovación 100% invisible mediante iframe oculto en Web usando login_hint (0 popups, 0 selector de cuentas)
+function renovarTokenSilenciosoWebIframe(emailHint) {
+  return new Promise((resolve) => {
+    if (!emailHint || typeof document === "undefined" || !document.body || window.Capacitor?.isNativePlatform()) {
+      resolve(null);
+      return;
+    }
+    let resuelto = false;
+    const stateId = "novyra_silent_" + Date.now();
+    const redirectUri = window.location.origin + window.location.pathname;
+    const params = new URLSearchParams({
+      client_id: DRIVE_CLIENT_ID,
+      redirect_uri: redirectUri,
+      response_type: "token",
+      scope: DRIVE_SCOPES,
+      include_granted_scopes: "true",
+      prompt: "none",
+      login_hint: emailHint,
+      state: stateId
+    });
+
+    const iframe = document.createElement("iframe");
+    iframe.style.cssText = "display:none;width:0;height:0;border:0;position:absolute;left:-9999px;";
+    const finalizar = (tok, exp) => {
+      if (resuelto) return;
+      resuelto = true;
+      clearTimeout(timer);
+      try { iframe.remove(); } catch (e) {}
+      resolve(tok ? { access_token: tok, expires_in: exp } : null);
+    };
+
+    const timer = setTimeout(() => finalizar(null), 5000);
+    iframe.onload = () => {
+      try {
+        const href = iframe.contentWindow?.location?.href || "";
+        if (!href || href === "about:blank") return;
+        const hashIdx = href.indexOf("#");
+        if (hashIdx >= 0) {
+          const hp = new URLSearchParams(href.slice(hashIdx + 1));
+          const tok = hp.get("access_token");
+          const exp = hp.get("expires_in");
+          if (tok) {
+            finalizar(tok, exp);
+            return;
+          }
+          if (hp.get("error")) {
+            finalizar(null);
+            return;
+          }
+        }
+      } catch (eCrossOrigin) {
+        // Mientras redirige por accounts.google.com es cross-origin; al volver a redirectUri es same-origin
+      }
+    };
+
+    iframe.src = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    document.body.appendChild(iframe);
+  });
+}
 
 function esClaveSensibleExcluida(k) {
   if (!k) return true;
@@ -135,6 +267,9 @@ async function inicializarDrive() {
     if (window.Capacitor?.isNativePlatform()) {
       if (localStorage.getItem("driveConectado") === "true") {
         if (driveAccessToken && esValido) {
+          if (!obtenerEmailCuentaAnclada()) {
+            anclarIdentidadGoogleDrive(driveAccessToken).catch(() => {});
+          }
           await buscarArchivoDrive();
           renderDriveEstado();
           iniciarAutoBackupDrive();
@@ -142,8 +277,8 @@ async function inicializarDrive() {
             subirBackupDrive(false).catch(e => console.warn("Pending native sync:", e));
           }
         } else {
-          // Intenta refresco silencioso si hay refresh_token; de lo contrario muestra estado limpio sin abrir navegador
-          await manejarTokenExpirado(false);
+          // Intenta refresco silencioso; si ya hay cuenta anclada y cambios pendientes, renueva con login_hint sin selector
+          await manejarTokenExpirado(false, Boolean(window.driveBackupPendiente && obtenerEmailCuentaAnclada()));
         }
       } else {
         renderDriveEstado();
@@ -155,12 +290,14 @@ async function inicializarDrive() {
     await cargarGoogleSDK();
 
     if (window.google?.accounts?.oauth2) {
-      driveTokenClient = google.accounts.oauth2.initTokenClient({
+      const hintInicial = obtenerEmailCuentaAnclada();
+      const tokenClientCfg = {
         client_id: DRIVE_CLIENT_ID,
         scope: DRIVE_SCOPES,
         prompt: "",
         callback: async (response) => {
           if (response.error) {
+            _autoRenovacionSilenciosaActiva = false;
             if (response.error === "popup_closed_by_user" || response.error === "access_denied") {
               toast(idioma === "es" ? "Conexión con Google cancelada" : "Google connection cancelled", "info");
             } else if (response.error === "popup_blocked_by_browser") {
@@ -178,6 +315,7 @@ async function inicializarDrive() {
             localStorage.setItem("driveTokenExpiresIn", String(response.expires_in));
           }
           localStorage.setItem("driveConectado", "true");
+          anclarIdentidadGoogleDrive(response.access_token).catch(() => {});
           const eraAutoRenovacion = _autoRenovacionSilenciosaActiva;
           _autoRenovacionSilenciosaActiva = false;
 
@@ -193,14 +331,19 @@ async function inicializarDrive() {
           if (!seRestauro && tieneDatosLocalesReales() && (window.driveBackupPendiente || driveCambioUsuarioPendiente || !nubeTieneRespaldoReal())) {
             await subirBackupDrive(!eraAutoRenovacion, true);
           } else if (!eraAutoRenovacion) {
-            toast(idioma === "es" ? "☁️ Google Drive conectado con éxito" : "☁️ Google Drive connected successfully", "success");
+            toast(idioma === "es" ? "☁️ Google Drive conectado y cuenta anclada" : "☁️ Google Drive connected & account anchored", "success");
           }
         }
-      });
+      };
+      if (hintInicial) tokenClientCfg.hint = hintInicial;
+      driveTokenClient = google.accounts.oauth2.initTokenClient(tokenClientCfg);
     }
 
     if (localStorage.getItem("driveConectado") === "true") {
       if (driveAccessToken && esValido) {
+        if (!obtenerEmailCuentaAnclada()) {
+          anclarIdentidadGoogleDrive(driveAccessToken).catch(() => {});
+        }
         await buscarArchivoDrive();
         renderDriveEstado();
         iniciarAutoBackupDrive();
@@ -208,7 +351,7 @@ async function inicializarDrive() {
           subirBackupDrive(false).catch(e => console.warn("Pending web sync:", e));
         }
       } else {
-        renderDriveEstado();
+        await manejarTokenExpirado(false, Boolean(window.driveBackupPendiente && obtenerEmailCuentaAnclada()));
       }
     }
   } catch (e) {
@@ -1285,17 +1428,31 @@ function renderDriveEstado(subiendo = false) {
         </div>`;
     }
 
+    const emailAnclado = obtenerEmailCuentaAnclada();
+    const avatarUrl = (localStorage.getItem("driveUserPicture") || "").trim();
+    const pillCuentaAnclada = emailAnclado
+      ? `<div style="margin-top:5px;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.24);padding:2px 8px;border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+           <span>📌</span>
+           <span style="overflow:hidden;text-overflow:ellipsis;">${es ? "Anclada:" : "Anchored:"} <strong>${emailAnclado}</strong></span>
+         </div>`
+      : `<div style="margin-top:5px;font-size:10.5px;color:#f59e0b;">
+           ${es ? "💡 Toca sincronizar 1 vez para dejar tu correo Google anclado permanentemente" : "💡 Tap sync once to permanently anchor your Google account"}
+         </div>`;
+
     cont.innerHTML = `
       ${bannerConflictoHTML}
       <div class="drive-estado">
-        <div class="drive-avatar" style="color:#38bdf8;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        <div class="drive-avatar" style="color:#38bdf8;overflow:hidden;">
+          ${avatarUrl
+            ? `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.style.display='none'">`
+            : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`}
         </div>
-        <div class="drive-info">
+        <div class="drive-info" style="min-width:0;flex:1;">
           <div class="drive-nombre" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
             <span>Google Drive Vault</span> ${badgeCifrado} ${badgeSHA} ${badgeSize}
           </div>
           <div class="drive-sub">${estadoTexto}</div>
+          ${pillCuentaAnclada}
         </div>
         <div class="drive-dot ${dotClass}"></div>
       </div>
@@ -1303,8 +1460,8 @@ function renderDriveEstado(subiendo = false) {
 
     const labelSubir = subiendo
       ? (es ? "Sincronizando..." : "Syncing...")
-      : !tokenOk
-        ? (es ? "Reconectar y sincronizar ahora" : "Reconnect & sync now")
+      : (!tokenOk && !emailAnclado)
+        ? (es ? "Anclar cuenta y sincronizar ahora" : "Anchor account & sync now")
         : (es ? "Sincronizar respaldo ahora" : "Sync backup now");
 
     botones.innerHTML = `
@@ -1319,9 +1476,14 @@ function renderDriveEstado(subiendo = false) {
           ${es ? "Restaurar copia" : "Restore backup"}
         </button>
       </div>
-      <button type="button" onclick="desconectarDrive()" class="btn-peligro" style="font-size:12.5px;margin-top:0;">
-        ${es ? "Desconectar Google Drive" : "Disconnect Google Drive"}
-      </button>`;
+      <div class="settings-grid-2">
+        <button type="button" onclick="cambiarCuentaDrive()" class="btn-gris settings-action-btn" style="font-size:11.5px;">
+          ${es ? "Cambiar cuenta" : "Switch account"}
+        </button>
+        <button type="button" onclick="desconectarDrive()" class="btn-peligro settings-action-btn" style="font-size:11.5px;margin-top:0;">
+          ${es ? "Desconectar" : "Disconnect"}
+        </button>
+      </div>`;
   } else {
     cont.innerHTML = `
       <div class="drive-estado">
@@ -1350,11 +1512,22 @@ function renderDriveEstado(subiendo = false) {
   }
 }
 
-async function conectarDrive(promptOverride = null) {
+async function conectarDrive(promptOverride = null, forzarSelectorCuenta = false) {
   const yaEstabaConectado = localStorage.getItem("driveConectado") === "true";
-  const promptMode = promptOverride !== null
-    ? promptOverride
-    : (yaEstabaConectado ? "select_account" : "consent");
+  const emailAnclado = forzarSelectorCuenta ? "" : obtenerEmailCuentaAnclada();
+
+  // REGLA DE ORO: Si ya existe cuenta anclada y NO se pidió explícitamente "Cambiar cuenta",
+  // JAMÁS enviar prompt="select_account". Se usa login_hint + prompt="none" (o sin prompt en fallback manual).
+  let promptMode = "";
+  if (forzarSelectorCuenta) {
+    promptMode = "select_account";
+  } else if (promptOverride !== null) {
+    promptMode = (promptOverride === "select_account" && emailAnclado) ? "" : promptOverride;
+  } else if (emailAnclado) {
+    promptMode = "none";
+  } else {
+    promptMode = yaEstabaConectado ? "" : "consent";
+  }
 
   if (window.Capacitor?.isNativePlatform()) {
     const { Browser } = window.Capacitor.Plugins;
@@ -1363,9 +1536,14 @@ async function conectarDrive(promptOverride = null) {
       redirect_uri: "http://localhost/oauth2callback",
       response_type: "token",
       scope: DRIVE_SCOPES,
-      include_granted_scopes: "true",
-      prompt: promptMode
+      include_granted_scopes: "true"
     });
+    if (promptMode) {
+      params.set("prompt", promptMode);
+    }
+    if (emailAnclado) {
+      params.set("login_hint", emailAnclado);
+    }
     await Browser.open({
       url: `https://accounts.google.com/o/oauth2/v2/auth?${params}`,
       windowName: "_self"
@@ -1373,10 +1551,30 @@ async function conectarDrive(promptOverride = null) {
   } else {
     if (!driveTokenClient) await inicializarDrive();
     if (driveTokenClient) {
-      driveTokenClient.requestAccessToken({ prompt: promptMode });
+      const reqOpts = { prompt: promptMode === "none" ? "" : promptMode };
+      if (emailAnclado) reqOpts.hint = emailAnclado;
+      driveTokenClient.requestAccessToken(reqOpts);
     }
   }
 }
+
+async function cambiarCuentaDrive() {
+  const es = typeof idioma === "undefined" || idioma === "es";
+  if (!confirm(es
+    ? "¿Deseas cambiar la cuenta de Google vinculada a tus respaldos?"
+    : "Do you want to switch the Google account linked to your backups?")) return;
+  localStorage.removeItem("driveUserEmail");
+  localStorage.removeItem("driveUserName");
+  localStorage.removeItem("driveUserPicture");
+  localStorage.removeItem("driveUserSub");
+  driveAccessToken = null;
+  localStorage.removeItem("driveAccessToken");
+  localStorage.removeItem("driveTokenTime");
+  await conectarDrive("select_account", true);
+}
+window.cambiarCuentaDrive = cambiarCuentaDrive;
+
+let _reintentoManualConHintRealizado = false;
 
 window.manejarDriveAccessToken = async function (fragment) {
   try {
@@ -1395,16 +1593,23 @@ window.manejarDriveAccessToken = async function (fragment) {
     if (oauthErr) {
       const eraSilencioso = _autoRenovacionSilenciosaActiva;
       _autoRenovacionSilenciosaActiva = false;
-      // Si prompt=none requirió selección de cuenta, abrir selector 1 sola vez para completar el auto-respaldo
-      if (eraSilencioso && (oauthErr === "interaction_required" || oauthErr === "login_required" || oauthErr === "account_selection_required")) {
-        await conectarDrive("select_account");
+      const emailAnclado = obtenerEmailCuentaAnclada();
+
+      // NUNCA abrir "select_account" automáticamente durante auto-sync.
+      // Solo si el usuario pulsó manualmente y prompt=none pidió confirmar cookie, reintentamos 1 vez con login_hint y SIN select_account.
+      if (!eraSilencioso && !_reintentoManualConHintRealizado && emailAnclado &&
+          (oauthErr === "interaction_required" || oauthErr === "login_required" || oauthErr === "consent_required")) {
+        _reintentoManualConHintRealizado = true;
+        await conectarDrive("", false);
         return;
       }
+      _reintentoManualConHintRealizado = false;
       renderDriveEstado(false);
       return;
     }
 
     if (token) {
+      _reintentoManualConHintRealizado = false;
       const eraAutoRenovacion = _autoRenovacionSilenciosaActiva;
       _autoRenovacionSilenciosaActiva = false;
 
@@ -1419,8 +1624,11 @@ window.manejarDriveAccessToken = async function (fragment) {
         localStorage.setItem("driveRefreshToken", rToken);
       }
 
+      // Anclar permanentemente el correo Google para futuras renovaciones 100% sin selector
+      anclarIdentidadGoogleDrive(token).catch(() => {});
+
       if (!eraAutoRenovacion) {
-        toast(idioma === "es" ? "☁️ Google Drive conectado exitosamente" : "☁️ Google Drive connected successfully", "success");
+        toast(idioma === "es" ? "☁️ Google Drive conectado y cuenta anclada" : "☁️ Google Drive connected & account anchored", "success");
       }
 
       const seRestauro = eraAutoRenovacion ? false : await buscarArchivoDrive();
@@ -1433,6 +1641,7 @@ window.manejarDriveAccessToken = async function (fragment) {
     }
   } catch (e) {
     _autoRenovacionSilenciosaActiva = false;
+    _reintentoManualConHintRealizado = false;
     console.error("Error procesando token de Drive:", e);
     toast(idioma === "es" ? "Error al procesar conexión con Drive" : "Error processing Drive connection", "error");
   }
@@ -1519,37 +1728,69 @@ async function manejarTokenExpirado(esManual = false, porCambioUsuario = false) 
     return false;
   }
 
-  // 4. Si el usuario acaba de guardar un gasto/cambio (porCambioUsuario) o tocó Sincronizar (esManual), renovar automáticamente
+  // 4. Renovación con Cuenta Anclada (Cero menú "Elegir una cuenta")
   if (localStorage.getItem("driveConectado") === "true") {
+    const emailAnclado = obtenerEmailCuentaAnclada();
+
     if (window.Capacitor?.isNativePlatform()) {
       if (esManual) {
-        toast(idioma === "es" ? "🔑 Renovando sesión segura con Google..." : "🔑 Refreshing Google session...", "info");
-        await conectarDrive("select_account");
-      } else if (porCambioUsuario && (Date.now() - _ultimoIntentoAutoOAuth > 90000)) {
+        if (emailAnclado) {
+          // Cuenta ya anclada: usar prompt=none + login_hint (jamás select_account)
+          _reintentoManualConHintRealizado = false;
+          await conectarDrive("none", false);
+        } else {
+          // Primera vez vinculando el correo anclado
+          await conectarDrive("", false);
+        }
+      } else if (porCambioUsuario && emailAnclado && (Date.now() - _ultimoIntentoAutoOAuth > 90000)) {
+        // Solo auto-renueva en segundo plano si ya existe correo anclado (garantiza 0 pantalla de elegir cuenta)
         _ultimoIntentoAutoOAuth = Date.now();
         _autoRenovacionSilenciosaActiva = true;
-        toast(idioma === "es" ? "☁️ Renovando sesión automática de Google Drive..." : "☁️ Auto-refreshing Google Drive session...", "info");
-        await conectarDrive("none");
+        await conectarDrive("none", false);
+      } else if (porCambioUsuario && !emailAnclado) {
+        // Si aún no ha anclado correo desde una versión previa, encolar sin interrumpir con el selector de cuentas
+        window.driveBackupPendiente = true;
+        driveCambioUsuarioPendiente = true;
       }
     } else {
+      // Web / PWA: 1° Intentar renovación 100% invisible por iframe oculto si hay emailAnclado
+      if (emailAnclado) {
+        const iframeTok = await renovarTokenSilenciosoWebIframe(emailAnclado);
+        if (iframeTok && iframeTok.access_token) {
+          driveAccessToken = iframeTok.access_token;
+          localStorage.setItem("driveAccessToken", iframeTok.access_token);
+          localStorage.setItem("driveTokenTime", String(Date.now()));
+          if (iframeTok.expires_in) {
+            localStorage.setItem("driveTokenExpiresIn", String(iframeTok.expires_in));
+          }
+          renderDriveEstado(false);
+          if (window.driveBackupPendiente) {
+            await subirBackupDrive(esManual, porCambioUsuario);
+          }
+          return true;
+        }
+      }
+
       if (!driveTokenClient) await inicializarDrive();
       if (driveTokenClient) {
-        if (!esManual && porCambioUsuario) {
+        const reqOpts = { prompt: "" };
+        if (emailAnclado) reqOpts.hint = emailAnclado;
+        if (!esManual && porCambioUsuario && emailAnclado) {
           _autoRenovacionSilenciosaActiva = true;
           try {
-            driveTokenClient.requestAccessToken({ prompt: "" });
+            driveTokenClient.requestAccessToken(reqOpts);
           } catch (e) {
             _autoRenovacionSilenciosaActiva = false;
           }
         } else if (esManual) {
           try {
-            driveTokenClient.requestAccessToken({ prompt: "select_account" });
+            driveTokenClient.requestAccessToken(reqOpts);
           } catch (e) {
-            await conectarDrive("select_account");
+            await conectarDrive(emailAnclado ? "none" : "", false);
           }
         }
       } else if (esManual) {
-        await conectarDrive("select_account");
+        await conectarDrive(emailAnclado ? "none" : "", false);
       }
     }
   }
@@ -1583,6 +1824,10 @@ function desconectarDrive() {
   localStorage.removeItem("driveUltimoChecksum");
   localStorage.removeItem("driveUltimoSize");
   localStorage.removeItem("driveEsCifrado");
+  localStorage.removeItem("driveUserEmail");
+  localStorage.removeItem("driveUserName");
+  localStorage.removeItem("driveUserPicture");
+  localStorage.removeItem("driveUserSub");
 
   renderDriveEstado(false);
   toast(idioma === "es" ? "Google Drive desconectado" : "Google Drive disconnected", "info");
