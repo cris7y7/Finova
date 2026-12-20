@@ -3711,4 +3711,55 @@ function cerrarModalLegal() {
 window.abrirModal = abrirModal;
 window.cerrarModalLegal = cerrarModalLegal;
 
+// ══════════════════════════════════════════════════════════════════════════
+// LIQUID GLASS DOCK MORPHING (iOS 26/27): el dock se compacta al bajar y se
+// expande al subir. Listener pasivo + rAF; cero lógica de negocio involucrada.
+// ══════════════════════════════════════════════════════════════════════════
+(function initLiquidDockMorph() {
+  if (window.__novyraDockMorph) return;
+  window.__novyraDockMorph = true;
+
+  const UMBRAL_COMPACTAR = 48;
+  const UMBRAL_TOPE = 30;
+  const DELTA_MIN = 6;
+  let ultimoY = Math.max(0, window.pageYOffset || 0);
+  let compacto = false;
+  let programado = false;
+
+  function enVistaIA() {
+    const b = document.body;
+    return !!b && (b.classList.contains("view-ia-activa") || b.getAttribute("data-seccion-activa") === "ia");
+  }
+
+  function aplicarDock() {
+    programado = false;
+    const nav = document.querySelector(".bottom-nav");
+    if (!nav) return;
+
+    const y = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+    let siguiente = compacto;
+
+    if (enVistaIA() || y < UMBRAL_TOPE) {
+      siguiente = false;
+    } else if (y > ultimoY + DELTA_MIN && y > UMBRAL_COMPACTAR) {
+      siguiente = true;
+    } else if (y < ultimoY - DELTA_MIN) {
+      siguiente = false;
+    }
+
+    if (Math.abs(y - ultimoY) >= DELTA_MIN || y < UMBRAL_TOPE) ultimoY = y;
+
+    if (siguiente !== compacto) {
+      compacto = siguiente;
+      nav.classList.toggle("dock-compact", compacto);
+    }
+  }
+
+  window.addEventListener("scroll", function () {
+    if (programado) return;
+    programado = true;
+    requestAnimationFrame(aplicarDock);
+  }, { passive: true });
+})();
+
 
