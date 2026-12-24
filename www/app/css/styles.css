@@ -8963,10 +8963,16 @@ body.claro .sub-option-btn {
   }
 
   @media (min-width: 481px) {
+    .bottom-nav,
+    .bottom-nav.dock-compact {
+      left: 50%;
+      right: auto;
+      margin: 0;
+      transform: translateX(-50%) translateZ(0);
+    }
     .bottom-nav {
       bottom: 14px;
       border-radius: 28px !important;
-      transform: translateX(-50%) translateZ(0);
     }
   }
 
@@ -9404,4 +9410,168 @@ body.light .zona-riesgo-input {
   cursor: not-allowed;
   background: rgba(127, 29, 29, 0.45);
   border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NOVYRA WEB / PWA & DESKTOP RESPONSIVE ARCHITECTURE v4.3
+   1. Controles exclusivos de Android Nativo ocultos/etiquetados en Web (body.is-web)
+   2. Layout centrado de Escritorio y Tablet (>= 768px & >= 1280px, max-width: 820px)
+   3. Dock Liquid Glass centrado al píxel + Modales Liquid Glass max-width: 520px
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Por defecto (y en Android nativo) el badge Web permanece oculto */
+.android-only-badge {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  transition: background 0.18s ease, border-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.android-only-badge:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #7dd3fc;
+}
+
+body.claro .android-only-badge,
+body.light .android-only-badge {
+  color: #0369a1;
+  background: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+/* En entorno Web / PWA (!esNativo -> body.is-web):
+   ocultamos subcontroles exclusivos de Android y mostramos el badge limpio */
+body.is-web .native-only-block,
+body.is-web .native-only-inline {
+  display: none !important;
+}
+
+body.is-web .android-only-badge {
+  display: inline-flex;
+}
+
+body.is-web .native-feature-row {
+  opacity: 0.88;
+}
+
+/* ── RESPONSIVE TABLET & ESCRITORIO (>= 768px) ── */
+@media (min-width: 768px) {
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 22px 24px 136px;
+  }
+
+  body.view-ia-activa .container {
+    max-width: 820px !important;
+    margin: 0 auto !important;
+    padding: 12px 24px 92px !important;
+  }
+
+  #sec-extensiones,
+  #sec-config,
+  #sec-ia,
+  #sec-extensiones .ext-hub-wrapper,
+  #sec-config .settings-exec-container,
+  #sec-ia .gemini-chat-screen {
+    max-width: 820px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Grid de 2 columnas para Extension Hub en Tablet y Escritorio */
+  #sec-extensiones .ext-marketplace-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Chat de NOVI AI centrado y ergonómico en pantallas anchas */
+  #sec-ia .gemini-msg-bot {
+    max-width: 88% !important;
+  }
+
+  #sec-ia .gemini-msg-user {
+    max-width: 74%;
+  }
+
+  #sec-ia .gemini-input-pill {
+    max-width: 780px;
+    width: calc(100% - 24px);
+    margin: 0 auto 12px;
+  }
+
+  /* Dock Liquid Glass perfectamente centrado en normal y dock-compact */
+  .bottom-nav,
+  .bottom-nav.dock-compact {
+    left: 50% !important;
+    right: auto !important;
+    margin: 0 !important;
+    transform: translateX(-50%) translateZ(0) !important;
+  }
+
+  .bottom-nav {
+    width: 460px;
+    max-width: 460px;
+  }
+
+  .bottom-nav.dock-compact {
+    width: 340px;
+    max-width: 340px;
+  }
+
+  /* FAB alineado al borde derecho del contenedor de 820px */
+  .btn-fab-agregar,
+  .btn-ia-flotante {
+    right: max(24px, calc(50% - 410px + 12px)) !important;
+  }
+
+  #modalIAFlotante {
+    right: max(24px, calc(50% - 410px + 12px)) !important;
+  }
+
+  /* Modales Liquid Glass y tarjetas modales a max-width: 520px en escritorio */
+  .liquid-glass.modal-card,
+  .modal-card,
+  .modal-glass-card,
+  .sim-modal-card,
+  .zona-riesgo-modal-card,
+  .bottom-sheet,
+  .gemini-drawer-sheet {
+    max-width: 520px !important;
+  }
+
+  .gemini-drawer-sheet {
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+/* ── MONITORES ANCHOS (>= 1280px) ── */
+@media (min-width: 1280px) {
+  .container,
+  body.view-ia-activa .container {
+    max-width: 820px !important;
+  }
+
+  #sec-extensiones,
+  #sec-config,
+  #sec-ia {
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }

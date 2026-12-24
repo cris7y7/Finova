@@ -63,21 +63,93 @@ window.toggleFormContainer = function(formId, btn) {
   }
 };
 
-// ── DETECCIÓN DE ENTORNO NATIVO (Ocultar Descarga APK) ──
+// ── DETECCIÓN DE PLATAFORMA WEB / PWA vs. ANDROID NATIVO ──
+function esPlataformaNativa() {
+  return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+window.esPlataformaNativa = esPlataformaNativa;
+
 function verificarPlataformaNativa() {
-  const isNative = !!(
-    window.Android ||
-    (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true
+  const esNativo = esPlataformaNativa();
+  const esPwaStandalone = !esNativo && !!(
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
+    (typeof navigator !== "undefined" && navigator.standalone === true)
   );
-  if (isNative) {
-    document.body.classList.add("is-native");
-    const btnApk = document.getElementById("btnDescargarApk");
-    if (btnApk) btnApk.style.display = "none";
+
+  if (typeof document !== "undefined" && document.body) {
+    document.body.classList.toggle("is-native", esNativo);
+    document.body.classList.toggle("is-web", !esNativo);
+    document.body.classList.toggle("is-pwa-standalone", esPwaStandalone);
   }
+
+  const btnApk = document.getElementById("btnDescargarApk");
+  if (btnApk) btnApk.style.display = (esNativo || esPwaStandalone) ? "none" : "";
+
+  const chkAutoNotif = document.getElementById("toggleAutoNotifBancaria");
+  if (chkAutoNotif) chkAutoNotif.disabled = !esNativo;
+
+  const rowFlag = document.getElementById("rowFlagSecureSetting");
+  if (rowFlag) rowFlag.setAttribute("aria-disabled", esNativo ? "false" : "true");
+
+  const rowRadar = document.getElementById("rowDetectorBancarioSetting");
+  if (rowRadar) rowRadar.setAttribute("aria-disabled", esNativo ? "false" : "true");
+
+  return esNativo;
 }
 window.verificarPlataformaNativa = verificarPlataformaNativa;
+
+function manejarClickRadarBancarioAjustes() {
+  const esNativo = esPlataformaNativa();
+  if (!esNativo) {
+    if (typeof toast === "function") {
+      const es = typeof idioma === "undefined" || idioma === "es";
+      toast(
+        es
+          ? "El Atrapador Bancario en 2° plano requiere permisos del sistema Android (descarga el APK)"
+          : "Background Bank Catcher requires Android system permissions (download the APK)",
+        "info"
+      );
+    }
+    return;
+  }
+  if (typeof abrirBandejaNotificacionesBancarias === "function") {
+    abrirBandejaNotificacionesBancarias();
+  }
+}
+window.manejarClickRadarBancarioAjustes = manejarClickRadarBancarioAjustes;
+
+function registrarServiceWorkerPWA() {
+  if (esPlataformaNativa()) return;
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+  const proto = (typeof location !== "undefined" && location.protocol) || "";
+  const host = (typeof location !== "undefined" && location.hostname) || "";
+  const contextoSeguro = proto === "https:" || host === "localhost" || host === "127.0.0.1";
+  if (!contextoSeguro) return;
+
+  navigator.serviceWorker
+    .register("./sw.js?v=4.3", { scope: "./" })
+    .then((reg) => {
+      if (reg && typeof reg.update === "function") {
+        reg.update().catch(() => {});
+      }
+    })
+    .catch((err) => {
+      console.warn("Registro SW PWA omitido:", err && err.message ? err.message : err);
+    });
+}
+window.registrarServiceWorkerPWA = registrarServiceWorkerPWA;
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      verificarPlataformaNativa();
+      registrarServiceWorkerPWA();
+    });
+  } else {
+    verificarPlataformaNativa();
+    registrarServiceWorkerPWA();
+  }
+}
 
 async function irA(sec) {
   if (sec === "presupuesto") sec = "pres";
@@ -106,6 +178,7 @@ async function irA(sec) {
     if (typeof renderConfigPin === "function") renderConfigPin(); 
     if (typeof renderConfigBio === "function") renderConfigBio(); 
     if (typeof renderConfigFlagSecure === "function") renderConfigFlagSecure(); 
+    if (typeof verificarPlataformaNativa === "function") verificarPlataformaNativa();
     if (typeof renderDriveEstado === "function") renderDriveEstado(); 
     if (typeof inicializarDrive === "function") inicializarDrive().catch(e => console.warn(e)); 
   }

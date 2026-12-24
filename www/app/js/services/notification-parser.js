@@ -1444,9 +1444,13 @@ function confirmarHandshakeAndroid(ids) {
 }
 
 // ── Sincronizador Automático de Cola Persistente en Disco Nativo (Drain Queue) ──
+function esNativoCapacitorRadar() {
+  return !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+
 window.sincronizarColaNotificacionesNativas = function () {
   try {
-    if (!window.Android) return;
+    if (!esNativoCapacitorRadar() || !window.Android) return;
 
     // 1. Verificar primero que el almacenamiento y estado de la app estén listos
     if (typeof localStorage === "undefined") {
@@ -2633,17 +2637,19 @@ function programarSincronizacionInicial() {
     limpiarSpamOperadoresPrevio();
   } catch (e) {}
 
+  if (!esNativoCapacitorRadar()) return;
+
   setTimeout(() => {
     try {
       limpiarSpamOperadoresPrevio();
     } catch (e) {}
-    if (typeof window.sincronizarColaNotificacionesNativas === "function") {
+    if (esNativoCapacitorRadar() && typeof window.sincronizarColaNotificacionesNativas === "function") {
       window.sincronizarColaNotificacionesNativas();
     }
   }, 800);
 
   setTimeout(() => {
-    if (typeof window.sincronizarColaNotificacionesNativas === "function") {
+    if (esNativoCapacitorRadar() && typeof window.sincronizarColaNotificacionesNativas === "function") {
       window.sincronizarColaNotificacionesNativas();
     }
   }, 2500);
@@ -2657,6 +2663,7 @@ if (document.readyState === "loading") {
 
 // Sincronización al regresar a la app (cuando vuelve de Doze / segundo plano)
 document.addEventListener("visibilitychange", () => {
+  if (!esNativoCapacitorRadar()) return;
   if (document.visibilityState === "visible") {
     if (typeof window.sincronizarColaNotificacionesNativas === "function") {
       window.sincronizarColaNotificacionesNativas();
@@ -2665,20 +2672,24 @@ document.addEventListener("visibilitychange", () => {
 });
 
 window.addEventListener("focus", () => {
+  if (!esNativoCapacitorRadar()) return;
   if (typeof window.sincronizarColaNotificacionesNativas === "function") {
     window.sincronizarColaNotificacionesNativas();
   }
 });
 
-// ── Polling Ligero Cada 3500ms en Primer Plano (Solución Antirretardo) ──
-setInterval(() => {
-  try {
-    if (document.visibilityState === "visible" &&
-        window.Android &&
-        typeof window.Android.obtenerNotificacionesPendientesNativas === "function") {
-      window.sincronizarColaNotificacionesNativas();
-    }
-  } catch (e) { }
-}, 3500);
+// ── Polling Ligero Cada 3500ms en Primer Plano (Solo en Android Nativo) ──
+if (esNativoCapacitorRadar()) {
+  setInterval(() => {
+    try {
+      if (document.visibilityState === "visible" &&
+          esNativoCapacitorRadar() &&
+          window.Android &&
+          typeof window.Android.obtenerNotificacionesPendientesNativas === "function") {
+        window.sincronizarColaNotificacionesNativas();
+      }
+    } catch (e) { }
+  }, 3500);
+}
 
 

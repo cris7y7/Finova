@@ -940,7 +940,12 @@ if (typeof window !== "undefined" && window.Capacitor && window.Capacitor.Plugin
 }
 
 // ── Escudo Anti-Espionaje (FLAG_SECURE Nativo Configurable) ────────────
+function esEntornoCapacitorNativo() {
+  return !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+
 function esFlagSecureActivo() {
+  if (!esEntornoCapacitorNativo()) return false;
   const localVal = localStorage.getItem("novyra_flag_secure");
   if (localVal !== null) return localVal === "true";
   if (typeof window !== "undefined" && window.Android && typeof window.Android.getFlagSecure === "function") {
@@ -954,7 +959,8 @@ function esFlagSecureActivo() {
 }
 
 function renderConfigFlagSecure() {
-  const activo = esFlagSecureActivo();
+  const esNativo = esEntornoCapacitorNativo();
+  const activo = esNativo && esFlagSecureActivo();
   const track = document.getElementById("flagSecureTrack");
   if (track) {
     track.classList.toggle("on", activo);
@@ -963,6 +969,21 @@ function renderConfigFlagSecure() {
 }
 
 function setFlagSecureApp(enabled, silencioso = false) {
+  const esNativo = esEntornoCapacitorNativo();
+  if (!esNativo) {
+    renderConfigFlagSecure();
+    if (!silencioso && typeof toast === "function") {
+      const es = typeof idioma === "undefined" || idioma === "es";
+      toast(
+        es
+          ? "Escudo Anti-Espionaje exclusivo de la App Android de NOVYRA"
+          : "Anti-Spying Shield is exclusive to the NOVYRA Android App",
+        "info"
+      );
+    }
+    return false;
+  }
+
   const estado = Boolean(enabled);
   try {
     localStorage.setItem("novyra_flag_secure", estado ? "true" : "false");
@@ -995,11 +1016,18 @@ function setFlagSecureApp(enabled, silencioso = false) {
 }
 
 function toggleFlagSecureApp() {
+  if (!esEntornoCapacitorNativo()) {
+    return setFlagSecureApp(false, false);
+  }
   return setFlagSecureApp(!esFlagSecureActivo(), false);
 }
 
 if (typeof document !== "undefined") {
   const initFlagSecureUI = () => {
+    if (!esEntornoCapacitorNativo()) {
+      renderConfigFlagSecure();
+      return;
+    }
     if (esFlagSecureActivo()) {
       setFlagSecureApp(true, true);
     } else {
