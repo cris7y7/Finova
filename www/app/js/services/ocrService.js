@@ -531,12 +531,30 @@ class OCRService {
   }
 
   /**
+   * Zero-PII Masking para textos de recibos antes de enviarlos a APIs externas de IA
+   */
+  static enmascararPII(texto) {
+    if (typeof window !== "undefined" && typeof window.enmascararPII === "function") {
+      return window.enmascararPII(texto);
+    }
+    if (texto === null || texto === undefined) return "";
+    const s = String(texto);
+    if (s.startsWith("data:image/")) return s;
+    return s
+      .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[DATO_PROTEGIDO]")
+      .replace(/\b(?:\d{4}[\s-]){3}\d{4}\b/g, "[DATO_PROTEGIDO]")
+      .replace(/(^|[^\d$.,])(?:\+?57[\s-]?)?(3\d{9})\b/g, "$1[DATO_PROTEGIDO]")
+      .replace(/(^|[^\d$.,])(\d{10,16})\b/g, "$1[DATO_PROTEGIDO]");
+  }
+
+  /**
    * Ejecuta llamada a Vision AI con las reglas del Parser Financiero Colombiano 2.0
    */
-  static async ejecutarVisionAI(base64Url) {
+  static async ejecutarVisionAI(base64Url, contextoTextoOpcional = "") {
+    const contextoSeguro = contextoTextoOpcional ? "\nTexto OCR auxiliar sanitizado:\n" + this.enmascararPII(contextoTextoOpcional) : "";
     const promptText = `
 Eres un motor experto de Computer Vision financiero para facturas POS y comprobantes bancarios de Colombia (D1, Ara, Éxito, Olímpica, restaurantes, gasolineras, Nequi, Bancolombia, Daviplata, Nu, Bre-B).
-Examina la imagen y responde ÚNICAMENTE con un JSON válido en este formato exacto:
+Examina la imagen y responde ÚNICAMENTE con un JSON válido en este formato exacto:${contextoSeguro}
 
 {
   "comercio": "Nombre limpio del comercio (ej: Tiendas D1, Tiendas Ara, Éxito, Crepes & Waffles, Terpel, o Destinatario en Nequi/Bancolombia)",
@@ -612,7 +630,7 @@ Reglas críticas de extracción colombiana:
     }
 
     if (timeoutId) clearTimeout(timeoutId);
-    return rawText;
+    return this.enmascararPII(rawText);
   }
 
   /**

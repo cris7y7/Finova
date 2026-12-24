@@ -157,8 +157,16 @@ function solicitarDesbloqueoBiometrico(esAutoPrompt = false) {
   }
 }
 
+let _callbackBiometriaAccionCritica = null;
+
 window.onBiometriaNativaExitosa = async function () {
   _biometriaEnProgreso = false;
+  if (typeof _callbackBiometriaAccionCritica === "function") {
+    const cb = _callbackBiometriaAccionCritica;
+    _callbackBiometriaAccionCritica = null;
+    cb(true);
+    return;
+  }
   try {
     const rawPin = localStorage.getItem("bioCachedPin");
     if (rawPin) {
@@ -188,8 +196,59 @@ window.onBiometriaNativaExitosa = async function () {
 
 window.onBiometriaNativaFallida = function (errMsg) {
   _biometriaEnProgreso = false;
+  if (typeof _callbackBiometriaAccionCritica === "function") {
+    const cb = _callbackBiometriaAccionCritica;
+    _callbackBiometriaAccionCritica = null;
+    cb(false);
+    return;
+  }
   console.log("Biometría no completada:", errMsg);
 };
+
+async function verificarPinActual(pinPlano) {
+  if (!pinActivo()) return true;
+  const limpio = String(pinPlano || "").trim();
+  if (!/^\d{4}$/.test(limpio)) return false;
+  const salt = localStorage.getItem("pinSalt") || "";
+  const hash = await sha256(limpio + salt);
+  return hash === localStorage.getItem("pinHash");
+}
+
+function autenticarConBiometriaPromesa(timeoutMs = 20000) {
+  return new Promise((resolve) => {
+    if (!bioActiva() || !tieneBiometriaDisponible() || !window.Android || typeof window.Android.autenticarBiometriaNativa !== "function") {
+      resolve(false);
+      return;
+    }
+    let resuelto = false;
+    const timer = setTimeout(() => {
+      if (!resuelto) {
+        resuelto = true;
+        _biometriaEnProgreso = false;
+        _callbackBiometriaAccionCritica = null;
+        resolve(false);
+      }
+    }, timeoutMs);
+
+    _callbackBiometriaAccionCritica = (exito) => {
+      if (!resuelto) {
+        resuelto = true;
+        clearTimeout(timer);
+        resolve(Boolean(exito));
+      }
+    };
+
+    try {
+      _biometriaEnProgreso = true;
+      window.Android.autenticarBiometriaNativa();
+    } catch (e) {
+      clearTimeout(timer);
+      _biometriaEnProgreso = false;
+      _callbackBiometriaAccionCritica = null;
+      resolve(false);
+    }
+  });
+}
 
 function activarBiometria() {
   if (!pinActivo()) {
@@ -808,35 +867,151 @@ function reiniciarAutoLock() {
   }, { passive: true });
 });
 
-document.addEventListener("visibilitychange", () => {
-  if (!pinActivo() || _camaraOcrActiva) return;
-  const timeoutMin = localStorage.getItem("pinTimeoutMin") || "5";
+const MAX_SEGUNDO_PLANO_MS = 120 * 1000; // 120 segundos (2 min estándar OWASP MASVS)
+let _bgTimestampMemoria = 0;
 
-  if (document.hidden) {
-    clearTimeout(pinAutoLockTimer);
-    localStorage.setItem("pinLastHide", String(Date.now()));
-    if (timeoutMin === "0") {
-      if (typeof window.flushPendingDriveSyncBeforeLock === "function") {
-        window.flushPendingDriveSyncBeforeLock();
-      }
-      _aesKey = null;
-      limpiarClaveSesionActiva();
-      appDebeBloquear = true;
+function registrarPasoSegundoPlano() {
+  if (!pinActivo() || _camaraOcrActiva) return;
+  const timeoutMin = localStorage.getItem("pinTimeoutMin") || "2";
+  clearTimeout(pinAutoLockTimer);
+  _bgTimestampMemoria = Date.now();
+  try { localStorage.setItem("pinLastHide", String(_bgTimestampMemoria)); } catch (e) {}
+  if (timeoutMin === "0") {
+    if (typeof window.flushPendingDriveSyncBeforeLock === "function") {
+      window.flushPendingDriveSyncBeforeLock();
     }
+    _aesKey = null;
+    limpiarClaveSesionActiva();
+    appDebeBloquear = true;
+  }
+}
+
+function evaluarAutoBloqueoAlRegresar() {
+  if (!pinActivo() || _camaraOcrActiva) return;
+  const timeoutMin = localStorage.getItem("pinTimeoutMin") || "2";
+  const lastHide = _bgTimestampMemoria || parseInt(localStorage.getItem("pinLastHide") || "0", 10);
+  const elapsedBg = lastHide > 0 ? (Date.now() - lastHide) : 0;
+  const userMs = getPinTimeoutMs();
+  const limiteBgMs = userMs === 0 ? 0 : Math.min(userMs, MAX_SEGUNDO_PLANO_MS);
+
+  const debeBloquear =
+    appDebeBloquear ||
+    timeoutMin === "0" ||
+    (lastHide > 0 && elapsedBg > MAX_SEGUNDO_PLANO_MS) ||
+    (limiteBgMs > 0 && lastHide > 0 && elapsedBg > limiteBgMs);
+
+  _bgTimestampMemoria = 0;
+  try { localStorage.removeItem("pinLastHide"); } catch (e) {}
+
+  if (debeBloquear) {
+    if (typeof window.flushPendingDriveSyncBeforeLock === "function") {
+      window.flushPendingDriveSyncBeforeLock();
+    }
+    _aesKey = null;
+    limpiarClaveSesionActiva();
+    appDebeBloquear = false;
+    mostrarPinLock("unlock");
   } else {
-    const lastHide = parseInt(localStorage.getItem("pinLastHide") || "0");
-    const ms = getPinTimeoutMs();
-    const debeBloquear = appDebeBloquear || (timeoutMin === "0") || (ms > 0 && Date.now() - lastHide > ms);
-    if (debeBloquear) {
-      _aesKey = null;
-      limpiarClaveSesionActiva();
-      appDebeBloquear = false;
-      mostrarPinLock("unlock");
-    } else {
-      reiniciarAutoLock();
-    }
+    reiniciarAutoLock();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    registrarPasoSegundoPlano();
+  } else {
+    evaluarAutoBloqueoAlRegresar();
   }
 });
+
+// Integración opcional con ciclo de vida nativo de Capacitor App plugin
+if (typeof window !== "undefined" && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === "function") {
+  try {
+    window.Capacitor.Plugins.App.addListener("appStateChange", (state) => {
+      if (state && state.isActive === false) {
+        registrarPasoSegundoPlano();
+      } else if (state && state.isActive === true) {
+        evaluarAutoBloqueoAlRegresar();
+      }
+    });
+  } catch (eCapApp) {
+    console.warn("No se pudo suscribir appStateChange:", eCapApp);
+  }
+}
+
+// ── Escudo Anti-Espionaje (FLAG_SECURE Nativo Configurable) ────────────
+function esFlagSecureActivo() {
+  const localVal = localStorage.getItem("novyra_flag_secure");
+  if (localVal !== null) return localVal === "true";
+  if (typeof window !== "undefined" && window.Android && typeof window.Android.getFlagSecure === "function") {
+    try {
+      const nativo = Boolean(window.Android.getFlagSecure());
+      localStorage.setItem("novyra_flag_secure", nativo ? "true" : "false");
+      return nativo;
+    } catch (e) {}
+  }
+  return false;
+}
+
+function renderConfigFlagSecure() {
+  const activo = esFlagSecureActivo();
+  const track = document.getElementById("flagSecureTrack");
+  if (track) {
+    track.classList.toggle("on", activo);
+    track.setAttribute("aria-checked", activo ? "true" : "false");
+  }
+}
+
+function setFlagSecureApp(enabled, silencioso = false) {
+  const estado = Boolean(enabled);
+  try {
+    localStorage.setItem("novyra_flag_secure", estado ? "true" : "false");
+  } catch (e) {}
+
+  if (typeof window !== "undefined" && window.Android) {
+    try {
+      if (typeof window.Android.setFlagSecure === "function") {
+        window.Android.setFlagSecure(estado);
+      } else if (typeof window.Android.activarPantallaPrivacidad === "function") {
+        window.Android.activarPantallaPrivacidad(estado);
+      }
+    } catch (eFlag) {
+      console.warn("Error invocando setFlagSecure nativo:", eFlag);
+    }
+  }
+
+  renderConfigFlagSecure();
+
+  if (!silencioso && typeof toast === "function") {
+    const es = typeof idioma === "undefined" || idioma === "es";
+    toast(
+      estado
+        ? (es ? "Escudo Anti-Espionaje activado (capturas bloqueadas)" : "Anti-Spying Shield enabled (screenshots blocked)")
+        : (es ? "Escudo Anti-Espionaje desactivado" : "Anti-Spying Shield disabled"),
+      "info"
+    );
+  }
+  return estado;
+}
+
+function toggleFlagSecureApp() {
+  return setFlagSecureApp(!esFlagSecureActivo(), false);
+}
+
+if (typeof document !== "undefined") {
+  const initFlagSecureUI = () => {
+    if (esFlagSecureActivo()) {
+      setFlagSecureApp(true, true);
+    } else {
+      renderConfigFlagSecure();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFlagSecureUI);
+  } else {
+    initFlagSecureUI();
+  }
+}
 
 function desactivarPin() {
   if (!confirm(typeof idioma !== "undefined" && idioma === "es" ? "¿Deseas desactivar el PIN y la seguridad biométrica?" : "Disable PIN and biometrics?")) return;
@@ -862,10 +1037,11 @@ function desactivarPin() {
 }
 
 function renderConfigPin() {
+  renderConfigFlagSecure();
   const cont = document.getElementById("configPinContenido");
   if (!cont) return;
   const es = typeof idioma === "undefined" || idioma === "es";
-  const timeoutSel = localStorage.getItem("pinTimeoutMin") || "5";
+  const timeoutSel = localStorage.getItem("pinTimeoutMin") || "2";
   const ico = (name, size = 14) => typeof window.svgIcon === "function" ? window.svgIcon(name, size) : "";
 
   if (pinActivo()) {
@@ -883,7 +1059,8 @@ function renderConfigPin() {
           <select onchange="cambiarPinTimeout(this.value)" style="margin:0;font-size:12px;padding:7px 10px;width:100%;border-radius:10px;">
             <option value="0" ${timeoutSel === "0" ? "selected" : ""}>${es ? "Inmediato al salir" : "Immediate on exit"}</option>
             <option value="1" ${timeoutSel === "1" ? "selected" : ""}>1 ${es ? "minuto de inactividad" : "minute"}</option>
-            <option value="5" ${timeoutSel === "5" ? "selected" : ""}>5 ${es ? "minutos (recomendado)" : "minutes (recommended)"}</option>
+            <option value="2" ${timeoutSel === "2" ? "selected" : ""}>2 ${es ? "minutos (estándar bancario)" : "minutes (banking standard)"}</option>
+            <option value="5" ${timeoutSel === "5" ? "selected" : ""}>5 ${es ? "minutos" : "minutes"}</option>
             <option value="15" ${timeoutSel === "15" ? "selected" : ""}>15 ${es ? "minutos" : "minutes"}</option>
           </select>
         </div>
@@ -1005,4 +1182,14 @@ window.formatearInputRecuperacion = formatearInputRecuperacion;
 window.ejecutarRecuperacionConCodigo = ejecutarRecuperacionConCodigo;
 window.verificarBloqueoRecuperacion = verificarBloqueoRecuperacion;
 window.restablecerFabricaTotal = restablecerFabricaTotal;
+window.esFlagSecureActivo = esFlagSecureActivo;
+window.setFlagSecureApp = setFlagSecureApp;
+window.toggleFlagSecureApp = toggleFlagSecureApp;
+window.renderConfigFlagSecure = renderConfigFlagSecure;
+window.verificarPinActual = verificarPinActual;
+window.autenticarConBiometriaPromesa = autenticarConBiometriaPromesa;
+window.registrarPasoSegundoPlano = registrarPasoSegundoPlano;
+window.evaluarAutoBloqueoAlRegresar = evaluarAutoBloqueoAlRegresar;
+window._setBgTimestampMemoria = (ts) => { _bgTimestampMemoria = Number(ts) || 0; };
+window._getBgTimestampMemoria = () => _bgTimestampMemoria;
 

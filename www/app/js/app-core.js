@@ -105,6 +105,7 @@ async function irA(sec) {
     actualizarEstadoToggleAutoNotif(); 
     if (typeof renderConfigPin === "function") renderConfigPin(); 
     if (typeof renderConfigBio === "function") renderConfigBio(); 
+    if (typeof renderConfigFlagSecure === "function") renderConfigFlagSecure(); 
     if (typeof renderDriveEstado === "function") renderDriveEstado(); 
     if (typeof inicializarDrive === "function") inicializarDrive().catch(e => console.warn(e)); 
   }
@@ -3761,5 +3762,237 @@ window.cerrarModalLegal = cerrarModalLegal;
     requestAnimationFrame(aplicarDock);
   }, { passive: true });
 })();
+
+// ══════════════════════════════════════════════════════════════════════════
+// ZONA DE RIESGO — RESTABLECIMIENTO DE FÁBRICA CON DOBLE FRICCIÓN (v4.3)
+// Exige escribir exactamente "BORRAR" + autenticación PIN/Biometría si está activa.
+// ══════════════════════════════════════════════════════════════════════════
+let _zonaRiesgoBioAutenticada = false;
+
+function asegurarModalZonaRiesgoDOM() {
+  let modal = document.getElementById("modalZonaRiesgoReset");
+  if (modal) return modal;
+  modal = document.createElement("div");
+  modal.id = "modalZonaRiesgoReset";
+  modal.className = "modal-overlay";
+  modal.style.cssText = "display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;padding:18px;";
+  modal.innerHTML = `
+    <div id="modalZonaRiesgoCard" class="modal-card liquid-glass zona-riesgo-modal-card">
+      <div class="zona-riesgo-modal-title">Restablecimiento de Fábrica</div>
+      <input type="text" id="inputConfirmarBorrarFabrica" oninput="validarInputZonaRiesgo(this.value)">
+      <div id="grupoPinZonaRiesgo" style="display:none;">
+        <input type="password" id="inputPinZonaRiesgo" maxlength="4">
+        <button type="button" id="btnBioZonaRiesgo" onclick="autenticarBiometriaZonaRiesgo()">Huella / Face ID</button>
+      </div>
+      <div id="msgErrorZonaRiesgo" style="display:none;"></div>
+      <button type="button" id="btnConfirmarBorradoTotal" disabled onclick="confirmarYEjecutarBorradoTotal()">Confirmar Borrado Total</button>
+      <button type="button" onclick="cerrarModalZonaRiesgo()">Cancelar</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+}
+
+function abrirModalZonaRiesgo() {
+  const modal = asegurarModalZonaRiesgoDOM();
+  _zonaRiesgoBioAutenticada = false;
+
+  const inpBorrar = document.getElementById("inputConfirmarBorrarFabrica");
+  const inpPin = document.getElementById("inputPinZonaRiesgo");
+  const grpPin = document.getElementById("grupoPinZonaRiesgo");
+  const btnBio = document.getElementById("btnBioZonaRiesgo");
+  const btnConfirm = document.getElementById("btnConfirmarBorradoTotal");
+  const msgErr = document.getElementById("msgErrorZonaRiesgo");
+
+  if (inpBorrar) inpBorrar.value = "";
+  if (inpPin) inpPin.value = "";
+  if (btnConfirm) btnConfirm.disabled = true;
+  if (msgErr) {
+    msgErr.style.display = "none";
+    msgErr.innerText = "";
+  }
+
+  const requiereAuth = typeof window.pinActivo === "function" && window.pinActivo();
+  if (grpPin) grpPin.style.display = requiereAuth ? "block" : "none";
+  if (btnBio) {
+    const bioDisp = requiereAuth && typeof window.bioActiva === "function" && window.bioActiva() && typeof window.tieneBiometriaDisponible === "function" && window.tieneBiometriaDisponible();
+    btnBio.style.display = bioDisp ? "inline-flex" : "none";
+  }
+
+  modal.style.display = "flex";
+  if (inpBorrar && typeof inpBorrar.focus === "function") {
+    setTimeout(() => inpBorrar.focus(), 80);
+  }
+}
+
+function cerrarModalZonaRiesgo() {
+  _zonaRiesgoBioAutenticada = false;
+  const modal = document.getElementById("modalZonaRiesgoReset");
+  if (modal) modal.style.display = "none";
+}
+
+function validarInputZonaRiesgo(valor) {
+  const btnConfirm = document.getElementById("btnConfirmarBorradoTotal");
+  const coincide = String(valor ?? "") === "BORRAR";
+  if (btnConfirm) {
+    btnConfirm.disabled = !coincide;
+  }
+  return coincide;
+}
+
+async function autenticarBiometriaZonaRiesgo() {
+  if (typeof window.autenticarConBiometriaPromesa !== "function") return false;
+  const ok = await window.autenticarConBiometriaPromesa();
+  if (ok) {
+    _zonaRiesgoBioAutenticada = true;
+    const msgErr = document.getElementById("msgErrorZonaRiesgo");
+    if (msgErr) msgErr.style.display = "none";
+    if (typeof toast === "function") toast("Identidad biométrica verificada", "success");
+  }
+  return ok;
+}
+
+async function confirmarYEjecutarBorradoTotal() {
+  const inpBorrar = document.getElementById("inputConfirmarBorrarFabrica");
+  const msgErr = document.getElementById("msgErrorZonaRiesgo");
+  const mostrarError = (txt) => {
+    if (msgErr) {
+      msgErr.innerText = txt;
+      msgErr.style.display = "block";
+    }
+    if (typeof toast === "function") toast(txt, "error");
+  };
+
+  if (!inpBorrar || inpBorrar.value !== "BORRAR") {
+    mostrarError("Debes escribir exactamente la palabra BORRAR en mayúsculas.");
+    return false;
+  }
+
+  const requiereAuth = typeof window.pinActivo === "function" && window.pinActivo();
+  if (requiereAuth && !_zonaRiesgoBioAutenticada) {
+    const inpPin = document.getElementById("inputPinZonaRiesgo");
+    const pinIngresado = inpPin ? String(inpPin.value || "").trim() : "";
+
+    if (pinIngresado.length === 4 && typeof window.verificarPinActual === "function") {
+      const pinValido = await window.verificarPinActual(pinIngresado);
+      if (!pinValido) {
+        if (inpPin) inpPin.value = "";
+        mostrarError("PIN incorrecto. Verifica tu PIN de 4 dígitos para autorizar el borrado.");
+        return false;
+      }
+    } else if (
+      typeof window.bioActiva === "function" &&
+      window.bioActiva() &&
+      typeof window.tieneBiometriaDisponible === "function" &&
+      window.tieneBiometriaDisponible() &&
+      typeof window.autenticarConBiometriaPromesa === "function"
+    ) {
+      const bioOk = await window.autenticarConBiometriaPromesa();
+      if (!bioOk) {
+        mostrarError("Autenticación requerida: ingresa tu PIN de 4 dígitos o confirma con biometría.");
+        return false;
+      }
+      _zonaRiesgoBioAutenticada = true;
+    } else {
+      mostrarError("Ingresa tu PIN actual de 4 dígitos para autorizar el restablecimiento.");
+      if (inpPin && typeof inpPin.focus === "function") inpPin.focus();
+      return false;
+    }
+  }
+
+  await restablecerAppDeFabrica();
+  return true;
+}
+
+async function restablecerAppDeFabrica() {
+  // 1. Limpiar variables en memoria para evitar re-escrituras residuales en beforeunload
+  try {
+    if (typeof window.gastos !== "undefined") window.gastos = [];
+    if (typeof gastos !== "undefined") gastos = [];
+    if (typeof categorias !== "undefined") categorias = [];
+    if (typeof presupuesto !== "undefined") presupuesto = {};
+    if (typeof recurrentes !== "undefined") recurrentes = [];
+    if (typeof meta !== "undefined") meta = { ahorro: 0, ingreso: 0 };
+  } catch (eMem) {}
+
+  // 2. Reiniciar claves del Widget en CapacitorStorage / Preferences a $ 0
+  try {
+    const Preferences = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+    if (Preferences) {
+      const clavesWidgetCero = [
+        ["widget_moneda", "COP"],
+        ["widget_disponibleReal", "0"],
+        ["widget_totalMes", "0"],
+        ["widget_totalHoy", "0"],
+        ["widget_racha", "0"],
+        ["widget_limite", "0"]
+      ];
+      for (const [k, v] of clavesWidgetCero) {
+        if (typeof Preferences.set === "function") {
+          await Preferences.set({ key: k, value: v });
+        }
+      }
+      if (typeof Preferences.clear === "function") {
+        await Preferences.clear();
+      }
+    }
+  } catch (ePref) {
+    console.warn("Error limpiando Capacitor Preferences:", ePref);
+  }
+
+  // 3. Limpiar SharedPreferences nativas + actualizar widget Android a $ 0
+  try {
+    if (window.Android) {
+      if (typeof window.Android.limpiarDatosNativos === "function") {
+        window.Android.limpiarDatosNativos();
+      } else if (typeof window.Android.actualizarWidgetNativo === "function") {
+        window.Android.actualizarWidgetNativo();
+      }
+    }
+  } catch (eAnd) {
+    console.warn("Error limpiando estado nativo Android:", eAnd);
+  }
+
+  // 4. Purgar almacenamiento Web (localStorage, sessionStorage, IndexedDB, CacheStorage)
+  try { localStorage.clear(); } catch (eLs) {}
+  try { sessionStorage.clear(); } catch (eSs) {}
+
+  if (typeof window !== "undefined" && window.indexedDB) {
+    try {
+      if (typeof window.indexedDB.databases === "function") {
+        const dbs = await window.indexedDB.databases();
+        for (const db of (dbs || [])) {
+          if (db && db.name) window.indexedDB.deleteDatabase(db.name);
+        }
+      } else {
+        ["novyra_db", "GastosAppDB", "Dexie_novyra", "offline_sync", "keyval-store", "localforage"].forEach(n => {
+          try { window.indexedDB.deleteDatabase(n); } catch (e) {}
+        });
+      }
+    } catch (eIdb) {}
+  }
+
+  if (typeof window !== "undefined" && window.caches && typeof window.caches.keys === "function") {
+    try {
+      const cacheKeys = await window.caches.keys();
+      await Promise.all(cacheKeys.map(k => window.caches.delete(k)));
+    } catch (eCache) {}
+  }
+
+  cerrarModalZonaRiesgo();
+
+  // 5. Recargar aplicación completamente en cero
+  if (typeof window !== "undefined" && window.location && typeof window.location.reload === "function") {
+    window.location.reload();
+  }
+  return true;
+}
+
+window.abrirModalZonaRiesgo = abrirModalZonaRiesgo;
+window.cerrarModalZonaRiesgo = cerrarModalZonaRiesgo;
+window.validarInputZonaRiesgo = validarInputZonaRiesgo;
+window.autenticarBiometriaZonaRiesgo = autenticarBiometriaZonaRiesgo;
+window.confirmarYEjecutarBorradoTotal = confirmarYEjecutarBorradoTotal;
+window.restablecerAppDeFabrica = restablecerAppDeFabrica;
 
 

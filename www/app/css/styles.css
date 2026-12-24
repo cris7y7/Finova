@@ -9204,3 +9204,204 @@ body.claro .sub-option-btn {
     color: #0f172a;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NOVYRA SECURITY SHIELD v4.3 — ZONA DE RIESGO (MATE SÓLIDO + MODAL GLASS)
+   Tarjeta de contenido: acabado mate sin backdrop-filter (60 FPS en Android).
+   Modal de doble fricción: capa flotante .liquid-glass con contraste AA/AAA.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.zona-riesgo-header {
+  color: #f87171 !important;
+}
+
+.zona-riesgo-card {
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  background: rgba(239, 68, 68, 0.04);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.claro .zona-riesgo-card,
+body.light .zona-riesgo-card {
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.zona-riesgo-icon-box {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.26);
+}
+
+.zona-riesgo-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fca5a5;
+  line-height: 1.35;
+}
+
+body.claro .zona-riesgo-title,
+body.light .zona-riesgo-title {
+  color: #b91c1c;
+}
+
+.zona-riesgo-sub {
+  font-size: 11.5px;
+  color: var(--hint);
+  margin-top: 4px;
+  line-height: 1.48;
+}
+
+body.claro .zona-riesgo-sub,
+body.light .zona-riesgo-sub {
+  color: #475569;
+}
+
+.btn-zona-riesgo {
+  width: 100%;
+  margin: 12px 0 0 0 !important;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.btn-zona-riesgo:hover {
+  background: rgba(220, 38, 38, 0.26);
+  border-color: rgba(239, 68, 68, 0.62);
+  color: #ffffff;
+}
+
+.btn-zona-riesgo:active {
+  transform: scale(0.985);
+}
+
+body.claro .btn-zona-riesgo,
+body.light .btn-zona-riesgo {
+  color: #991b1b;
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(220, 38, 38, 0.36);
+}
+
+body.claro .btn-zona-riesgo:hover,
+body.light .btn-zona-riesgo:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #7f1d1d;
+}
+
+/* Modal Liquid Glass de Confirmación de Zona de Riesgo */
+.zona-riesgo-modal-card {
+  max-width: 410px;
+  width: 100%;
+  border-radius: 24px !important;
+  padding: 22px;
+  color: var(--text);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.zona-riesgo-modal-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.zona-riesgo-modal-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f87171;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+body.claro .zona-riesgo-modal-badge,
+body.light .zona-riesgo-modal-badge {
+  color: #dc2626;
+}
+
+.zona-riesgo-modal-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0 0 14px 0;
+}
+
+body.claro .zona-riesgo-modal-desc,
+body.light .zona-riesgo-modal-desc {
+  color: #334155;
+}
+
+.zona-riesgo-label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.zona-riesgo-input {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f8fafc;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.zona-riesgo-input:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+}
+
+body.claro .zona-riesgo-input,
+body.light .zona-riesgo-input {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(220, 38, 38, 0.38);
+  color: #0f172a;
+}
+
+.btn-zona-riesgo-confirm {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #ffffff;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.btn-zona-riesgo-confirm:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  background: rgba(127, 29, 29, 0.45);
+  border-color: rgba(239, 68, 68, 0.2);
+}

@@ -9,6 +9,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
     namespace = "com.novyra.app"
     compileSdk = rootProject.ext.compileSdkVersion

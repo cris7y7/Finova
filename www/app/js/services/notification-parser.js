@@ -50,6 +50,25 @@ const BANCOS_SUPPORTED = {
 };
 
 /**
+ * Sanitizador Anti-XSS Estricto para Textos Externos (OWASP MASVS Nivel 2):
+ * Elimina bloques <script>/<style>, cualquier etiqueta HTML (<[^>]*>), URI javascript:,
+ * manejadores inline on*= y caracteres de control ASCII antes de guardar o pintar en el DOM.
+ */
+function sanitizarTextoExterno(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/javascript\s*:/gi, "")
+    .replace(/\bon[a-z]{2,20}\s*=/gi, "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+window.sanitizarTextoExterno = sanitizarTextoExterno;
+
+/**
  * Escudo Anti-Smishing Bancario & Bre-B (Banco de la República / Superfinanciera):
  * Detecta mensajes falsos que intentan engañar al usuario con enlaces externos para
  * "aprobar/aceptar/liberar una transferencia Bre-B" o "evitar bloqueo de cuenta".
@@ -690,6 +709,10 @@ function parsearNotificacionBancaria(data, esSimulado = false) {
     timestamp = data.timestamp || Date.now();
     explicitId = data.id || null;
   }
+
+  title = sanitizarTextoExterno(title);
+  text = sanitizarTextoExterno(text);
+  packageName = sanitizarTextoExterno(packageName);
 
   const fullText = (title + " " + text).trim();
   if (!fullText) return null;
@@ -1775,6 +1798,12 @@ function ejecutarRegistroVentaB2B(item) {
 function guardarNotificacionHistorial(item) {
   try {
     if (!item) return;
+    if (item.comercio) item.comercio = sanitizarTextoExterno(item.comercio);
+    if (item.entidad) item.entidad = sanitizarTextoExterno(item.entidad);
+    if (item.rawTitle) item.rawTitle = sanitizarTextoExterno(item.rawTitle);
+    if (item.rawText) item.rawText = sanitizarTextoExterno(item.rawText);
+    if (item.texto) item.texto = sanitizarTextoExterno(item.texto);
+    if (item.notaExtra) item.notaExtra = sanitizarTextoExterno(item.notaExtra);
     if (!item.estado) {
       item.estado = (item.sinMonto || item.monto <= 0) ? "pendiente" : "registrado";
     }
@@ -2092,7 +2121,7 @@ function abrirBandejaNotificacionesBancarias() {
 
         <div style="background:#0b0f17;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:#94a3b8;word-break:break-word;">
           <span style="color:#64748b;font-size:10px;display:block;margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">${esEn ? "Last signal captured:" : "Última señal procesada:"}</span>
-          <span style="font-family:monospace;font-size:10.5px;color:#cbd5e1;line-height:1.4;">${escapeHtml(diag.ultimaNotifCruda || (esEn ? "Listening in real time..." : "Escuchando notificaciones bancarias en tiempo real..."))}</span>
+          <span style="font-family:monospace;font-size:10.5px;color:#cbd5e1;line-height:1.4;">${escapeHtml(sanitizarTextoExterno(diag.ultimaNotifCruda) || (esEn ? "Listening in real time..." : "Escuchando notificaciones bancarias en tiempo real..."))}</span>
         </div>
 
         <!-- BOTÓN LIMPIO DE ESCANEO INMEDIATO CON ICONO VECTORIAL SVG -->
@@ -2221,9 +2250,9 @@ function crearModalConfirmacionNotif() {
 function confirmarRegistroNotifManual() {
   if (!window._notifItemPendiente) return;
   const item = window._notifItemPendiente;
-  item.comercio = document.getElementById("mcnComercio").value || item.comercio;
+  item.comercio = sanitizarTextoExterno(document.getElementById("mcnComercio").value) || item.comercio;
   item.monto = parseFloat(document.getElementById("mcnMonto").value) || item.monto;
-  item.categoria = document.getElementById("mcnCategoria").value || item.categoria;
+  item.categoria = sanitizarTextoExterno(document.getElementById("mcnCategoria").value) || item.categoria;
 
   ejecutarRegistroAutomatico(item);
   document.getElementById("modalConfirmarNotifGasto").style.display = "none";
