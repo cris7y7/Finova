@@ -38,6 +38,57 @@ function cargarConfigFreelancer() {
 function guardarConfigFreelancer(cfg) {
   const key = typeof claveP === "function" ? claveP("freelancer_buffer") : "novyra_freelancer_buffer";
   localStorage.setItem(key, JSON.stringify(cfg));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
+}
+
+// ── Rollovers Mensuales por Categoría (Estilo Copilot Money & Monarch) ──
+function cargarRolloversPresupuesto() {
+  const key = typeof claveP === "function" ? claveP("presupuesto_rollover") : "novyra_presupuesto_rollover";
+  try {
+    return JSON.parse(localStorage.getItem(key) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function toggleRolloverCategoria(cat) {
+  if (!cat) return;
+  const key = typeof claveP === "function" ? claveP("presupuesto_rollover") : "novyra_presupuesto_rollover";
+  const cfg = cargarRolloversPresupuesto();
+  cfg[cat] = !cfg[cat];
+  localStorage.setItem(key, JSON.stringify(cfg));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
+  renderPresupuestoAvanzado();
+  if (typeof toast === "function") {
+    const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+    toast(cfg[cat]
+      ? (isEn ? `↻ Monthly rollover enabled for ${cat}` : `↻ Rollover mensual activado en ${cat}`)
+      : (isEn ? `Rollover disabled for ${cat}` : `Rollover desactivado en ${cat}`), "info");
+  }
+}
+window.toggleRolloverCategoria = toggleRolloverCategoria;
+
+function calcularRolloverMesAnterior(cat, limiteBase) {
+  if (!limiteBase || limiteBase <= 0) return 0;
+  const hoy = new Date();
+  const mesAnt = hoy.getMonth() === 0 ? 11 : hoy.getMonth() - 1;
+  const anioAnt = hoy.getMonth() === 0 ? hoy.getFullYear() - 1 : hoy.getFullYear();
+  const lista = typeof gastos !== "undefined" && Array.isArray(gastos) ? gastos : [];
+  let tuvoActividadMesAnt = false;
+  let gastadoAnt = 0;
+  lista.forEach(g => {
+    const f = typeof parseFechaLocal === "function" ? parseFechaLocal(g.fecha) : new Date(g.fecha);
+    if (f.getMonth() === mesAnt && f.getFullYear() === anioAnt) {
+      tuvoActividadMesAnt = true;
+      if (g.categoria === cat) gastadoAnt += Number(g.monto) || 0;
+    }
+  });
+  if (!tuvoActividadMesAnt) return 0;
+  return Math.round(limiteBase - gastadoAnt);
 }
 
 function calcularDesglose50_30_20() {
@@ -173,10 +224,13 @@ function renderPresupuestoAvanzado() {
     `;
   }
 
-  // Días restantes en el mes para el cálculo de gasto diario permitido
+  // Días restantes en el mes para el cálculo de gasto diario permitido y curva de velocidad (Pacing)
   const hoy = new Date();
   const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
   const diasRestantesMes = Math.max(1, ultimoDiaMes - hoy.getDate() + 1);
+  const pctMesTranscurrido = Math.round((hoy.getDate() / ultimoDiaMes) * 100);
+  const rollovers = cargarRolloversPresupuesto();
+  const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
 
   let tiene = false;
   let html = "";
@@ -184,35 +238,54 @@ function renderPresupuestoAvanzado() {
   cats.forEach(cat => {
     if (!pres[cat]) return;
     tiene = true;
-    const lim = pres[cat];
+    const limBase = Number(pres[cat]) || 0;
+    const rolloverOn = !!rollovers[cat];
+    const deltaRollover = rolloverOn ? calcularRolloverMesAnterior(cat, limBase) : 0;
+    const lim = Math.max(1, limBase + deltaRollover);
     const gas = pc[cat] || 0;
-    const pct = Math.min((gas / lim) * 100, 100);
+    const pctReal = (gas / lim) * 100;
+    const pct = Math.min(pctReal, 100);
     const restante = Math.max(0, lim - gas);
     const gastoDiarioPermitido = Math.round(restante / diasRestantesMes);
+    const desvioVelocidad = Math.round(pctReal - pctMesTranscurrido);
 
     // Semáforo dinámico
     let col = pct < 70 ? "#22c55e" : pct < 90 ? "#f59e0b" : "#ef4444";
     let estadoTexto = pct >= 100
-      ? "🔴 Límite Superado"
+      ? (isEn ? "🔴 Limit Exceeded" : "🔴 Límite Superado")
       : pct >= 90
-        ? "⚠️ Cerca del Límite"
+        ? (isEn ? "⚠️ Near Limit" : "⚠️ Cerca del Límite")
         : pct >= 70
-          ? "🟡 Ritmo de Precaución"
-          : "🟢 Ritmo Seguro";
+          ? (isEn ? "🟡 Caution Pace" : "🟡 Ritmo de Precaución")
+          : (isEn ? "🟢 Safe Pace" : "🟢 Ritmo Seguro");
+
+    const pacingBadge = desvioVelocidad > 12
+      ? `<span style="color:#f59e0b;font-size:10px;font-weight:700;">⚡ +${desvioVelocidad}% ${isEn ? "ahead of month" : "sobre ritmo del mes"}</span>`
+      : `<span style="color:#38bdf8;font-size:10px;font-weight:700;">🛡️ ${isEn ? "Controlled velocity" : "Velocidad controlada"}</span>`;
+
+    const catEsc = String(cat).replace(/'/g, "\\'");
 
     html += `
       <div class="presup-item" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:12px 14px;border-radius:14px;margin-bottom:10px;">
-        <div class="presup-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span class="presup-nombre" style="font-weight:800;font-size:13px;">${cat}</span>
-          <span class="presup-montos" style="font-weight:800;font-size:13px;color:var(--text);">${fmtMoneda(gas)} / ${fmtMoneda(lim)}</span>
+        <div class="presup-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="presup-nombre" style="font-weight:800;font-size:13px;">${cat}</span>
+            <button type="button" class="btn-sm btn-gris" onclick="toggleRolloverCategoria('${catEsc}')" style="padding:2px 7px;font-size:9.5px;margin:0;border-radius:999px;${rolloverOn ? 'color:var(--verde);border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);' : 'color:var(--muted);'}" title="${isEn ? 'Carry over unspent balance from last month' : 'Acumular saldo sobrante del mes anterior'}">
+              ↻ Rollover ${rolloverOn ? "ON" : "OFF"}
+            </button>
+          </div>
+          <span class="presup-montos" style="font-weight:800;font-size:13px;color:var(--text);white-space:nowrap;">${fmtMoneda(gas)} / ${fmtMoneda(lim)}</span>
         </div>
-        <div class="barra-bg" style="height:8px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden;margin-bottom:6px;">
+        ${rolloverOn && deltaRollover !== 0 ? `<div style="font-size:10px;color:${deltaRollover > 0 ? 'var(--verde)' : '#f87171'};margin-bottom:5px;">${deltaRollover > 0 ? `+${fmtMoneda(deltaRollover)} ${isEn ? 'carried over from last month' : 'acumulado del mes anterior'}` : `${fmtMoneda(deltaRollover)} ${isEn ? 'adjusted from last month' : 'ajustado del mes anterior'}`}</div>` : ""}
+        <div class="barra-bg" style="position:relative;height:8px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden;margin-bottom:6px;">
           <div class="barra-fill" style="width:${pct}%;background:${col};height:100%;border-radius:6px;"></div>
+          <div style="position:absolute;top:0;bottom:0;left:${Math.min(99, pctMesTranscurrido)}%;width:2px;background:rgba(255,255,255,0.5);" title="${isEn ? 'Today marker' : 'Día actual del mes'}"></div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">
-          <span style="color:${col};font-weight:700;">${estadoTexto} (${Math.round(pct)}%)</span>
-          ${restante > 0 ? `<span>💡 Gasto seguro: <strong>${fmtMoneda(gastoDiarioPermitido)}/día</strong></span>` : `<span style="color:#ef4444;font-weight:700;">Excedido por ${fmtMoneda(gas - lim)}</span>`}
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);">
+          <span style="color:${col};font-weight:700;">${estadoTexto} (${Math.round(pctReal)}%)</span>
+          ${restante > 0 ? `<span>💡 ${isEn ? 'Safe:' : 'Gasto seguro:'} <strong>${fmtMoneda(gastoDiarioPermitido)}/${isEn ? 'day' : 'día'}</strong></span>` : `<span style="color:#ef4444;font-weight:700;">${isEn ? 'Exceeded by' : 'Excedido por'} ${fmtMoneda(gas - lim)}</span>`}
         </div>
+        <div style="margin-top:4px;">${pacingBadge}</div>
       </div>
     `;
   });

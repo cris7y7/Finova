@@ -1,15 +1,15 @@
 /**
- * NOVYRA Professional Financial OCR & Receipt Engine v3.0
- * Multi-Engine Hybrid Architecture:
- * 1. Canvas Adaptive Contrast, Grayscale & Binarization
- * 2. Multi-Engine Cascading: OCR.Space Engine 2 + Multi-Modal Vision AI + Offline Tesseract.js
- * 3. Specialized POS / Invoice Parser (Latin American & Colombian receipts)
+ * NOVYRA Professional Financial Vision-OCR 2.0 Engine
+ * Multi-Engine Hybrid Architecture (Ramp / Expensify Grade):
+ * 1. Ultra-Fast Canvas Pre-Processing (`optimizarImagenParaOCR` @ max 1280px + Adaptive Luminance Contrast)
+ * 2. Multi-Engine Cascading: Multi-Modal Vision AI + OCR.Space Engine 2 + Offline Tesseract.js
+ * 3. High-Precision Colombian Financial Parser (`extraerDatosFacturaInteligente`)
  */
 
 class OCRService {
   /**
-   * Limpia y convierte textos de moneda en enteros exactos.
-   * Maneja formatos colombianos y latinoamericanos como "136.000", "136,000", "$136.000", "136000", "136.000,00".
+   * Limpia y convierte textos de moneda colombiana y latinoamericana en enteros exactos.
+   * Convierte con exactitud formatos como "$ 25.900,00", "25.900", "$25,900", "25.900.00" -> 25900.
    */
   static limpiarMontoNum(val) {
     if (typeof val === "number") return Math.round(Math.abs(val));
@@ -19,38 +19,49 @@ class OCRService {
     str = str.replace(/[^0-9\.,]/g, "");
     if (!str) return 0;
 
-    // Caso 1: Tiene puntos y comas (ej. 136.000,00 o 136,000.00)
+    // Caso 1: Tiene puntos y comas (ej. 25.900,00 o 25,900.00)
     if (str.includes(".") && str.includes(",")) {
       const lastDot = str.lastIndexOf(".");
       const lastComma = str.lastIndexOf(",");
       if (lastComma > lastDot) {
-        // 136.000,00 -> miles con punto, decimales con coma
+        // 25.900,00 -> miles con punto, decimales con coma
         str = str.replace(/\./g, "").replace(",", ".");
       } else {
-        // 136,000.00 -> miles con coma, decimales con punto
+        // 25,900.00 -> miles con coma, decimales con punto
         str = str.replace(/,/g, "");
       }
       const n = parseFloat(str);
       return isNaN(n) ? 0 : Math.round(Math.abs(n));
     }
 
-    // Caso 2: Solo tiene puntos (ej. 136.000, 1.250.000, 35.50)
+    // Caso 2: Solo tiene puntos (ej. 25.900, 1.250.000, 25.900.00, 35.50)
     if (str.includes(".")) {
       const partes = str.split(".");
       if (partes.length === 2 && partes[1].length === 2 && partes[0].length <= 3) {
+        // Decimal corto tipo 35.50
         str = partes[0] + "." + partes[1];
+      } else if (partes.length >= 3 && partes[partes.length - 1].length === 2) {
+        // Formato tipo 25.900.00 o 1.250.000.00 -> último segmento son centavos
+        const enteros = partes.slice(0, -1).join("");
+        const centavos = partes[partes.length - 1];
+        str = enteros + "." + centavos;
       } else {
+        // Separador de miles colombiano (ej. 25.900 o 1.250.000)
         str = str.replace(/\./g, "");
       }
       const n = parseFloat(str);
       return isNaN(n) ? 0 : Math.round(Math.abs(n));
     }
 
-    // Caso 3: Solo tiene comas (ej. 136,000 o 1,250,000 o 35,50)
+    // Caso 3: Solo tiene comas (ej. 25,900 o 1,250,000 o 25,900,00 o 35,50)
     if (str.includes(",")) {
       const partes = str.split(",");
       if (partes.length === 2 && partes[1].length === 2 && partes[0].length <= 3) {
         str = partes[0] + "." + partes[1];
+      } else if (partes.length >= 3 && partes[partes.length - 1].length === 2) {
+        const enteros = partes.slice(0, -1).join("");
+        const centavos = partes[partes.length - 1];
+        str = enteros + "." + centavos;
       } else {
         str = str.replace(/,/g, "");
       }
@@ -134,23 +145,25 @@ class OCRService {
   }
 
   /**
-   * Optimiza, ajusta contraste y binariza la imagen en Canvas para máxima legibilidad OCR
-   * Comprime a máx 1024px y JPEG 0.75 para procesamiento ultra veloz en Vision AI y OCR
+   * Pre-procesamiento Ultrarrápido en Canvas (`optimizarImagenParaOCR(file / base64)`):
+   * - Redimensiona el lado mayor a máximo 1280px manteniendo la proporción (reduce el peso ~85% y acelera IA a <1.5s).
+   * - Mejora ligeramente el contraste luminoso para que tanto las tirillas térmicas arrugadas
+   *   (D1, Ara, Olímpica, restaurantes) como las capturas oscuras de Nequi, Daviplata, Bancolombia y Bre-B
+   *   se lean con nitidez perfecta.
    */
-  static optimizarImagen(file, maxDimension = 960) {
+  static optimizarImagenParaOCR(fileOrBase64, maxDimension = 1280) {
     return new Promise((resolve, reject) => {
-      if (!file || !file.type || !file.type.startsWith("image/")) {
-        reject(new Error("Por favor selecciona un archivo de imagen válido."));
+      if (!fileOrBase64) {
+        reject(new Error("Por favor selecciona una imagen válida."));
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
+      const procesarConDataUrl = (dataUrl, originalFile = null) => {
         const img = new Image();
         img.onload = () => {
           try {
-            let width = img.width;
-            let height = img.height;
+            let width = img.width || 800;
+            let height = img.height || 800;
 
             if (width > maxDimension || height > maxDimension) {
               if (width > height) {
@@ -169,28 +182,54 @@ class OCRService {
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = "high";
 
-            // 1. Dibujar imagen redimensionada (<960px, reducción ~92% en peso)
+            // 1. Dibujar imagen redimensionada (máx 1280px)
             ctx.drawImage(img, 0, 0, width, height);
 
-            // 2. Extraer URL comprimida a JPEG 0.72 (~60-90 KB) para Vision AI ultra rápido
-            const base64Url = canvas.toDataURL("image/jpeg", 0.72);
+            // 2. Realce sutil de contraste luminoso preservando color (para Vision AI y vista previa)
+            const imgDataColor = ctx.getImageData(0, 0, width, height);
+            const dataC = imgDataColor.data;
+            let sumaLum = 0;
+            const totalPixels = Math.max(1, dataC.length / 4);
 
-            // 3. Crear versión con contraste dinámico (1.30) para destacar tinta térmica tenue
-            const imgData = ctx.getImageData(0, 0, width, height);
-            const data = imgData.data;
-            const contrast = 1.30;
-            const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
-            for (let i = 0; i < data.length; i += 4) {
-              const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-              const finalGray = Math.min(255, Math.max(0, factor * (gray - 128) + 128));
+            // Contraste luminoso suave (+18) para definir letras en recibos térmicos y capturas oscuras
+            const cBoost = 18;
+            const cFactor = (259 * (cBoost + 255)) / (255 * (259 - cBoost));
 
-              data[i] = finalGray;
-              data[i + 1] = finalGray;
-              data[i + 2] = finalGray;
+            for (let i = 0; i < dataC.length; i += 4) {
+              const r = dataC[i];
+              const g = dataC[i + 1];
+              const b = dataC[i + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              sumaLum += lum;
+
+              dataC[i] = Math.min(255, Math.max(0, cFactor * (r - 128) + 128));
+              dataC[i + 1] = Math.min(255, Math.max(0, cFactor * (g - 128) + 128));
+              dataC[i + 2] = Math.min(255, Math.max(0, cFactor * (b - 128) + 128));
             }
-            ctx.putImageData(imgData, 0, 0);
+            ctx.putImageData(imgDataColor, 0, 0);
 
-            const binarizedBase64 = canvas.toDataURL("image/jpeg", 0.72);
+            // URL optimizada (<1280px, JPEG 0.76) para respuesta Vision AI en <1.5s
+            const base64Url = canvas.toDataURL("image/jpeg", 0.76);
+
+            // 3. Versión de alto contraste monocromático para motores OCR deterministas (OCR.Space / Tesseract)
+            const avgLum = sumaLum / totalPixels;
+            const esCapturaOscura = avgLum < 92; // Capturas modo oscuro Nequi, Nu, Bancolombia, Bre-B
+            const contrastMono = 42;
+            const factorMono = (259 * (contrastMono + 255)) / (255 * (259 - contrastMono));
+
+            for (let i = 0; i < dataC.length; i += 4) {
+              let gray = 0.299 * dataC[i] + 0.587 * dataC[i + 1] + 0.114 * dataC[i + 2];
+              if (esCapturaOscura) {
+                gray = 255 - gray;
+              }
+              const finalGray = Math.min(255, Math.max(0, factorMono * (gray - 128) + 128));
+              dataC[i] = finalGray;
+              dataC[i + 1] = finalGray;
+              dataC[i + 2] = finalGray;
+            }
+            ctx.putImageData(imgDataColor, 0, 0);
+
+            const binarizedBase64 = canvas.toDataURL("image/jpeg", 0.74);
 
             resolve({
               base64Url,
@@ -198,35 +237,191 @@ class OCRService {
               canvas,
               width,
               height,
-              file
+              esCapturaOscura,
+              file: originalFile
             });
           } catch (err) {
             reject(err);
           }
         };
         img.onerror = () => reject(new Error("No se pudo cargar la imagen seleccionada."));
-        img.src = e.target.result;
+        img.src = dataUrl;
       };
+
+      if (typeof fileOrBase64 === "string") {
+        const src = fileOrBase64.startsWith("data:image")
+          ? fileOrBase64
+          : "data:image/jpeg;base64," + fileOrBase64;
+        procesarConDataUrl(src, null);
+        return;
+      }
+
+      if (!fileOrBase64.type || !fileOrBase64.type.startsWith("image/")) {
+        reject(new Error("Por favor selecciona un archivo de imagen válido."));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => procesarConDataUrl(e.target.result, fileOrBase64);
       reader.onerror = () => reject(new Error("Error leyendo el archivo de imagen."));
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(fileOrBase64);
     });
   }
 
   /**
-   * Motor Principal de Escaneo Multi-Capa con Garantía de Respuesta < 7 Segundos:
-   * Prioridad 1: Vision AI Multi-Modal con Timeout Duro de 6.5s
-   * Prioridad 2: OCR.Space Engine 2 con Timeout de 4s
-   * Prioridad 3: Tesseract.js Offline con Timeout Máximo de 5s
+   * Alias compatible con llamadas existentes en toda la app
    */
-  static async escanearFactura(file) {
-    const optimizada = await this.optimizarImagen(file, 960);
+  static optimizarImagen(fileOrBase64, maxDimension = 1280) {
+    return this.optimizarImagenParaOCR(fileOrBase64, maxDimension);
+  }
+
+  /**
+   * Reconocimiento de Billetera / Banco desde Comprobantes Colombianos:
+   * - "Nequi", "Con Nequi", "De dónde salió la plata" -> "Nequi"
+   * - "Bancolombia", "A la mano", "Transferencia exitosa" -> "Bancolombia"
+   * - "Nu", "Nu Colombia" -> "Nu"
+   * - "DaviPlata", "Davivienda" -> "Daviplata"
+   */
+  static detectarBilleteraOBancoComprobante(textoCompleto, metodoOriginal = "") {
+    const txt = (textoCompleto || "").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const met = (metodoOriginal || "").toLowerCase();
+
+    if (
+      txt.includes("nequi") ||
+      txt.includes("con nequi") ||
+      txt.includes("de donde salio la plata") ||
+      txt.includes("nequi destino") ||
+      met.includes("nequi")
+    ) {
+      return "Nequi";
+    }
+
+    if (
+      txt.includes("nu colombia") ||
+      txt.includes("nubank") ||
+      /\bnu\b/.test(txt) ||
+      txt.includes("cuenta nu") ||
+      txt.includes("tarjeta nu") ||
+      met === "nu"
+    ) {
+      return "Nu";
+    }
+
+    if (
+      txt.includes("bancolombia") ||
+      txt.includes("a la mano") ||
+      txt.includes("transferencia exitosa") ||
+      txt.includes("producto origen") ||
+      met.includes("bancolombia")
+    ) {
+      return "Bancolombia";
+    }
+
+    if (txt.includes("daviplata") || txt.includes("davivienda") || met.includes("daviplata")) {
+      return "Daviplata";
+    }
+
+    if (txt.includes("bre-b") || txt.includes("bre b") || txt.includes("transfiya") || txt.includes("pse")) {
+      return "Transferencia";
+    }
+
+    if (/tarjeta|debito|credito|visa|mastercard|master|maestro|amex|datafono|redeban|credibanco|bold/i.test(txt) || met.includes("tarjeta")) {
+      return "Tarjeta";
+    }
+
+    if (/efectivo|contado|cash/i.test(txt) || met.includes("efectivo")) {
+      return "Efectivo";
+    }
+
+    return metodoOriginal || "Efectivo";
+  }
+
+  /**
+   * Mapeo Inteligente de Comercio y Categoría para Facturas y Comprobantes Colombianos:
+   * - KOBA COLOMBIA -> "Tiendas D1" (Mercado)
+   * - JERONIMO MARTINS -> "Tiendas Ara" (Mercado)
+   * - ALMACENES EXITO -> "Éxito" (Mercado)
+   * - CREPES & WAFFLES / restaurantes -> Comida
+   * - Gasolineras / TERPEL / PRIMAX -> Transporte
+   */
+  static mapearComercioYCategoriaColombiana(comercioRaw, textoCompleto = "", catOriginal = "") {
+    let comercio = (comercioRaw || "").trim();
+    const combinado = `${comercio} ${textoCompleto || ""}`.toUpperCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // 1. Mapeo determinista de grandes cadenas, NITs y razones sociales en Colombia
+    const REGLAS_COMERCIOS = [
+      { regex: /KOBA\s*COLOMBIA|TIENDAS\s*D1|\bD1\s*S\.?A\.?S|\bKOBA\b|830097538|900276962/, nombre: "Tiendas D1", categoria: "Mercado" },
+      { regex: /JERONIMO\s*MARTINS|TIENDAS\s*ARA|\bARA\b.*SUPERMERCADO|900480569/, nombre: "Tiendas Ara", categoria: "Mercado" },
+      { regex: /ALMACENES\s*EXITO|GRUPO\s*EXITO|\bEXITO\b|890900608/, nombre: "Éxito", categoria: "Mercado" },
+      { regex: /CARULLA/, nombre: "Carulla", categoria: "Mercado" },
+      { regex: /SUPERTIENDAS.*OLIMPICA|\bOLIMPICA\b|890107487/, nombre: "Olímpica", categoria: "Mercado" },
+      { regex: /CENCOSUD|\bJUMBO\b/, nombre: "Jumbo", categoria: "Mercado" },
+      { regex: /ALKOMPRAR|\bALKOSTO\b|CORBETA/, nombre: "Alkosto", categoria: "Mercado" },
+      { regex: /PRICESMART/, nombre: "PriceSmart", categoria: "Mercado" },
+      { regex: /DOLLAR\s*CITY|DOLLARCITY/, nombre: "Dollarcity", categoria: "Compras" },
+      { regex: /CREPES\s*(?:&|Y|AND)\s*WAFFLES|860076915/, nombre: "Crepes & Waffles", categoria: "Comida" },
+      { regex: /JUAN\s*VALDEZ|PROCACOL/, nombre: "Juan Valdez", categoria: "Comida" },
+      { regex: /EL\s*CORRAL|IRCC\s*S\.?A\.?S/, nombre: "El Corral", categoria: "Comida" },
+      { regex: /ARCOS\s*DORADOS|MCDONALD/, nombre: "McDonald's", categoria: "Comida" },
+      { regex: /FRISBY/, nombre: "Frisby", categoria: "Comida" },
+      { regex: /STARBUCKS/, nombre: "Starbucks", categoria: "Comida" },
+      { regex: /\bKFC\b|KENTUCKY\s*FRIED/, nombre: "KFC", categoria: "Comida" },
+      { regex: /DOMINO'?S\s*PIZZA|DOMINOS/, nombre: "Domino's Pizza", categoria: "Comida" },
+      { regex: /WOK\b|LA\s*BRASA\s*ROJA|PPC\b|KOKORIKO|PRESTO\b|SUBWAY\b|BURGER\s*KING|TOSTAO|BBI\s*COLOMBIA/, nombre: null, categoria: "Comida" },
+      { regex: /ORGANIZACION\s*TERPEL|\bTERPEL\b|EDS\s*TERPEL|830095213/, nombre: "Terpel", categoria: "Transporte" },
+      { regex: /\bPRIMAX\b|EDS\s*PRIMAX/, nombre: "Primax", categoria: "Transporte" },
+      { regex: /\bTEXACO\b|EDS\s*TEXACO/, nombre: "Texaco", categoria: "Transporte" },
+      { regex: /\bBIOMAX\b|EDS\s*BIOMAX/, nombre: "Biomax", categoria: "Transporte" },
+      { regex: /ESTACION\s*DE\s*SERVICIO|GASOLINERA|\bEDS\b|COMBUSTIBLE|CORRIENTE|EXTRA\s*GALON|ACPM/, nombre: null, categoria: "Transporte" },
+      { regex: /CRUZ\s*VERDE|FARMATODO|DROGUERIA\s*LA\s*REBAJA|COLSUBSIDIO\s*DROGUERIA|PASTEUR/, nombre: null, categoria: "Salud" },
+      { regex: /HOMECENTER|SODIMAC/, nombre: "Homecenter", categoria: "Compras" }
+    ];
+
+    let categoriaDetectada = "";
+    for (const regla of REGLAS_COMERCIOS) {
+      if (regla.regex.test(combinado)) {
+        if (regla.nombre) {
+          // Conservar detalle de artículos entre paréntesis o guion si existía
+          const matchDetalle = comercio.match(/(?:\s*[\(\—\-]\s*(.+))$/);
+          if (matchDetalle && matchDetalle[1] && !regla.regex.test(matchDetalle[1].toUpperCase())) {
+            const detLimpio = matchDetalle[1].replace(/\)$/, "").trim();
+            comercio = `${regla.nombre} (${detLimpio})`;
+          } else {
+            comercio = regla.nombre;
+          }
+        }
+        categoriaDetectada = regla.categoria;
+        break;
+      }
+    }
+
+    if (!categoriaDetectada) {
+      categoriaDetectada = this.sanitizarCategoria(catOriginal, `${comercio} ${textoCompleto}`);
+    }
+
+    return {
+      comercio: comercio || "Recibo de Compra",
+      categoria: categoriaDetectada
+    };
+  }
+
+  /**
+   * Motor Principal de Escaneo Multi-Capa con Pre-Procesamiento <1280px:
+   * Prioridad 1: Vision AI Multi-Modal (<6s)
+   * Prioridad 2: OCR.Space Engine 2 (<4s)
+   * Prioridad 3: Tesseract.js Offline (<5s)
+   */
+  static async escanearFactura(fileOrBase64) {
+    const optimizada = await this.optimizarImagenParaOCR(fileOrBase64, 1280);
     let mejorResultado = null;
 
-    // ESTRATEGIA 1: Vision AI Multi-Modal (Groq / Gemini / /api/ia) - MÁXIMA PRECISIÓN (<6.5s)
+    // ESTRATEGIA 1: Vision AI Multi-Modal (Groq / Gemini / /api/ia) - MÁXIMA PRECISIÓN
     try {
       const visionAiResult = await this.ejecutarVisionAI(optimizada.base64Url);
       if (visionAiResult) {
-        const parseadoVision = this.parsearRespuestaJSON(visionAiResult, optimizada.base64Url);
+        const parseadoVision = this.extraerDatosFacturaInteligente(visionAiResult, optimizada.base64Url);
         if (parseadoVision && parseadoVision.montoTotal > 0 && parseadoVision.comercio && parseadoVision.comercio !== "Recibo de Compra") {
           return parseadoVision;
         }
@@ -238,11 +433,11 @@ class OCRService {
       console.warn("Vision AI finalizó o timeout, pasando a OCR.Space:", eVision);
     }
 
-    // ESTRATEGIA 2: OCR.Space Engine 2 con modo Tabla/POS (Directo desde cliente, ultra rápido)
+    // ESTRATEGIA 2: OCR.Space Engine 2 con modo Tabla/POS
     try {
       const ocrSpaceResult = await this.ejecutarOCRSpace(optimizada.binarizedBase64);
       if (ocrSpaceResult && ocrSpaceResult.trim().length > 10) {
-        const parseado = this.parsearTextoFactura(ocrSpaceResult, optimizada.base64Url);
+        const parseado = this.extraerDatosFacturaInteligente(ocrSpaceResult, optimizada.base64Url);
         if (parseado.montoTotal > 0 && parseado.comercio && parseado.comercio !== "Recibo de Compra") {
           return parseado;
         }
@@ -259,7 +454,7 @@ class OCRService {
     // ESTRATEGIA 3: Tesseract.js Offline con Promise.race estricto de 5 segundos
     if (typeof Tesseract !== "undefined") {
       try {
-        const tesseractPromise = Tesseract.recognize(optimizada.canvas, 'spa', {
+        const tesseractPromise = Tesseract.recognize(optimizada.canvas, "spa", {
           logger: m => console.log("Tesseract progreso:", m.status, Math.round((m.progress || 0) * 100) + "%")
         });
         const timeoutPromise = new Promise((_, reject) =>
@@ -268,7 +463,7 @@ class OCRService {
         const workerResult = await Promise.race([tesseractPromise, timeoutPromise]);
         const textoLocal = (workerResult && workerResult.data && workerResult.data.text) || "";
         if (textoLocal.trim().length > 5) {
-          const parseadoLocal = this.parsearTextoFactura(textoLocal, optimizada.base64Url);
+          const parseadoLocal = this.extraerDatosFacturaInteligente(textoLocal, optimizada.base64Url);
           if (parseadoLocal.montoTotal > 0) {
             if (mejorResultado && mejorResultado.comercio && mejorResultado.comercio !== "Recibo de Compra") {
               parseadoLocal.comercio = mejorResultado.comercio;
@@ -284,7 +479,6 @@ class OCRService {
 
     if (mejorResultado) return mejorResultado;
 
-    // Fallback si no se detectó texto
     return {
       comercio: "",
       montoTotal: 0,
@@ -337,32 +531,56 @@ class OCRService {
   }
 
   /**
-   * Ejecuta llamada a Vision AI mediante Proxy o Servidor con Timeout Duro de 6.5s
+   * Zero-PII Masking para textos de recibos antes de enviarlos a APIs externas de IA
    */
-  static async ejecutarVisionAI(base64Url) {
+  static enmascararPII(texto) {
+    if (typeof window !== "undefined" && typeof window.enmascararPII === "function") {
+      return window.enmascararPII(texto);
+    }
+    if (texto === null || texto === undefined) return "";
+    const s = String(texto);
+    if (s.startsWith("data:image/")) return s;
+    return s
+      .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[DATO_PROTEGIDO]")
+      .replace(/\b(?:\d{4}[\s-]){3}\d{4}\b/g, "[DATO_PROTEGIDO]")
+      .replace(/(^|[^\d$.,])(?:\+?57[\s-]?)?(3\d{9})\b/g, "$1[DATO_PROTEGIDO]")
+      .replace(/(^|[^\d$.,])(\d{10,16})\b/g, "$1[DATO_PROTEGIDO]");
+  }
+
+  /**
+   * Ejecuta llamada a Vision AI con las reglas del Parser Financiero Colombiano 2.0
+   */
+  static async ejecutarVisionAI(base64Url, contextoTextoOpcional = "") {
+    const contextoSeguro = contextoTextoOpcional ? "\nTexto OCR auxiliar sanitizado:\n" + this.enmascararPII(contextoTextoOpcional) : "";
     const promptText = `
-Eres un analizador experto de facturas y tirillas POS de Colombia y Latinoamérica.
-Examina la imagen de este recibo y extrae los datos clave con máxima precisión.
-Responde ÚNICAMENTE con un JSON válido en este formato exacto:
+Eres un motor experto de Computer Vision financiero para facturas POS y comprobantes bancarios de Colombia (D1, Ara, Éxito, Olímpica, restaurantes, gasolineras, Nequi, Bancolombia, Daviplata, Nu, Bre-B).
+Examina la imagen y responde ÚNICAMENTE con un JSON válido en este formato exacto:${contextoSeguro}
 
 {
-  "comercio": "Nombre de la Tienda — Producto(s) clave (ej: Surtimoda — Camisetas, Medias / Éxito — Mercado / Restaurante El Portal — Almuerzo)",
-  "monto": 136000,
-  "montoTotal": 136000,
+  "comercio": "Nombre limpio del comercio (ej: Tiendas D1, Tiendas Ara, Éxito, Crepes & Waffles, Terpel, o Destinatario en Nequi/Bancolombia)",
+  "monto": 25900,
+  "montoTotal": 25900,
   "fecha": "YYYY-MM-DD",
-  "categoria": "Compras",
-  "metodoPago": "Efectivo",
+  "categoria": "Mercado",
+  "metodoPago": "Nequi",
   "items": [
-    { "nombre": "MEDIAS TOBI", "monto": 9000 },
-    { "nombre": "CAMISETA BOXY", "monto": 57000 }
+    { "nombre": "PRODUCTO 1", "monto": 12900 }
   ]
 }
 
-Reglas críticas:
-1. "comercio": Debe ser SIEMPRE con el formato "[Nombre Tienda] — [Producto(s) o Prenda(s) clave]" (ej: "Surtimoda — Camisetas, Medias"). Así el usuario recuerda tanto la tienda como el objeto/prenda que compró. NUNCA pongas correos electrónicos (@hotmail, @gmail), ni números de NIT, ni teléfonos.
-2. "monto": El valor total pagado como número entero sin puntos ni comas (ej: 136000). Busca "TOTAL", "TOTAL A PAGAR", o lee el texto en letras "SON: CIENTO TREINTA Y SEIS MIL PESOS", o suma BASE + IVA si el total estuviera cortado.
-3. "categoria": Ropa/prendas/calzado/artículos -> "Compras", Restaurante/alimentos -> "Comida", Combustible/taxi/viaje -> "Transporte", Farmacia -> "Salud", Cine/entretenimiento -> "Ocio", Servicios públicos -> "Servicios", Otros.
-4. "metodoPago": Efectivo, Tarjeta, Nequi, Daviplata, Transferencia.
+Reglas críticas de extracción colombiana:
+1. JERARQUÍA DE TOTAL REAL: Prioriza SIEMPRE "TOTAL A PAGAR", "VALOR TOTAL", "TOTAL COMPRA", "VALOR DE LA TRANSACCIÓN" o "¿CUÁNTO?" (en Nequi). DESCARTA EXPLÍCITAMENTE líneas de "EFECTIVO RECIBIDO", "CAMBIO", "VUELTOS", "SUBTOTAL", "IVA" o "PROPINA" aislada para jamás confundir el billete con el que pagó el usuario con el costo real.
+2. LIMPIEZA DE MILES COLOMBIANOS: Convierte formatos como "$ 25.900,00", "25.900", "$25,900" o "25.900.00" al entero exacto 25900.
+3. RECONOCIMIENTO DE BILLETERA/BANCO: Si la imagen dice "Nequi", "Con Nequi" o "De dónde salió la plata" -> metodoPago: "Nequi". Si dice "Bancolombia", "A la mano" o "Transferencia exitosa" -> metodoPago: "Bancolombia". Si dice "Nu" o "Nu Colombia" -> metodoPago: "Nu". Si dice "DaviPlata" -> metodoPago: "Daviplata". Si es tirilla en efectivo -> "Efectivo", o datáfono -> "Tarjeta".
+4. MAPEO INTELIGENTE DE COMERCIO Y CATEGORÍA:
+   - KOBA COLOMBIA -> comercio: "Tiendas D1", categoria: "Mercado"
+   - JERONIMO MARTINS -> comercio: "Tiendas Ara", categoria: "Mercado"
+   - ALMACENES EXITO -> comercio: "Éxito", categoria: "Mercado"
+   - OLIMPICA -> comercio: "Olímpica", categoria: "Mercado"
+   - CREPES & WAFFLES / restaurantes / cafeterías -> categoria: "Comida"
+   - Gasolineras / TERPEL / PRIMAX / TEXACO / Uber -> categoria: "Transporte"
+   - Ropa / calzado / tiendas -> categoria: "Compras"
+   - Servicios públicos / telecomunicaciones -> categoria: "Servicios"
 `.trim();
 
     const payload = {
@@ -380,7 +598,7 @@ Reglas críticas:
 
     let rawText = "";
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(function() { controller.abort(); }, 6500) : null;
+    const timeoutId = controller ? setTimeout(function() { controller.abort(); }, 6000) : null;
 
     // 1. Intentar servidor local
     try {
@@ -412,12 +630,70 @@ Reglas críticas:
     }
 
     if (timeoutId) clearTimeout(timeoutId);
-    return rawText;
+    return this.enmascararPII(rawText);
   }
 
   /**
-   * Parser Especializado en Facturas & Tirillas POS (RegEx + NLP Gramatical)
-   * Extrae "Nombre Tienda (Prenda/Objeto)" y Total Resiliente con Reglas A, B (texto en letras) y C (suma base+iva/items).
+   * Parser Financiero Colombiano de Alta Precisión (`extraerDatosFacturaInteligente`):
+   * Soporta tanto respuestas JSON de Vision AI como texto crudo de OCR.Space / Tesseract.
+   */
+  static extraerDatosFacturaInteligente(rawTextOrJson, base64Url = "") {
+    if (!rawTextOrJson) {
+      return {
+        comercio: "Recibo de Compra",
+        montoTotal: 0,
+        fecha: new Date().toISOString().split("T")[0],
+        categoria: "Compras",
+        metodoPago: "Efectivo",
+        items: [],
+        confianza: 0,
+        base64Url
+      };
+    }
+
+    // Si es un objeto o contiene un bloque JSON válido de Vision AI, procesarlo con post-validación colombiana
+    if (typeof rawTextOrJson === "object" || (typeof rawTextOrJson === "string" && rawTextOrJson.includes("{") && rawTextOrJson.includes("}"))) {
+      try {
+        const parsed = typeof rawTextOrJson === "object"
+          ? rawTextOrJson
+          : JSON.parse(rawTextOrJson.replace(/```json/gi, "").replace(/```/g, "").trim().match(/\{[\s\S]*\}/)[0]);
+
+        if (parsed) {
+          const rawComercio = parsed.comercio && !/safety|unsafe/i.test(parsed.comercio) ? String(parsed.comercio).trim() : "";
+          const montoTotal = this.limpiarMontoNum(parsed.monto || parsed.montoTotal);
+          const fecha = parsed.fecha || new Date().toISOString().split("T")[0];
+          const contexto = `${rawComercio} ${parsed.metodoPago || ""} ${parsed.categoria || ""} ${JSON.stringify(parsed.items || [])}`;
+
+          const mapeo = this.mapearComercioYCategoriaColombiana(rawComercio, contexto, parsed.categoria);
+          const metodoPago = this.detectarBilleteraOBancoComprobante(contexto, parsed.metodoPago || "Efectivo");
+          const items = Array.isArray(parsed.items) ? parsed.items.map(it => ({
+            nombre: it.nombre || "Artículo",
+            monto: this.limpiarMontoNum(it.monto)
+          })) : [];
+
+          if (montoTotal > 0) {
+            return {
+              comercio: mapeo.comercio || "Recibo de Compra",
+              montoTotal,
+              fecha,
+              categoria: mapeo.categoria,
+              metodoPago,
+              items,
+              confianza: 0.98,
+              base64Url
+            };
+          }
+        }
+      } catch (eJson) {
+        // Continúa al parser determinista de texto
+      }
+    }
+
+    return this.parsearTextoFactura(String(rawTextOrJson), base64Url);
+  }
+
+  /**
+   * Parser Determinista Especializado en Facturas POS y Comprobantes Bancarios Colombianos
    */
   static parsearTextoFactura(rawText, base64Url) {
     let comercio = "";
@@ -427,54 +703,55 @@ Reglas críticas:
     let metodoPago = "Efectivo";
     let items = [];
 
-    const lineas = rawText
+    const lineas = (rawText || "")
       .split("\n")
       .map(l => l.trim())
       .filter(l => l.length > 0);
 
     // ─────────────────────────────────────────────────────────────────
-    // 1. EXTRACCIÓN Y LIMPIEZA DEL COMERCIO / ESTABLECIMIENTO
+    // 1. EXTRACCIÓN Y LIMPIEZA DEL COMERCIO / ESTABLECIMIENTO / COMPROBANTE
     // ─────────────────────────────────────────────────────────────────
-    // Filtro estricto que ignora datos fiscales, teléfonos y CORREOS ELECTRÓNICOS (@hotmail, @gmail, .com)
-    const palabrasIgnorarComercio = /NIT|RUT|RESOLUCION|AUTORIZACION|DIAN|FACTURA|VENTA|REGIMEN|GRAN\s+CONTRIBUYENTE|RESPONSABLE|IVA|TEL|TELEFONO|CEL|DIR|DIRECCION|FECHA|HORA|CAJERO|CAJA|SISTEMA\s+POS|ARS|ELECTRONIC|CADENA|NCR|TICKET|ORDEN|COMPROBANTE|BIENVENIDO|GRACIAS|POR\s+SU\s+COMPRA|CLIENTE|MESA|TERMINAL|@|HOTMAIL|GMAIL|YAHOO|OUTLOOK|\.COM\b|\.CO\b|WWW\.|HTTP|FACTURACION|SURTIFAC|ELECTRONICA|SISTEMAS/i;
+    const palabrasIgnorarComercio = /NIT|RUT|RESOLUCION|AUTORIZACION|DIAN|FACTURA|VENTA|REGIMEN|GRAN\s+CONTRIBUYENTE|RESPONSABLE|IVA|TEL|TELEFONO|CEL|DIR|DIRECCION|FECHA|HORA|CAJERO|CAJA|SISTEMA\s+POS|ARS|ELECTRONIC|CADENA|NCR|TICKET|ORDEN|COMPROBANTE|BIENVENIDO|GRACIAS|POR\s+SU\s+COMPRA|CLIENTE|MESA|TERMINAL|@|HOTMAIL|GMAIL|YAHOO|OUTLOOK|\.COM\b|\.CO\b|WWW\.|HTTP|FACTURACION|SURTIFAC|ELECTRONICA|SISTEMAS|DE\s+DONDE\s+SALIO|CUANTO|TRANSFERENCIA\s+EXITOSA|ENVIO\s+REALIZADO/i;
 
-    const lineasCabecera = lineas.slice(0, 6);
-    let candidatoComercio = "";
-
-    for (let i = 0; i < Math.min(lineasCabecera.length, 5); i++) {
-      const l = lineasCabecera[i];
-      if (palabrasIgnorarComercio.test(l)) continue;
-      // Descartar si contiene secuencias numéricas largas (precios, NITs, tickets)
-      if (/\d{3,}/.test(l)) continue;
-
-      // Limpiar eliminando cualquier dígito y puntuación
-      const soloTexto = l.replace(/[0-9]/g, "").replace(/[^a-zA-ZñÑáéíóúÁÉÍÓÚ\s\.\-&]/g, " ").replace(/\s+/g, " ").trim();
-      const letras = soloTexto.replace(/[^a-zA-ZñÑáéíóúÁÉÍÓÚ]/g, "");
-
-      if (letras.length >= 3 && soloTexto.length <= 40) {
-        if (soloTexto === soloTexto.toUpperCase()) {
-          candidatoComercio = soloTexto;
+    // Detectar si es comprobante Nequi / Bancolombia / Nu con "Para" o " Comercio / Destinatario"
+    for (let i = 0; i < lineas.length; i++) {
+      const l = lineas[i];
+      const matchDest = l.match(/^(?:PARA|DESTINATARIO|COMERCIO|ENVIADO\s+A|PAGASTE\s+A|PAGADO\s+A)\s*[:\-]?\s*(.+)$/i);
+      if (matchDest && matchDest[1] && matchDest[1].trim().length >= 3) {
+        comercio = matchDest[1].trim();
+        break;
+      } else if (/^(?:PARA|DESTINATARIO|COMERCIO)\s*:?$/i.test(l) && i + 1 < lineas.length) {
+        const sig = lineas[i + 1].trim();
+        if (sig.length >= 3 && !/\d{5,}/.test(sig)) {
+          comercio = sig;
           break;
-        } else if (!candidatoComercio) {
-          candidatoComercio = soloTexto;
         }
       }
     }
+
+    const lineasCabecera = lineas.slice(0, 7);
+    let candidatoComercio = comercio;
 
     if (!candidatoComercio) {
-      for (const l of lineas.slice(0, 8)) {
+      for (let i = 0; i < Math.min(lineasCabecera.length, 6); i++) {
+        const l = lineasCabecera[i];
         if (palabrasIgnorarComercio.test(l)) continue;
-        if (/\d{3,}/.test(l)) continue;
+        if (/\d{4,}/.test(l)) continue;
+
         const soloTexto = l.replace(/[0-9]/g, "").replace(/[^a-zA-ZñÑáéíóúÁÉÍÓÚ\s\.\-&]/g, " ").replace(/\s+/g, " ").trim();
         const letras = soloTexto.replace(/[^a-zA-ZñÑáéíóúÁÉÍÓÚ]/g, "");
-        if (letras.length >= 3 && soloTexto.length <= 40) {
-          candidatoComercio = soloTexto;
-          break;
+
+        if (letras.length >= 3 && soloTexto.length <= 42) {
+          if (soloTexto === soloTexto.toUpperCase()) {
+            candidatoComercio = soloTexto;
+            break;
+          } else if (!candidatoComercio) {
+            candidatoComercio = soloTexto;
+          }
         }
       }
     }
 
-    // Fallback de rescate si solo había una línea de correo (ej: surtimodariohacha@hotmail.com)
     if (!candidatoComercio) {
       for (const l of lineas.slice(0, 10)) {
         if (/@|hotmail|gmail|yahoo/i.test(l)) {
@@ -488,19 +765,19 @@ Reglas críticas:
     }
 
     if (candidatoComercio) {
-      comercio = candidatoComercio.replace(/[0-9]/g, "").replace(/[\.\,\:\-\_\/\#]/g, " ").replace(/\s+/g, " ").trim();
+      comercio = candidatoComercio.replace(/[\.\,\:\-\_\/\#]/g, " ").replace(/\s+/g, " ").trim();
     }
-    if (!comercio || comercio.length < 3) {
+    if (!comercio || comercio.length < 2) {
       comercio = "Recibo de Compra";
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // 2. DETECCIÓN DE ARTÍCULOS / PRENDAS / OBJETOS COMPRADOS
+    // 2. DETECCIÓN DE ARTÍCULOS / PRODUCTOS COMPRADOS
     // ─────────────────────────────────────────────────────────────────
     const prendasDetectadas = [];
     let enSeccionItems = false;
     const regexHeaderItems = /(?:PRODUCTO|DESCRIPCI[OÓ]N|CONCEPTO|DETALLE|ART[IÍ]CULO|PRENDA|CANT|UND|ITEM)/i;
-    const regexFinItems = /(?:TOTAL|SUBTOTAL|BASE|IVA|IMPOCONSUMO|SON:|CAMBIO|EFECTIVO|PAGO|CAJERO|GRACIAS)/i;
+    const regexFinItems = /(?:TOTAL|SUBTOTAL|BASE|IVA|IMPOCONSUMO|SON:|CAMBIO|EFECTIVO|PAGO|CAJERO|GRACIAS|VUELTOS)/i;
 
     for (let i = 0; i < lineas.length; i++) {
       const l = lineas[i];
@@ -514,30 +791,16 @@ Reglas críticas:
 
       if (regexFinItems.test(l) || /NIT|DIAN|RESOLUCION|AUTORIZACION/i.test(l)) continue;
 
-      // Buscar si la línea contiene un artículo y precio
-      // ej: "1 MEDIAS TOBI 9,000" o "MEDIAS TOBI 9000" o "1 CAMISETA BOXY 57.000"
       const matchConPrecio = l.match(/^(?:(?:\d+\s*(?:UN|UND|PZA|KG|GR)?\s+)?([A-Za-zñÑáéíóúÁÉÍÓÚ\s\.\-]{3,40}))\s+([\$\sCOP]*[0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{3,8})$/i);
       if (matchConPrecio) {
         let nombreArt = matchConPrecio[1].trim();
         const precioArt = this.limpiarMontoNum(matchConPrecio[2]);
-        // Limpiar códigos numéricos y tallas largas
         nombreArt = nombreArt.replace(/\b(?:TALLA|T-?\w+|XS|S|M|L|XL|XXL|XXXL|UND|UN|PZA|NEG|BLA|AZU)\b/gi, "").trim();
         nombreArt = nombreArt.replace(/[^A-Za-zñÑáéíóúÁÉÍÓÚ\s]/g, " ").replace(/\s+/g, " ").trim();
 
         if (nombreArt.length >= 3 && precioArt > 0) {
           items.push({ nombre: nombreArt, monto: precioArt });
-          // Dejar solo las 2 primeras palabras clave para el resumen (ej: "Medias Tobi", "Camiseta Boxy")
           const palabrasArt = nombreArt.split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
-          if (palabrasArt && !prendasDetectadas.includes(palabrasArt)) {
-            prendasDetectadas.push(palabrasArt);
-          }
-        }
-      } else if (enSeccionItems) {
-        // En sección items pero el precio está en otra columna/línea
-        let soloTextoArt = l.replace(/[0-9]/g, "").replace(/[^A-Za-zñÑáéíóúÁÉÍÓÚ\s]/g, " ").replace(/\s+/g, " ").trim();
-        soloTextoArt = soloTextoArt.replace(/\b(?:TALLA|T-?\w+|XS|S|M|L|XL|XXL|XXXL|UND|UN|PZA|NEG|BLA|AZU)\b/gi, "").trim();
-        if (soloTextoArt.length >= 3 && soloTextoArt.length <= 35) {
-          const palabrasArt = soloTextoArt.split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
           if (palabrasArt && !prendasDetectadas.includes(palabrasArt)) {
             prendasDetectadas.push(palabrasArt);
           }
@@ -545,7 +808,6 @@ Reglas críticas:
       }
     }
 
-    // Concatenar formato "[Nombre Tienda] ([Objeto/Prenda])"
     if (prendasDetectadas.length > 0) {
       const resumenPrendas = prendasDetectadas.slice(0, 2).join(", ");
       if (comercio && comercio !== "Recibo de Compra") {
@@ -558,116 +820,94 @@ Reglas críticas:
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // 3. EXTRACCIÓN RESILIENTE DEL TOTAL PAGADO (REGLAS A, B Y C)
+    // 3. JERARQUÍA ESTRICTA DE TOTAL REAL (DESCARTANDO EFECTIVO RECIBIDO / CAMBIO / SUBTOTAL / IVA / PROPINA)
     // ─────────────────────────────────────────────────────────────────
-    const candidatosTotal = [];
+    const regexDescartarEstricto = /(?:EFECTIVO\s*RECIBIDO|EFECTIVO\s*ENTREGADO|VALOR\s*RECIBIDO|\bRECIBIDO\b|\bCAMBIO\b|\bVUELTOS\b|\bVUELTAS\b|\bDEVUELTA\b|SUBTOTAL|SUB-TOTAL|SUB\s*TOTAL|BASE\s*GRAVABLE|TOTAL\s*IVA|IVA\s*\d|\bIVA\b|\bPROPINA\b|PROPINA\s*VOLUNTARIA|AHORRO|DESCUENTO|PUNTOS)/i;
+    const regexPrioridadMaxima = /(?:TOTAL\s*A\s*PAGAR|VALOR\s*TOTAL|TOTAL\s*COMPRA|VALOR\s*DE\s*LA\s*TRANSACCI[OÓ]N|VALOR\s*TRANSACCI[OÓ]N|TOTAL\s*PAGADO|VALOR\s*A\s*PAGAR|NETO\s*A\s*PAGAR|TOTAL\s*NETO|¿?\s*CU[AÁ]NTO\s*\??)/i;
+    const regexPrioridadSecundaria = /(?:\bTOTAL\s*COP\b|\bTOTAL\s*\$|\bTOTAL\b)/i;
 
-    // REGLA A: Keywords TOTAL, VALOR A PAGAR, NETO, PAGO ELECTRONICO, TRANS BANCARIA, EFECTIVO
-    const regexClavesTotal = /(?:TOTAL\s*A\s*PAGAR|VALOR\s*A\s*PAGAR|TOTAL\s*PAGADO|VALOR\s*PAGADO|VALOR\s*TOTAL|TOTAL\s*NETO|NETO\s*A\s*PAGAR|TOTAL\s*CONTADO|PAGO\s*ELECTRONICO|TRANS\s*BANCARIA|\bEFECTIVO\b|TOTAL\s*COP|\bTOTAL\b|\bNETO\b|\bPAY\b)/i;
-    const regexIgnorarSubtotal = /(?:SUBTOTAL|SUB-TOTAL|SUB\s*TOTAL|BASE\s*GRAVABLE|IVA\s*\d|CAMBIO|VUELTAS)/i;
+    const candidatosTier1 = [];
+    const candidatosTier2 = [];
+
+    const extraerMontosDeLinea = (lineaTxt) => {
+      const encontrados = [];
+      const matches = lineaTxt.match(/(?:[\$COP\s]*)?([0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{3,8})/g);
+      if (matches) {
+        for (const m of matches) {
+          const rawDigits = m.replace(/[^0-9]/g, "");
+          // Ignorar números de celular o referencias largas sin separador
+          if (rawDigits.length >= 9 && !m.includes(".") && !m.includes(",")) continue;
+          const val = this.limpiarMontoNum(m);
+          if (val >= 500 && val <= 80000000 && val !== 2024 && val !== 2025 && val !== 2026 && val !== 2027) {
+            encontrados.push(val);
+          }
+        }
+      }
+      return encontrados;
+    };
 
     for (let i = 0; i < lineas.length; i++) {
       const l = lineas[i];
-      if (regexClavesTotal.test(l)) {
-        if (regexIgnorarSubtotal.test(l) && !/(?:TOTAL\s*A\s*PAGAR|VALOR\s*A\s*PAGAR)/i.test(l)) {
-          continue;
+
+      // Descartar explícitamente líneas de EFECTIVO RECIBIDO, CAMBIO, VUELTOS, SUBTOTAL, IVA o PROPINA aislada
+      if (regexDescartarEstricto.test(l) && !regexPrioridadMaxima.test(l)) {
+        continue;
+      }
+
+      if (regexPrioridadMaxima.test(l)) {
+        const montosMismaLinea = extraerMontosDeLinea(l);
+        if (montosMismaLinea.length > 0) {
+          candidatosTier1.push(...montosMismaLinea);
+        } else if (i + 1 < lineas.length && !regexDescartarEstricto.test(lineas[i + 1])) {
+          candidatosTier1.push(...extraerMontosDeLinea(lineas[i + 1]));
         }
-
-        const lineasAdyacentes = [l];
-        if (i + 1 < lineas.length) lineasAdyacentes.push(lineas[i + 1]);
-        if (i - 1 >= 0) lineasAdyacentes.push(lineas[i - 1]);
-
-        for (const la of lineasAdyacentes) {
-          const matches = la.match(/(?:[\$COP\s]*)?([0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{3,8})/g);
-          if (matches) {
-            for (const m of matches) {
-              const val = this.limpiarMontoNum(m);
-              if (val >= 500 && val <= 50000000 && val !== 2024 && val !== 2025 && val !== 2026) {
-                candidatosTotal.push(val);
-              }
-            }
-          }
+      } else if (regexPrioridadSecundaria.test(l) && !/\bEFECTIVO\b/i.test(l)) {
+        const montosMismaLinea = extraerMontosDeLinea(l);
+        if (montosMismaLinea.length > 0) {
+          candidatosTier2.push(...montosMismaLinea);
+        } else if (i + 1 < lineas.length && !regexDescartarEstricto.test(lineas[i + 1])) {
+          candidatosTier2.push(...extraerMontosDeLinea(lineas[i + 1]));
         }
       }
     }
 
-    // REGLA B: Lectura de texto en letras ("SON: CIENTO TREINTA Y SEIS MIL PESOS M/L")
+    // Lectura de texto en letras ("SON: VEINTICINCO MIL NOVECIENTOS PESOS")
     for (const l of lineas) {
       if (/SON\s*:/i.test(l) || (l.toUpperCase().includes("SON") && /PESOS|M\/L|M\/CTE/i.test(l))) {
         const montoEnLetras = this.palabrasANumeroEspanol(l);
-        if (montoEnLetras >= 500 && montoEnLetras <= 50000000) {
-          candidatosTotal.push(montoEnLetras);
+        if (montoEnLetras >= 500 && montoEnLetras <= 80000000) {
+          candidatosTier1.push(montoEnLetras);
         }
       }
     }
 
-    // REGLA C: Suma Matemática de Rescate (BASE + IVA, SUBTOTAL + IVA, o suma de ítems)
-    let montoBase = 0;
-    let montoIva = 0;
-    for (const l of lineas) {
-      if (/(?:BASE\s*GRAVABLE|BASE\s*IVA|\bBASE\b|\bSUBTOTAL\b)/i.test(l) && !/TOTAL\s*A\s*PAGAR/i.test(l)) {
-        const matches = l.match(/(?:[\$COP\s]*)?([0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{4,8})/g);
-        if (matches) {
-          for (const m of matches) {
-            const val = this.limpiarMontoNum(m);
-            if (val >= 1000 && val <= 50000000 && val !== 2024 && val !== 2025 && val !== 2026) {
-              montoBase = Math.max(montoBase, val);
-            }
-          }
-        }
-      }
-      if (/(?:IVA\s*\d*|\bIVA\b|IMPOCONSUMO|IMPUESTO)/i.test(l) && !/TOTAL/i.test(l)) {
-        const matches = l.match(/(?:[\$COP\s]*)?([0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{3,8})/g);
-        if (matches) {
-          for (const m of matches) {
-            const val = this.limpiarMontoNum(m);
-            if (val >= 100 && val <= 50000000 && val !== 2024 && val !== 2025 && val !== 2026 && val !== 19 && val !== 16 && val !== 8) {
-              montoIva = Math.max(montoIva, val);
-            }
-          }
-        }
-      }
-    }
-
-    if (montoBase > 0 && montoIva > 0) {
-      const sumaBaseIva = montoBase + montoIva;
-      candidatosTotal.push(sumaBaseIva);
-    }
-
-    if (items.length >= 2) {
+    if (candidatosTier1.length > 0) {
+      // Tomar el último o mayor de los totales prioritarios reales
+      montoTotal = Math.max(...candidatosTier1);
+    } else if (candidatosTier2.length > 0) {
+      montoTotal = Math.max(...candidatosTier2);
+    } else if (items.length >= 1) {
       const sumaItems = items.reduce((acc, it) => acc + (it.monto || 0), 0);
-      if (sumaItems >= 1000) {
-        candidatosTotal.push(sumaItems);
-      }
+      if (sumaItems >= 500) montoTotal = sumaItems;
     }
 
-    // Si aún no hay candidatos, buscar números monetarios del final del ticket
-    if (candidatosTotal.length === 0) {
-      const palabrasIgnorarTicketFinal = /NIT|RUT|TEL|CEL|DIRECCION|DIR|RESOLUCION|DIAN|FECHA|HORA|CAJERO|CAJA|TARJETA|CUENTA|AUTORIZACION|CODIGO|BARRA|SERIAL|FACTURA/i;
-      const inicioMitadFinal = Math.max(0, Math.floor(lineas.length * 0.40));
-      for (const lf of lineas.slice(inicioMitadFinal)) {
+    // Fallback final: montos con símbolo $ explícito que no estén en líneas descartadas
+    if (montoTotal <= 0) {
+      const palabrasIgnorarTicketFinal = /NIT|RUT|TEL|CEL|DIRECCION|DIR|RESOLUCION|DIAN|FECHA|HORA|CAJERO|CAJA|TARJETA|CUENTA|AUTORIZACION|CODIGO|BARRA|SERIAL|FACTURA|EFECTIVO|CAMBIO|VUELTOS|SUBTOTAL|IVA|PROPINA/i;
+      for (const lf of lineas) {
         if (palabrasIgnorarTicketFinal.test(lf)) continue;
-        const matches = lf.match(/(?:[\$COP\s]*)?([0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{3,8})/g);
-        if (matches) {
-          for (const m of matches) {
-            const rawDigits = m.replace(/[^0-9]/g, "");
-            if (rawDigits.length === 10 && rawDigits.startsWith("3")) continue;
-            if (rawDigits.length >= 9 && !m.includes(".") && !m.includes(",")) continue;
-            const val = this.limpiarMontoNum(m);
-            if (val >= 1000 && val <= 50000000 && val !== 2024 && val !== 2025 && val !== 2026) {
-              candidatosTotal.push(val);
-            }
+        const mExplicit = lf.match(/\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})+(?:[\.,][0-9]{2})?|[0-9]{4,8})/);
+        if (mExplicit && mExplicit[1]) {
+          const val = this.limpiarMontoNum(mExplicit[1]);
+          if (val >= 500 && val <= 80000000) {
+            montoTotal = Math.max(montoTotal, val);
           }
         }
       }
-    }
-
-    if (candidatosTotal.length > 0) {
-      montoTotal = Math.max(...candidatosTotal);
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // 4. EXTRACCIÓN DE FECHA Y MÉTODO DE PAGO
+    // 4. EXTRACCIÓN DE FECHA, BILLETERA/BANCO Y MAPEO DE COMERCIO/CATEGORÍA
     // ─────────────────────────────────────────────────────────────────
     const regexFecha = /(\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{2,4})|(\d{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/;
     for (const linea of lineas) {
@@ -686,16 +926,14 @@ Reglas críticas:
       }
     }
 
-    if (/EFECTIVO|CONTADO|CASH/i.test(rawText)) {
-      metodoPago = "Efectivo";
-    } else if (/NEQUI|DAVIPLATA/i.test(rawText)) {
-      metodoPago = "Nequi";
-    } else if (/TARJETA|DEBITO|CREDITO|VISA|MASTER/i.test(rawText)) {
-      metodoPago = "Tarjeta";
-    }
+    metodoPago = this.detectarBilleteraOBancoComprobante(rawText, metodoPago);
+    const mapeoCol = this.mapearComercioYCategoriaColombiana(comercio, rawText, categoria);
+    comercio = mapeoCol.comercio;
+    categoria = mapeoCol.categoria;
 
-    // 5. SANITIZAR CATEGORÍA
-    categoria = this.sanitizarCategoria(categoria, `${comercio} ${rawText}`);
+    if (comercio === "Recibo de Compra" && (metodoPago === "Nequi" || metodoPago === "Bancolombia" || metodoPago === "Nu" || metodoPago === "Daviplata")) {
+      comercio = `Comprobante ${metodoPago}`;
+    }
 
     const extraidoConExito = (montoTotal > 0 && comercio && comercio !== "Recibo de Compra");
 
@@ -706,75 +944,96 @@ Reglas críticas:
       categoria,
       metodoPago,
       items,
-      confianza: extraidoConExito ? 0.96 : (montoTotal > 0 ? 0.8 : 0),
+      confianza: extraidoConExito ? 0.96 : (montoTotal > 0 ? 0.82 : 0),
       base64Url
     };
   }
 
   /**
-   * Parser JSON para respuestas estructuradas de Vision AI
+   * Parser JSON para respuestas estructuradas de Vision AI (delega en extraerDatosFacturaInteligente)
    */
   static parsearRespuestaJSON(rawText, base64Url) {
-    try {
-      const cleanJson = rawText
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
-
-      const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        const comercio = parsed.comercio && !/safety|unsafe/i.test(parsed.comercio) ? parsed.comercio.trim() : "";
-        const montoTotal = this.limpiarMontoNum(parsed.monto || parsed.montoTotal);
-        const fecha = parsed.fecha || new Date().toISOString().split("T")[0];
-        const categoria = this.sanitizarCategoria(parsed.categoria, `${comercio} ${parsed.categoria || ""}`);
-        const metodoPago = parsed.metodoPago || "Efectivo";
-        const items = Array.isArray(parsed.items) ? parsed.items.map(it => ({
-          nombre: it.nombre || "Artículo",
-          monto: this.limpiarMontoNum(it.monto)
-        })) : [];
-
-        if (montoTotal > 0) {
-          return {
-            comercio: comercio || "Recibo de Compra",
-            montoTotal,
-            fecha,
-            categoria,
-            metodoPago,
-            items,
-            confianza: 0.98,
-            base64Url
-          };
-        }
-      }
-    } catch (e) {
-      console.warn("Parseo JSON de Vision AI falló, ejecutando parser de texto:", e);
-    }
-
-    return this.parsearTextoFactura(rawText, base64Url);
+    return this.extraerDatosFacturaInteligente(rawText, base64Url);
   }
 
   static sanitizarCategoria(catOriginal, textoCompleto) {
-    const txt = (textoCompleto || "").toLowerCase();
-    if (txt.includes("ropa") || txt.includes("camisa") || txt.includes("camiseta") || txt.includes("medias") || txt.includes("pantalon") || txt.includes("pantalón") || txt.includes("calzado") || txt.includes("zapatos") || txt.includes("vestido") || txt.includes("surtimoda") || txt.includes("boutique") || txt.includes("moda") || txt.includes("prendas") || txt.includes("boxy") || txt.includes("camisilla")) {
-      return "Compras";
+    const txt = (textoCompleto || "").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    if (
+      txt.includes("koba") || txt.includes("tiendas d1") || /\bd1\b/.test(txt) ||
+      txt.includes("jeronimo martins") || txt.includes("tiendas ara") || /\bara\b/.test(txt) ||
+      txt.includes("almacenes exito") || txt.includes("exito") || txt.includes("olimpica") ||
+      txt.includes("carulla") || txt.includes("jumbo") || txt.includes("alkosto") ||
+      txt.includes("supermercado") || txt.includes("mercado") || txt.includes("minimarket")
+    ) {
+      return "Mercado";
     }
-    if (txt.includes("restaurante") || txt.includes("comida") || txt.includes("almuerzo") || txt.includes("helado") || txt.includes("sushi") || txt.includes("pizzeria") || txt.includes("exito") || txt.includes("jumbo") || txt.includes("carulla") || txt.includes("d1") || txt.includes("ara") || txt.includes("panaderia") || txt.includes("supermercado") || txt.includes("blanqueador") || txt.includes("suavizante")) {
+    if (
+      txt.includes("crepes") || txt.includes("waffles") || txt.includes("restaurante") ||
+      txt.includes("comida") || txt.includes("almuerzo") || txt.includes("cena") ||
+      txt.includes("desayuno") || txt.includes("helado") || txt.includes("sushi") ||
+      txt.includes("pizzeria") || txt.includes("panaderia") || txt.includes("cafeteria") ||
+      txt.includes("juan valdez") || txt.includes("el corral") || txt.includes("frisby") ||
+      txt.includes("mcdonald") || txt.includes("kfc") || txt.includes("starbucks")
+    ) {
       return "Comida";
     }
-    if (txt.includes("gasolina") || txt.includes("terpel") || txt.includes("primax") || txt.includes("texaco") || txt.includes("uber") || txt.includes("taxi") || txt.includes("peaje")) {
+    if (
+      txt.includes("gasolina") || txt.includes("terpel") || txt.includes("primax") ||
+      txt.includes("texaco") || txt.includes("biomax") || txt.includes("estacion de servicio") ||
+      txt.includes("combustible") || txt.includes("uber") || txt.includes("didi") ||
+      txt.includes("taxi") || txt.includes("peaje") || txt.includes("transporte")
+    ) {
       return "Transporte";
     }
-    if (txt.includes("farmacia") || txt.includes("drogueria") || txt.includes("cruz verde") || txt.includes("salud") || txt.includes("medico")) {
+    if (txt.includes("ropa") || txt.includes("camisa") || txt.includes("camiseta") || txt.includes("medias") || txt.includes("pantalon") || txt.includes("calzado") || txt.includes("zapatos") || txt.includes("vestido") || txt.includes("surtimoda") || txt.includes("boutique") || txt.includes("moda") || txt.includes("prendas")) {
+      return "Compras";
+    }
+    if (txt.includes("farmacia") || txt.includes("drogueria") || txt.includes("cruz verde") || txt.includes("farmatodo") || txt.includes("salud") || txt.includes("medico")) {
       return "Salud";
     }
     if (txt.includes("cine") || txt.includes("netflix") || txt.includes("spotify") || txt.includes("ocio")) {
       return "Ocio";
     }
+    if (txt.includes("servicios") || txt.includes("claro") || txt.includes("movistar") || txt.includes("tigo") || txt.includes("enel") || txt.includes("epm") || txt.includes("vanti") || txt.includes("acueducto")) {
+      return "Servicios";
+    }
 
     const validas = ["Comida", "Transporte", "Servicios", "Ocio", "Salud", "Mercado", "Compras", "Otros"];
     if (validas.includes(catOriginal)) return catOriginal;
     return "Compras";
+  }
+
+  /**
+   * Evalúa el nivel de confianza del escaneo (estilo Ramp / Expensify SmartScan)
+   * y verifica si ya existe un gasto idéntico cercano para evitar doble registro.
+   */
+  static evaluarConfianzaYDuplicado(resultado) {
+    const res = resultado || {};
+    const monto = Number(res.montoTotal) || 0;
+    const tieneComercioReal = Boolean(res.comercio && res.comercio !== "Recibo de Compra" && res.comercio.length >= 2);
+    const tieneItems = Array.isArray(res.items) && res.items.length > 0;
+
+    let confianzaPct = 45;
+    if (monto > 0 && tieneComercioReal && tieneItems) confianzaPct = 96;
+    else if (monto > 0 && tieneComercioReal) confianzaPct = 90;
+    else if (monto > 0) confianzaPct = 72;
+
+    let duplicado = null;
+    if (monto > 0) {
+      const lista = (typeof window !== "undefined" && Array.isArray(window.gastos))
+        ? window.gastos
+        : (typeof gastos !== "undefined" && Array.isArray(gastos) ? gastos : []);
+      const fechaRef = res.fecha ? new Date(res.fecha + "T12:00:00").getTime() : Date.now();
+      duplicado = lista.find(g => {
+        if (!g || Number(g.monto) !== monto) return false;
+        const tG = new Date(g.fecha).getTime();
+        return !isNaN(tG) && Math.abs(tG - fechaRef) <= 36 * 60 * 60 * 1000;
+      }) || null;
+    }
+
+    return { confianzaPct, duplicado };
   }
 }
 
@@ -823,24 +1082,23 @@ async function procesarFoto(event) {
   formFields.style.display = "none";
   if (laser) laser.style.display = "block";
   if (estadoTexto) {
-    estadoTexto.innerText = "Escaneando y digitalizando factura...";
+    estadoTexto.innerText = "Pre-procesando y digitalizando recibo...";
     estadoTexto.style.color = "#94a3b8";
   }
 
-  // Contador en tiempo real (< 7s)
   detenerOCRTimer();
   let ocrSegundos = 0;
   if (timerWrap) timerWrap.style.display = "flex";
-  if (timerLabel) timerLabel.innerText = "Analizando recibo con IA (0s)...";
+  if (timerLabel) timerLabel.innerText = "Vision-OCR 2.0 analizando recibo (0s)...";
   ocrTimerInterval = setInterval(function() {
     ocrSegundos++;
     if (timerLabel) {
-      timerLabel.innerText = "Analizando recibo con IA (" + ocrSegundos + "s)...";
+      timerLabel.innerText = "Vision-OCR 2.0 analizando recibo (" + ocrSegundos + "s)...";
     }
   }, 1000);
 
   try {
-    const optimizada = await OCRService.optimizarImagen(file);
+    const optimizada = await OCRService.optimizarImagenParaOCR(file, 1280);
     imgPreview.src = optimizada.base64Url;
 
     const resultado = await OCRService.escanearFactura(file);
@@ -867,17 +1125,43 @@ async function procesarFoto(event) {
       inputMonto.dispatchEvent(new Event("change", { bubbles: true }));
     }
     if (inputFecha) inputFecha.value = resultado.fecha || new Date().toISOString().split("T")[0];
-    if (selectCat) selectCat.value = resultado.categoria || "Compras";
-    if (selectMetodo) selectMetodo.value = resultado.metodoPago || "Efectivo";
+    if (selectCat) {
+      // Asegurar que la opción exista en el select
+      const catVal = resultado.categoria || "Compras";
+      if (!Array.from(selectCat.options).some(o => o.value === catVal)) {
+        const opt = document.createElement("option");
+        opt.value = catVal;
+        opt.textContent = catVal;
+        selectCat.appendChild(opt);
+      }
+      selectCat.value = catVal;
+    }
+    if (selectMetodo) {
+      const metVal = resultado.metodoPago || "Efectivo";
+      if (!Array.from(selectMetodo.options).some(o => o.value === metVal)) {
+        const opt = document.createElement("option");
+        opt.value = metVal;
+        opt.textContent = metVal;
+        selectMetodo.appendChild(opt);
+      }
+      selectMetodo.value = metVal;
+    }
 
     if (estadoTexto) {
+      const auditOCR = OCRService.evaluarConfianzaYDuplicado(resultado);
+      const colConf = auditOCR.confianzaPct >= 85 ? "var(--verde)" : "#f59e0b";
+      const badgeConf = `<span style="display:inline-block;margin-left:6px;font-size:10px;padding:1px 7px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid ${colConf};color:${colConf};font-weight:800;">Confianza ${auditOCR.confianzaPct}%</span>`;
+      const warnDup = auditOCR.duplicado
+        ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.38);color:#fde047;font-size:11px;font-weight:700;">⚠️ Posible recibo ya registrado (${auditOCR.duplicado.nota || auditOCR.duplicado.categoria}). Verifica antes de guardar.</div>`
+        : "";
+
       if (resultado.montoTotal > 0 && resultado.comercio && resultado.comercio !== "Recibo de Compra") {
         const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(resultado.montoTotal) : "$" + resultado.montoTotal;
-        estadoTexto.innerHTML = "✅ <strong>Detectado:</strong> " + resultado.comercio + " (" + montoFmt + ")";
+        estadoTexto.innerHTML = "<strong>Detectado:</strong> " + resultado.comercio + " · " + montoFmt + (resultado.metodoPago ? " (" + resultado.metodoPago + ")" : "") + badgeConf + warnDup;
         estadoTexto.style.color = "var(--verde)";
       } else if (resultado.montoTotal > 0) {
         const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(resultado.montoTotal) : "$" + resultado.montoTotal;
-        estadoTexto.innerHTML = "✅ <strong>Monto detectado:</strong> " + montoFmt;
+        estadoTexto.innerHTML = "<strong>Monto detectado:</strong> " + montoFmt + badgeConf + warnDup;
         estadoTexto.style.color = "var(--verde)";
       } else {
         estadoTexto.innerText = "Revisa y confirma los datos del recibo:";
@@ -891,7 +1175,7 @@ async function procesarFoto(event) {
       itemsCont.style.display = "block";
       itemsList.innerHTML = resultado.items
         .map(function(i) {
-          const mFmt = typeof fmtMoneda === 'function' ? fmtMoneda(i.monto) : '$' + i.monto;
+          const mFmt = typeof fmtMoneda === "function" ? fmtMoneda(i.monto) : "$" + i.monto;
           return '<div style="display:flex;justify-content:space-between;"><span>• ' + i.nombre + '</span><strong>' + mFmt + '</strong></div>';
         })
         .join("");
@@ -909,7 +1193,7 @@ async function procesarFoto(event) {
       estadoTexto.innerText = "Ingresa los datos del recibo para guardarlo:";
       estadoTexto.style.color = "#94a3b8";
     }
-    
+
     const inputCom = document.getElementById("ocrComercioInput");
     const inputMon = document.getElementById("ocrMontoInput");
     const inputFec = document.getElementById("ocrFechaInput");
@@ -963,6 +1247,35 @@ function confirmarYGuardarGastoOCR() {
     items: (ocrResultadoActual && Array.isArray(ocrResultadoActual.items)) ? ocrResultadoActual.items : []
   };
 
+  // Vincular automáticamente con la cuenta espejo si se detectó billetera/banco (Nequi, Bancolombia, Nu, Daviplata)
+  if (typeof cargarCuentas === "function" && metodoPago) {
+    try {
+      const cuentas = cargarCuentas();
+      const metNorm = metodoPago.toLowerCase();
+      const cMatch = cuentas.find(c => {
+        const cNom = (c.nombre || "").toLowerCase();
+        return (metNorm === "nequi" && cNom.includes("nequi")) ||
+               (metNorm === "bancolombia" && cNom.includes("bancolombia")) ||
+               (metNorm === "nu" && (cNom === "nu" || cNom.includes("nu ") || cNom.includes("nubank"))) ||
+               (metNorm === "daviplata" && cNom.includes("daviplata")) ||
+               (metNorm === "efectivo" && c.tipo === "efectivo");
+      });
+      if (cMatch) {
+        nuevoGasto.cuentaId = cMatch.id;
+        const copVal = typeof toCOP === "function" ? toCOP(monto) : monto;
+        if (cMatch.tipo === "credito") {
+          cMatch.deudaActual = (cMatch.deudaActual || 0) + copVal;
+        } else {
+          cMatch.saldo = Math.max(0, (cMatch.saldo || 0) - copVal);
+        }
+        if (typeof guardarCuentas === "function") guardarCuentas(cuentas);
+        if (typeof renderCuentas === "function") renderCuentas();
+      }
+    } catch (eCta) {
+      console.warn("Error asociando cuenta desde OCR:", eCta);
+    }
+  }
+
   if (typeof gastos === "undefined" || !Array.isArray(gastos)) {
     window.gastos = [];
   }
@@ -983,8 +1296,8 @@ function confirmarYGuardarGastoOCR() {
 
   cerrarModalOCR();
   if (typeof toast === "function") {
-    const montoFmt = typeof fmtMoneda === 'function' ? fmtMoneda(monto) : '$' + monto;
-    toast("✅ Gasto de " + montoFmt + " registrado en " + comercio, "success");
+    const montoFmt = typeof fmtMoneda === "function" ? fmtMoneda(monto) : "$" + monto;
+    toast("Gasto de " + montoFmt + " registrado en " + comercio, "success");
   }
 }
 
@@ -1018,6 +1331,8 @@ function abrirGaleria() {
 }
 
 window.OCRService = OCRService;
+window.optimizarImagenParaOCR = OCRService.optimizarImagenParaOCR.bind(OCRService);
+window.extraerDatosFacturaInteligente = OCRService.extraerDatosFacturaInteligente.bind(OCRService);
 window.procesarFoto = procesarFoto;
 window.saltarOCRManual = saltarOCRManual;
 window.cerrarModalOCR = cerrarModalOCR;

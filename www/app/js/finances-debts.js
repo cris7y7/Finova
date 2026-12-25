@@ -10,6 +10,9 @@ function cargarMetas() {
 }
 function guardarMetas(metas) {
   localStorage.setItem(claveP("metasAhorro"), JSON.stringify(metas));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 
 let metaEmojiSel = "✈️";
@@ -205,19 +208,19 @@ function renderMetasAhorro() {
 
       html += `
         <div class="meta-card ${completada ? "meta-completada" : ""} ${vencePronto ? "meta-vence-pronto" : ""}" style="background:rgba(255,255,255,0.03);border:1px solid ${completada ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)'};border-radius:18px;padding:16px;margin-bottom:12px;">
-          <div class="meta-card-header" style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
-            <div style="display:flex;align-items:flex-start;gap:10px;">
-              <div class="meta-card-emoji" style="font-size:24px;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;">${typeof svgIcon === "function" ? svgIcon("target", 20) : "✦"}</div>
-              <div class="meta-card-info">
-                <div class="meta-card-nombre" style="font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:6px;">
-                  ${meta.nombre}
-                  ${badgeHito ? `<span style="font-size:10px;background:rgba(255,255,255,0.08);padding:2px 8px;border-radius:8px;font-weight:800;color:${col};">${badgeHito}</span>` : ''}
+          <div class="meta-card-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;">
+              <div class="meta-card-emoji" style="font-size:24px;width:42px;height:42px;flex-shrink:0;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;">${typeof svgIcon === "function" ? svgIcon("target", 20) : "✦"}</div>
+              <div class="meta-card-info" style="flex:1;min-width:0;">
+                <div class="meta-card-nombre" style="font-weight:800;font-size:14px;color:var(--text);display:flex;align-items:center;flex-wrap:wrap;gap:6px;word-break:break-word;">
+                  <span>${meta.nombre}</span>
+                  ${badgeHito ? `<span style="font-size:10px;background:rgba(16,185,129,0.1);padding:2px 8px;border-radius:8px;font-weight:800;color:${col};white-space:nowrap;">${badgeHito}</span>` : ''}
                 </div>
-                <div class="meta-card-fechas" style="font-size:11px;color:#94a3b8;margin-top:2px;">${diasTxt}</div>
-                ${proyTxt ? `<div style="margin-top:4px;color:#cbd5e1;font-size:11.5px;">${proyTxt}</div>` : ""}
+                <div class="meta-card-fechas" style="font-size:11px;color:var(--muted);margin-top:2px;">${diasTxt}</div>
+                ${proyTxt ? `<div style="margin-top:4px;color:var(--text2);font-size:11.5px;">${proyTxt}</div>` : ""}
               </div>
             </div>
-            <div class="meta-card-montos" style="text-align:right;">
+            <div class="meta-card-montos" style="text-align:right;flex-shrink:0;white-space:nowrap;">
               <div class="meta-card-actual" style="font-weight:900;font-size:15px;color:${col};">${fmtMoneda(meta.actual)}</div>
               <div class="meta-card-objetivo" style="font-size:11px;color:#64748b;">de ${fmtMoneda(meta.objetivo)}</div>
             </div>
@@ -229,29 +232,79 @@ function renderMetasAhorro() {
             </div>
           </div>
 
-          <div class="meta-card-footer" style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:10px;">
+          <div class="meta-card-footer" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px;margin-bottom:10px;">
             <span class="meta-card-pct" style="color:${col};font-weight:800;">${Math.round(pct)}% ahorrado</span>
             <span class="meta-card-proyeccion" style="color:#94a3b8;">Límite: ${fechaLim.toLocaleDateString(T("locale"), { day: "numeric", month: "short", year: "numeric" })}</span>
           </div>
 
-          <div class="meta-card-acciones" style="display:flex;gap:8px;">
+          <div class="meta-card-acciones" style="display:flex;gap:8px;align-items:center;width:100%;">
             ${!completada ? `
-              <button onclick="abrirModalAbonar(${meta.id})" style="flex:1;margin:0;padding:8px 12px;font-size:12px;font-weight:800;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+              <button onclick="abrirModalAbonar(${meta.id})" style="flex:1;width:auto;min-height:38px;margin:0;padding:8px 12px;font-size:12px;font-weight:800;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
                 ${idioma === "es" ? "Abonar a la Meta" : "Add funds"}
               </button>
             ` : `
-              <button class="btn-gris" style="flex:1;margin:0;padding:8px 12px;font-size:12px;color:var(--verde);background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);">
+              <button class="btn-gris" style="flex:1;width:auto;min-height:38px;margin:0;padding:8px 12px;font-size:12px;color:var(--verde);background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.3);">
                  ¡Meta 100% Alcanzada!
               </button>
             `}
-            <button onclick="eliminarMetaAhorro(${meta.id})" class="btn-gris" style="margin:0;padding:8px 12px;font-size:12px;width:auto;border-color:rgba(239,68,68,0.3);color:#ef4444;" title="Eliminar meta">
+            <button onclick="eliminarMetaAhorro(${meta.id})" class="btn-gris card-icon-btn" style="border-color:rgba(239,68,68,0.3);color:#ef4444;" title="Eliminar meta">
               🗑️
             </button>
           </div>
         </div>`;
     });
+
+  // Micro-Ahorro por Redondeo Inteligente ("Round-Up Vault" estilo Revolut)
+  const primeraMetaActiva = metas.find(m => (Number(m.actual) || 0) < (Number(m.objetivo) || 0));
+  if (primeraMetaActiva) {
+    const mesKeyRound = `${new Date().getFullYear()}-${new Date().getMonth()}`;
+    const yaAplicadoEsteMes = localStorage.getItem(claveP("roundup_aplicado_mes")) === mesKeyRound;
+    if (!yaAplicadoEsteMes) {
+      const listaG = Array.isArray(window.gastos) ? window.gastos : [];
+      const ahoraR = new Date();
+      let totalVueltos = 0;
+      listaG.forEach(g => {
+        const f = new Date(g.fecha);
+        if (f.getMonth() === ahoraR.getMonth() && f.getFullYear() === ahoraR.getFullYear() && Number(g.monto) > 0) {
+          const escalon = Number(g.monto) >= 10000 ? 5000 : 1000;
+          const resto = Number(g.monto) % escalon;
+          if (resto > 0) totalVueltos += (escalon - resto);
+        }
+      });
+      if (totalVueltos > 0) {
+        const roundBanner = `
+          <div style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(56,189,248,0.08));border:1px solid rgba(16,185,129,0.32);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="flex:1;min-width:180px;">
+              <div style="font-size:12px;font-weight:800;color:var(--verde);">🪙 ${idioma === "es" ? "Alcancía de Redondeo Inteligente" : "Smart Round-Up Vault"}</div>
+              <div style="font-size:11px;color:var(--text2);margin-top:2px;">${idioma === "es" ? `Tus compras del mes acumulan <strong>${fmtMoneda(totalVueltos)}</strong> en "vueltos" para <strong>${primeraMetaActiva.nombre}</strong>.` : `Your monthly purchases rounded up <strong>${fmtMoneda(totalVueltos)}</strong> for <strong>${primeraMetaActiva.nombre}</strong>.`}</div>
+            </div>
+            <button type="button" onclick="aplicarRedondeoInteligenteMeta(${primeraMetaActiva.id}, ${totalVueltos})" class="btn-sm" style="margin:0;padding:7px 12px;font-size:11px;font-weight:800;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+              +${fmtMoneda(totalVueltos)}
+            </button>
+          </div>`;
+        html = roundBanner + html;
+      }
+    }
+  }
+
   cont.innerHTML = html;
 }
+
+function aplicarRedondeoInteligenteMeta(metaId, montoRedondeo) {
+  const metas = cargarMetas();
+  const m = metas.find(x => String(x.id) === String(metaId));
+  if (!m || !(montoRedondeo > 0)) return;
+  m.actual = Math.min(m.objetivo, (Number(m.actual) || 0) + Number(montoRedondeo));
+  guardarMetas(metas);
+  const mesKeyRound = `${new Date().getFullYear()}-${new Date().getMonth()}`;
+  localStorage.setItem(claveP("roundup_aplicado_mes"), mesKeyRound);
+  renderMetasAhorro();
+  if (typeof ganarXP === "function") ganarXP(30, "Redondeo Inteligente");
+  if (typeof toast === "function") {
+    toast(`🪙 +${fmtMoneda(montoRedondeo)} enviados a "${m.nombre}" por redondeo`, "success");
+  }
+}
+window.aplicarRedondeoInteligenteMeta = aplicarRedondeoInteligenteMeta;
 
 // ── ESTRATEGIAS DE LIQUIDACIÓN DE DEUDAS (BOLA DE NIEVE & AVALANCHA PRO) 
 let estrategiaDeudaActiva = localStorage.getItem("estrategiaDeuda") || "avalancha";
@@ -498,11 +551,11 @@ function renderDeudas() {
       ${totalDebo > 0 ? `
         <div class="card" style="margin-bottom:14px;padding:16px;background:linear-gradient(135deg,#0d1527,#060c18);border:1px solid rgba(59,130,246,0.3);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,0.3);">
           
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="font-size:13px;font-weight:900;color:#fff;display:flex;align-items:center;gap:6px;">
               🚀 Acelerador de Libertad Financiera
             </div>
-            <select onchange="cambiarEstrategiaDeuda(this.value)" style="font-size:11px;padding:5px 8px;margin:0;border-radius:10px;background:#131d33;color:#93c5fd;border:1px solid rgba(59,130,246,0.3);">
+            <select onchange="cambiarEstrategiaDeuda(this.value)" style="width:auto;flex:1 1 200px;max-width:100%;font-size:11.5px;padding:7px 10px;margin:0;border-radius:10px;background:#131d33;color:#93c5fd;border:1px solid rgba(59,130,246,0.3);">
               <option value="avalancha" ${estrategiaDeudaActiva === "avalancha" ? "selected" : ""}>⚡ Avalancha (Menos Interés)</option>
               <option value="nieve" ${estrategiaDeudaActiva === "nieve" ? "selected" : ""}>❄️ Bola de Nieve (Victorias Rápidas)</option>
             </select>
@@ -510,9 +563,9 @@ function renderDeudas() {
 
           <!-- SLIDER DE APORTE EXTRA (POWER PAY) -->
           <div style="margin-bottom:12px;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;font-size:11.5px;margin-bottom:6px;">
               <span style="color:#cbd5e1;">Aporte Extra Mensual (Power Pay):</span>
-              <strong id="extraPagoDeudaLabel" style="color:#38bdf8;font-size:13px;">${fmtMoneda(extraPagoDeudaMensual)}</strong>
+              <strong id="extraPagoDeudaLabel" style="color:#38bdf8;font-size:13px;white-space:nowrap;">${fmtMoneda(extraPagoDeudaMensual)}</strong>
             </div>
             <input type="range" min="0" max="500000" step="25000" value="${extraPagoDeudaMensual}" oninput="cambiarExtraPagoDeuda(this.value)" style="width:100%;margin:0;accent-color:#38bdf8;cursor:pointer;">
           </div>
@@ -579,28 +632,28 @@ function renderDeudas() {
       else venceStr = `<span style="color:#94a3b8;font-size:10.5px;"> · Vence: ${vf.toLocaleDateString(T("locale"), { day: "numeric", month: "short" })}</span>`;
     }
 
-    const prioridadBadge = (!d.pagada && esDebo && idx === 0) ? `<span style="font-size:9px;background:rgba(234,179,8,0.2);color:#facc15;padding:2px 6px;border-radius:6px;font-weight:900;border:1px solid rgba(234,179,8,0.4);">🔥 PRIORIDAD #1</span>` : "";
+    const prioridadBadge = (!d.pagada && esDebo && idx === 0) ? `<span style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:9.5px;background:rgba(234,179,8,0.18);color:#facc15;padding:2px 7px;border-radius:6px;font-weight:900;border:1px solid rgba(234,179,8,0.4);">🔥 PRIORIDAD #1</span>` : "";
 
     html += `
-      <div class="deuda-item" style="background:rgba(255,255,255,0.03);border:1px solid ${d.pagada ? 'rgba(34,197,94,0.25)' : 'rgba(255,255,255,0.07)'};border-radius:16px;padding:14px;margin-bottom:10px;${d.pagada ? 'opacity:0.55;' : ''}">
+      <div class="deuda-item" style="display:flex;flex-direction:column;align-items:stretch;gap:8px;background:rgba(255,255,255,0.03);border:1px solid ${d.pagada ? 'rgba(34,197,94,0.25)' : 'rgba(255,255,255,0.07)'};border-radius:16px;padding:14px;margin-bottom:10px;${d.pagada ? 'opacity:0.55;' : ''}">
         
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div style="width:34px;height:34px;border-radius:10px;background:${esDebo ? 'rgba(239,68,68,0.12)' : 'rgba(34,197,94,0.12)'};display:flex;align-items:center;justify-content:center;font-size:18px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;">
+          <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;">
+            <div style="width:36px;height:36px;flex-shrink:0;border-radius:10px;background:${esDebo ? 'rgba(239,68,68,0.12)' : 'rgba(34,197,94,0.12)'};display:flex;align-items:center;justify-content:center;font-size:18px;">
               ${esDebo ? '😬' : '🤝'}
             </div>
-            <div>
-              <div style="font-weight:800;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:6px;">
-                ${d.nombre} ${prioridadBadge}
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:13.5px;color:var(--text);display:flex;align-items:center;flex-wrap:wrap;gap:6px;word-break:break-word;">
+                <span>${d.nombre}</span> ${prioridadBadge}
               </div>
-              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35;word-break:break-word;">
                 ${d.desc || (esDebo ? "Préstamo / Tarjeta" : "Dinero prestado")}${d.tasaInteres ? ` · Tasa: ${d.tasaInteres}% E.M.` : ''}${venceStr}
               </div>
             </div>
           </div>
 
-          <div style="text-align:right;">
-            <div style="font-weight:900;font-size:15px;color:${esDebo ? '#ef4444' : '#22c55e'};">
+          <div style="text-align:right;flex-shrink:0;white-space:nowrap;">
+            <div class="deuda-monto" style="font-weight:900;font-size:15px;color:${esDebo ? '#ef4444' : '#22c55e'};">
               ${fmtMoneda(saldo)}
             </div>
             ${saldo < totalOriginal ? `<div style="font-size:10px;color:#64748b;">Inicial: ${fmtMoneda(totalOriginal)}</div>` : ''}
@@ -609,8 +662,8 @@ function renderDeudas() {
 
         <!-- BARRA DE PROGRESO DE PAGO -->
         ${!d.pagada && saldo < totalOriginal ? `
-          <div style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:3px;color:#cbd5e1;">
+          <div style="width:100%;">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;color:#cbd5e1;">
               <span>Progreso de liquidación:</span>
               <strong style="color:var(--verde);">${pagadoPct}%</strong>
             </div>
@@ -621,16 +674,16 @@ function renderDeudas() {
         ` : ''}
 
         <!-- ACCIONES DE DEUDA -->
-        <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;">
+        <div style="display:flex;gap:8px;align-items:center;width:100%;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);margin-top:2px;">
           ${!d.pagada ? `
-            <button onclick="abrirModalAbonarDeuda(${d.id})" class="btn-primary" style="margin:0;padding:6px 12px;font-size:11.5px;font-weight:800;border-radius:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+            <button onclick="abrirModalAbonarDeuda(${d.id})" class="btn-primary" style="flex:1;width:auto;min-height:38px;margin:0;padding:8px 12px;font-size:12px;font-weight:800;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
               Abonar
             </button>
           ` : ''}
-          <button onclick="marcarPagada(${d.id})" class="btn-gris" style="margin:0;padding:6px 10px;font-size:11px;border-radius:8px;" title="${d.pagada ? 'Reabrir deuda' : 'Marcar como 100% saldada'}">
-            ${d.pagada ? '↩️ Reabrir' : ' Liquidar'}
+          <button onclick="marcarPagada(${d.id})" class="btn-gris" style="flex:1;width:auto;min-height:38px;margin:0;padding:8px 12px;font-size:12px;font-weight:700;border-radius:10px;" title="${d.pagada ? 'Reabrir deuda' : 'Marcar como 100% saldada'}">
+            ${d.pagada ? '↩️ Reabrir' : '✓ Liquidar'}
           </button>
-          <button onclick="eliminarDeuda(${d.id})" class="btn-gris" style="margin:0;padding:6px 8px;font-size:11px;border-radius:8px;color:#ef4444;" title="Eliminar">
+          <button onclick="eliminarDeuda(${d.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar">
             🗑️
           </button>
         </div>
@@ -648,12 +701,18 @@ function cargarActivos() {
 }
 function guardarActivos(a) {
   localStorage.setItem(claveP("activos"), JSON.stringify(a));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 function cargarIngresos() {
   return JSON.parse(localStorage.getItem(claveP("ingresosFijos")) || "[]");
 }
 function guardarIngresos(i) {
   localStorage.setItem(claveP("ingresosFijos"), JSON.stringify(i));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
 }
 
 function agregarActivo() {
@@ -747,21 +806,25 @@ function renderFinanzas() {
       listActEl.innerHTML = `<div class="empty">${typeof idioma !== "undefined" && idioma === "es" ? "Sin activos registrados aún." : "No assets recorded yet."}</div>`;
     } else {
       let htmlActivos = "";
+      const icoFn = typeof window.svgIcon === "function"
+        ? window.svgIcon
+        : () => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
       // Cuentas vinculadas
       cuentas.forEach(c => {
         const mon = c.moneda || "COP";
         const montoCOP = typeof convertirACOP === "function" ? convertirACOP(c.saldo || 0, mon) : (c.saldo || 0);
+        const icoCta = c.tipo === "billetera" ? icoFn("wallet", 17) : c.tipo === "efectivo" ? icoFn("dollar", 17) : icoFn("bank", 17);
         htmlActivos += `
-          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:20px;">${c.tipo === 'billetera' ? '📱' : c.tipo === 'efectivo' ? '💵' : '🏦'}</span>
-              <div>
-                <strong style="color:#fff;font-size:13px;">${c.nombre}</strong>
-                <div style="font-size:11px;color:#94a3b8;">Cuenta vinculada (${c.tipo})</div>
+          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-sizing:border-box;min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <span style="width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.24);color:var(--verde);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${icoCta}</span>
+              <div style="flex:1;min-width:0;">
+                <strong style="color:var(--text);font-size:13px;display:block;word-break:break-word;">${c.nombre}</strong>
+                <div style="font-size:11px;color:var(--muted);">Cuenta vinculada (${c.tipo})</div>
               </div>
             </div>
-            <div style="text-align:right;">
-              <div style="font-weight:900;color:var(--verde);font-size:14px;">${fmtMoneda(montoCOP)}</div>
+            <div style="text-align:right;flex-shrink:0;white-space:nowrap;">
+              <div style="font-weight:900;color:var(--verde);font-size:14px;font-variant-numeric:tabular-nums;">${fmtMoneda(montoCOP)}</div>
               ${mon !== 'COP' ? `<div style="font-size:10px;color:#64748b;">${c.saldo} ${mon}</div>` : ''}
             </div>
           </div>
@@ -769,19 +832,19 @@ function renderFinanzas() {
       });
       // Activos manuales
       activos.forEach(a => {
-        const emoji = a.tipo === "inversion" ? "📈" : a.tipo === "efectivo" ? "💵" : a.tipo === "inmueble" ? "🏠" : a.tipo === "vehiculo" ? "🚗" : "🏦";
+        const icoAct = a.tipo === "inversion" ? icoFn("trending-up", 17) : a.tipo === "efectivo" ? icoFn("dollar", 17) : icoFn("bank", 17);
         htmlActivos += `
-          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:20px;">${emoji}</span>
-              <div>
-                <strong style="color:#fff;font-size:13px;">${a.nombre}</strong>
-                <div style="font-size:11px;color:#94a3b8;text-transform:capitalize;">${a.tipo}</div>
+          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-sizing:border-box;min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <span style="width:34px;height:34px;border-radius:10px;background:rgba(59,130,246,0.10);border:1px solid rgba(59,130,246,0.24);color:#60a5fa;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${icoAct}</span>
+              <div style="flex:1;min-width:0;">
+                <strong style="color:var(--text);font-size:13px;display:block;word-break:break-word;">${a.nombre}</strong>
+                <div style="font-size:11px;color:var(--muted);text-transform:capitalize;">${a.tipo}</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <strong style="font-weight:900;color:var(--verde);font-size:14px;">${fmtMoneda(a.monto)}</strong>
-              <button onclick="eliminarActivo(${a.id})" class="btn-gris" style="margin:0;padding:4px 8px;font-size:11px;border-radius:8px;color:#ef4444;" title="Eliminar">🗑️</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap;">
+              <strong style="font-weight:900;color:var(--verde);font-size:14px;font-variant-numeric:tabular-nums;">${fmtMoneda(a.monto)}</strong>
+              <button onclick="eliminarActivo(${a.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar" aria-label="Eliminar activo">${icoFn("trash", 15)}</button>
             </div>
           </div>
         `;
@@ -792,6 +855,9 @@ function renderFinanzas() {
 
   // 3. Renderizar Lista de Ingresos Fijos
   const listIngEl = document.getElementById("listaIngresos");
+  const icoVector = typeof window.svgIcon === "function"
+    ? window.svgIcon
+    : () => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
   if (listIngEl) {
     const ingresos = cargarIngresos();
     if (!ingresos.length) {
@@ -800,17 +866,17 @@ function renderFinanzas() {
       let htmlIng = "";
       ingresos.forEach(i => {
         htmlIng += `
-          <div class="ingreso-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:20px;">💵</span>
-              <div>
-                <strong style="color:#fff;font-size:13px;">${i.nombre}</strong>
-                <div style="font-size:11px;color:#94a3b8;text-transform:capitalize;">${i.frecuencia} (${fmtMoneda(i.mensual)}/mes)</div>
+          <div class="ingreso-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-sizing:border-box;min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <span style="width:34px;height:34px;border-radius:10px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${icoVector("dollar", 17)}</span>
+              <div style="flex:1;min-width:0;">
+                <strong style="color:var(--text);font-size:13px;display:block;word-break:break-word;">${i.nombre}</strong>
+                <div style="font-size:11px;color:var(--muted);text-transform:capitalize;">${i.frecuencia} (${fmtMoneda(i.mensual)}/mes)</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <strong style="font-weight:900;color:#38bdf8;font-size:14px;">${fmtMoneda(i.monto)}</strong>
-              <button onclick="eliminarIngreso(${i.id})" class="btn-gris" style="margin:0;padding:4px 8px;font-size:11px;border-radius:8px;color:#ef4444;" title="Eliminar">🗑️</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap;">
+              <strong style="font-weight:900;color:#38bdf8;font-size:14px;font-variant-numeric:tabular-nums;">${fmtMoneda(i.monto)}</strong>
+              <button onclick="eliminarIngreso(${i.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar" aria-label="Eliminar ingreso">${icoVector("trash", 15)}</button>
             </div>
           </div>
         `;
@@ -837,24 +903,22 @@ function renderFinanzas() {
 
   if (flujoGrid) {
     flujoGrid.innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);padding:10px;border-radius:12px;text-align:center;">
-          <div style="font-size:10px;color:#94a3b8;font-weight:700;">INGRESO MENSUAL</div>
-          <div style="font-size:15px;font-weight:900;color:#22c55e;margin-top:2px;">${fmtMoneda(ingMensual)}</div>
-        </div>
-        <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);padding:10px;border-radius:12px;text-align:center;">
-          <div style="font-size:10px;color:#94a3b8;font-weight:700;">GASTO MENSUAL</div>
-          <div style="font-size:15px;font-weight:900;color:#ef4444;margin-top:2px;">${fmtMoneda(gastosMesActual)}</div>
-        </div>
+      <div class="flujo-card flujo-card-ingreso">
+        <div class="flujo-card-label">INGRESO MENSUAL</div>
+        <div class="flujo-card-monto" style="color:#22c55e;">${fmtMoneda(ingMensual)}</div>
       </div>
-      <div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">SUPERÁVIT / FLUJO NETO</div>
-          <div style="font-size:16px;font-weight:900;color:${flujoNeto >= 0 ? '#38bdf8' : '#ef4444'};">${flujoNeto >= 0 ? '+' : ''}${fmtMoneda(flujoNeto)}</div>
+      <div class="flujo-card flujo-card-gasto">
+        <div class="flujo-card-label">GASTO MENSUAL</div>
+        <div class="flujo-card-monto" style="color:#ef4444;">${fmtMoneda(gastosMesActual)}</div>
+      </div>
+      <div class="flujo-card flujo-card-superavit">
+        <div class="flujo-superavit-col">
+          <div class="flujo-card-label">SUPERÁVIT / FLUJO NETO</div>
+          <div class="flujo-card-monto" style="color:${flujoNeto >= 0 ? '#38bdf8' : '#ef4444'};">${flujoNeto >= 0 ? '+' : ''}${fmtMoneda(flujoNeto)}</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">TASA RETENCIÓN</div>
-          <div style="font-size:16px;font-weight:900;color:${tasaRet >= 20 ? '#22c55e' : '#facc15'};">${tasaRet}%</div>
+        <div class="flujo-superavit-col flujo-superavit-right">
+          <div class="flujo-card-label">TASA RETENCIÓN</div>
+          <div class="flujo-card-monto" style="color:${tasaRet >= 20 ? '#22c55e' : '#facc15'};">${tasaRet}%</div>
         </div>
       </div>
     `;
@@ -863,9 +927,9 @@ function renderFinanzas() {
   if (flujoProy) {
     const proyAnual = flujoNeto * 12;
     flujoProy.innerHTML = `
-      <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:12px;font-size:11.5px;color:#cbd5e1;display:flex;align-items:center;gap:8px;">
-        <span>🔮</span>
-        <div>Proyección de ahorro anual al ritmo actual: <strong style="color:${proyAnual >= 0 ? '#22c55e' : '#ef4444'};font-size:12.5px;">${fmtMoneda(proyAnual)}</strong></div>
+      <div class="flujo-proyeccion-banner">
+        <span class="flujo-proyeccion-icon">${icoVector("sparkles", 16)}</span>
+        <div style="min-width:0;flex:1;">Proyección de ahorro anual al ritmo actual: <strong style="color:${proyAnual >= 0 ? '#22c55e' : '#ef4444'};font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;">${fmtMoneda(proyAnual)}</strong></div>
       </div>
     `;
   }
@@ -885,6 +949,7 @@ window.abrirModalAbonar = abrirModalAbonar;
 window.cerrarModalAbonar = cerrarModalAbonar;
 window.confirmarAbono = confirmarAbono;
 window.renderMetasAhorro = renderMetasAhorro;
+window.renderMetas = renderMetasAhorro;
 
 window.cambiarEstrategiaDeuda = cambiarEstrategiaDeuda;
 window.cambiarExtraPagoDeuda = cambiarExtraPagoDeuda;

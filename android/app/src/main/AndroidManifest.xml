@@ -34,7 +34,20 @@
         <package android:name="com.rappi.store" />
         <package android:name="com.bancofalabella.co" />
         <package android:name="com.lulobank" />
+        <package android:name="com.lulobank.mobile" />
         <package android:name="com.davivienda.mobile" />
+        <package android:name="com.davivienda.daviviendamovil" />
+        <package android:name="com.bancodebogota.bancamovil" />
+        <package android:name="com.scotiabank.colpatria" />
+        <package android:name="com.bancopopular.bancamovil" />
+        <package android:name="com.avvillas.bancamovil" />
+        <package android:name="com.bancodeoccidente.bancamovil" />
+        <package android:name="com.bancocajasocial.bancamovil" />
+        <package android:name="co.com.dale" />
+        <package android:name="com.movii.app" />
+        <package android:name="ar.com.uala" />
+        <package android:name="co.pibank.app" />
+        <package android:name="com.google.android.apps.walletnfcrel" />
         <package android:name="com.banorte.miconexion" />
         <package android:name="com.citibanamex.mobile" />
         <package android:name="com.chase.sig.android" />
@@ -53,7 +66,8 @@
     </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:requestLegacyExternalStorage="true"

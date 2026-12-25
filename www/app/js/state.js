@@ -87,12 +87,16 @@ function guardarTodoElEstado() {
 let driveDebounceTimer = null;
 function subirBackupDriveDebounced() {
   if (localStorage.getItem("driveConectado") !== "true") return;
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+    return;
+  }
   if (driveDebounceTimer) clearTimeout(driveDebounceTimer);
   driveDebounceTimer = setTimeout(() => {
     if (typeof subirBackupDrive === "function") {
-      subirBackupDrive().catch(e => console.warn("Drive debounced backup:", e));
+      subirBackupDrive(false).catch(e => console.warn("Drive debounced backup:", e));
     }
-  }, 2000);
+  }, 1500);
 }
 
 const guardar = () => {
@@ -120,11 +124,19 @@ let modoIncognito = localStorage.getItem("modoIncognito") === "true";
 function actualizarIconoIncognito() {
   let btn = document.getElementById("btnModoIncognito");
   if (!btn) return;
-  btn.innerHTML = modoIncognito
-    ? `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="#ef4444" style="width:20px;height:20px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>`
-    : `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--verde)" style="width:20px;height:20px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`;
-  btn.style.transform = "scale(0.88)";
-  setTimeout(() => { btn.style.transform = "scale(1)"; }, 150);
+  const svgHtml = modoIncognito
+    ? `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="#ef4444" style="width:17px;height:17px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>`
+    : `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--verde)" style="width:17px;height:17px;transition:transform 0.2s ease, stroke 0.2s ease;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`;
+
+  if (btn.classList.contains("header-tool-item")) {
+    const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
+    const lbl = modoIncognito
+      ? (isEn ? "Show Balances" : "Mostrar Saldos")
+      : (isEn ? "Privacy Mode" : "Modo Privacidad");
+    btn.innerHTML = `<span class="tool-item-icon">${svgHtml}</span><span class="tool-item-label">${lbl}</span>`;
+  } else {
+    btn.innerHTML = svgHtml;
+  }
 }
 
 function toggleModoIncognito() {
@@ -218,35 +230,61 @@ ${(PALETAS[paleta] && PALETAS[paleta].nombre) || 'Verde'}
 }
 
 function obGoTo(paso) {
-  if (paso >= 1) {
-    localStorage.setItem("onboardingDone", "true");
-    const ob = document.getElementById("onboarding");
-    if (ob) ob.style.display = "none";
-  } else {
-    document.querySelectorAll(".ob-step").forEach(s => s.classList.remove("activo"));
-    const obEl = document.getElementById("ob-" + paso);
-    if (obEl) obEl.classList.add("activo");
+  const stepIdx = Math.max(0, Math.min(1, Number(paso) || 0));
+  document.querySelectorAll(".ob-step").forEach(s => s.classList.remove("activo"));
+  const obEl = document.getElementById("ob-" + stepIdx);
+  if (obEl) {
+    obEl.classList.add("activo");
+    obEl.querySelectorAll(".ob-dot").forEach((d, idx) => {
+      d.classList.toggle("activo", idx === stepIdx);
+    });
   }
 }
 
-function obSelMoneda(m) {
+function obSelMoneda(m, silent) {
+  if (!m) return;
   moneda = m;
+  if (typeof obMonedaEleg !== "undefined") obMonedaEleg = m;
+  window.obMonedaEleg = m;
   localStorage.setItem("moneda", m);
-  localStorage.setItem("onboardingDone", "true");
-  const ob = document.getElementById("onboarding");
-  if (ob) ob.style.display = "none";
-  aplicarIdioma();
-  mostrar();
-  toast(T("tMonedaOk", m));
+  ["COP", "USD", "MXN"].forEach(code => {
+    const card = document.getElementById("ob-" + code.toLowerCase());
+    if (card) card.classList.toggle("sel", code === m);
+    const opt = document.getElementById("opt-" + code);
+    if (opt) opt.classList.toggle("sel", code === m);
+  });
+  let sym = document.getElementById("monedaSym");
+  if (sym && MINFO[m]) sym.innerText = MINFO[m].sym;
+  if (!silent && typeof mostrar === "function") {
+    mostrar();
+  }
 }
+
+function obSelModoEspacio(presetKey) {
+  if (!presetKey) return;
+  ["minimalista", "estandar", "pro"].forEach(k => {
+    const el = document.getElementById("ob-mode-" + k);
+    if (el) el.classList.toggle("sel", k === presetKey);
+  });
+  if (window.NovyraExtensions && typeof window.NovyraExtensions.applyPreset === "function") {
+    window.NovyraExtensions.applyPreset(presetKey, true);
+  }
+}
+window.obGoTo = obGoTo;
+window.obSelMoneda = obSelMoneda;
+window.obSelModoEspacio = obSelModoEspacio;
 
 function aplicarTema() {
   let esC = tema === "light";
   document.body.classList.toggle("light", esC);
   document.body.classList.toggle("claro", esC);
   let track = document.getElementById("temaTrack"), icono = document.getElementById("temaIcono"), label = document.getElementById("temaLabel");
-  if (track) track.classList.toggle("on", esC);
-  if (icono) icono.innerText = esC ? "☀️" : "🌙";
+  if (track) track.classList.toggle("on", !esC);
+  if (icono) {
+    icono.innerHTML = esC
+      ? (typeof window.svgIcon === "function" ? window.svgIcon("sun", 18) : "")
+      : (typeof window.svgIcon === "function" ? window.svgIcon("moon", 18) : "");
+  }
   if (label && typeof T === "function") label.innerText = esC ? T("temaClaro") : T("temaOscuro");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", esC ? "#f1f5f9" : "#020617");
@@ -298,19 +336,21 @@ function renderTasas(fallback) {
   let htmlRows = "";
   if (moneda === "COP") {
     htmlRows = `
-<div class="tasa-row"><span class="tasa-key">🇺🇸 1 USD →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
-<div class="tasa-row"><span class="tasa-key">🇲🇽 1 MXN →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>`;
+<div class="tasa-row"><span class="tasa-key">USD · 1 Dólar →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
+<div class="tasa-row"><span class="tasa-key">MXN · 1 Peso →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>`;
   } else if (moneda === "USD") {
     htmlRows = `
-<div class="tasa-row"><span class="tasa-key">🇨🇴 1 USD →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
-<div class="tasa-row"><span class="tasa-key">🇲🇽 1 USD →</span><span class="tasa-val">$${rateUsdMxn.toLocaleString("es-MX")} MXN</span></div>`;
+<div class="tasa-row"><span class="tasa-key">COP · 1 USD →</span><span class="tasa-val">$${rateUsdCop.toLocaleString("es-CO")} COP</span></div>
+<div class="tasa-row"><span class="tasa-key">MXN · 1 USD →</span><span class="tasa-val">$${rateUsdMxn.toLocaleString("es-MX")} MXN</span></div>`;
   } else if (moneda === "MXN") {
     htmlRows = `
-<div class="tasa-row"><span class="tasa-key">🇨🇴 1 MXN →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>
-<div class="tasa-row"><span class="tasa-key">🇺🇸 1 MXN →</span><span class="tasa-val">$${rateMxnUsd} USD</span></div>`;
+<div class="tasa-row"><span class="tasa-key">COP · 1 MXN →</span><span class="tasa-val">$${rateMxnCop.toLocaleString("es-CO")} COP</span></div>
+<div class="tasa-row"><span class="tasa-key">USD · 1 MXN →</span><span class="tasa-val">$${rateMxnUsd} USD</span></div>`;
   }
 
-  let note = fallback ? `<div class="tasa-nota">⚠️ ${T("tasaFallback")}</div>` : `<div class="tasa-nota">✅ ${T("tasasTitle")}</div>`;
+  let note = fallback
+    ? `<div class="tasa-nota" style="display:flex;align-items:center;gap:6px;">${typeof window.svgIcon === "function" ? window.svgIcon("alert", 13) : ""}<span>${T("tasaFallback")}</span></div>`
+    : `<div class="tasa-nota" style="display:flex;align-items:center;gap:6px;color:var(--verde);">${typeof window.svgIcon === "function" ? window.svgIcon("check", 13) : ""}<span>${T("tasasTitle")}</span></div>`;
   box.innerHTML = `<div class="tasa-row"><span class="tasa-key">${T("monedaActual")}</span><span class="tasa-val" style="color:var(--verde);font-weight:700;">${moneda}</span></div>
 ${htmlRows}
 ${note}`;
@@ -352,7 +392,8 @@ function aplicarIdioma() {
     "L-notifTitle": "notifTitle", "L-btnActivarNotif": "btnActivarNotif", "L-btnProbarNotif": "btnProbarNotif",
     "L-recuerdoTitle": "recuerdoTitle", "L-recuerdoHoraLabel": "recuerdoHoraLabel",
     "L-recuerdoHoraBtn": "recuerdoHoraBtn", "L-recuerdo24hLabel": "recuerdo24hLabel",
-    "L-peligroTitle": "peligroTitle", "L-resetBtn": "resetBtn",
+    "L-peligroTitle": "peligroTitle", "L-peligroSub": "peligroSub", "L-resetBtn": "resetBtn",
+    "L-fabricaTitle": "fabricaTitle", "L-fabricaSub": "fabricaSub", "L-fabricaBtn": "fabricaBtn",
     "L-perfilesDesc": "perfilesDesc", "L-crearPerfil": "crearPerfil",
     "L-csvTitle": "csvTitle", "L-csvImportar": "csvImportar",
     "L-tutTitle": "tutTitle", "L-tutBtn": "tutBtn", "L-verTutorial": "verTutorial",
@@ -538,6 +579,10 @@ function aplicarIdioma() {
   for (let id in M) {
     let el = document.getElementById(id);
     if (el) {
+      // Escudo estructural: jamás sobrescribir contenedores que albergan controles interactivos
+      if (typeof el.querySelector === "function" && el.querySelector("button, input, select, .settings-row-left")) {
+        continue;
+      }
       const txt = T(M[id]);
       el.innerHTML = reemplazarEmojisA3D(txt);
     }
@@ -545,7 +590,7 @@ function aplicarIdioma() {
   if (typeof lucide !== "undefined") lucide.createIcons();
 
   const bioTitleEl = document.getElementById("bioTitle");
-  if (bioTitleEl) bioTitleEl.innerHTML = `<i data-lucide="fingerprint" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px;color:#c084fc;"></i>${idioma === "es" ? "👆 Biometría (Huella / Face ID)" : "👆 Biometrics"}`;
+  if (bioTitleEl) bioTitleEl.innerHTML = `${idioma === "es" ? "Biometría (Huella / Face ID)" : "Biometrics (Fingerprint / Face ID)"}`;
   if (typeof renderConfigPin === "function") renderConfigPin();
   if (typeof renderConfigBio === "function") renderConfigBio();
 
@@ -593,7 +638,21 @@ function aplicarIdioma() {
   ["COP", "USD", "MXN"].forEach(function(c) {
     const el = document.getElementById("opt-" + c);
     if (el) el.classList.toggle("sel", moneda === c);
+    const obEl = document.getElementById("ob-" + c.toLowerCase());
+    if (obEl) obEl.classList.toggle("sel", moneda === c);
   });
+  const isEnLang = idioma === "en";
+  const obSkip0 = document.getElementById("ob-skip-top-0");
+  if (obSkip0) obSkip0.innerText = isEnLang ? "Skip" : "Omitir";
+  const obSkip1 = document.getElementById("ob-skip-top-1");
+  if (obSkip1) obSkip1.innerText = isEnLang ? "Skip" : "Omitir";
+  const obBack1 = document.getElementById("ob-back-1");
+  if (obBack1) obBack1.innerText = isEnLang ? "← Back" : "← Volver";
+  const obWsLbl = document.getElementById("ob-workspace-label");
+  if (obWsLbl) obWsLbl.innerText = isEnLang ? "INITIAL WORKSPACE PROFILE" : "MODO DE ESPACIO INICIAL";
+  const obCurrLbl = document.getElementById("ob-currency-label");
+  if (obCurrLbl) obCurrLbl.innerText = isEnLang ? "PRIMARY CURRENCY" : "MONEDA PRINCIPAL";
+  if (typeof actualizarIconoIncognito === "function") actualizarIconoIncognito();
   document.documentElement.lang = idioma;
 
   let gv = document.getElementById("grafVacio"); if (gv) gv.innerText = T("grafVacio");
@@ -640,6 +699,7 @@ function cambiarIdioma(l) {
   if (window.renderFinancialPredictor) window.renderFinancialPredictor();
   if (typeof renderNoviAI === "function") renderNoviAI();
   if (typeof renderHistorialNotifs === "function") renderHistorialNotifs();
+  if (typeof renderExtensionesHub === "function") renderExtensionesHub();
 
   toast(T("tIdiomaOk"));
 }

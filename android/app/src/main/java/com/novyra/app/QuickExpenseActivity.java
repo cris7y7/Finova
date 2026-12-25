@@ -101,6 +101,11 @@ public class QuickExpenseActivity extends AppCompatActivity {
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_quick_expense);
 
+        // Protección Anti-Tapjacking (OWASP MASVS Nivel 2)
+        if (getWindow() != null && getWindow().getDecorView() != null) {
+            getWindow().getDecorView().setFilterTouchesWhenObscured(true);
+        }
+
         // Configurar ventana flotante
         if (getWindow() != null) {
             getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);

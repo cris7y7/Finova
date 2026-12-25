@@ -57,17 +57,20 @@
       font-family: var(--font-main);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      max-width: 100%;
     }
 
     body {
       background: var(--bg);
       overflow-x: hidden;
+      max-width: 100%;
       line-height: 1.6;
     }
 
     /* ── AMBIENT GLOWS & BACKGROUND GRID ── */
     .ambient-glow-1 {
-      position: absolute;
+      position: fixed;
       top: -150px;
       left: 50%;
       transform: translateX(-50%);
@@ -80,8 +83,8 @@
     }
 
     .ambient-glow-2 {
-      position: absolute;
-      top: 1400px;
+      position: fixed;
+      top: 40%;
       right: -200px;
       width: 700px;
       height: 700px;
@@ -92,8 +95,8 @@
     }
 
     .ambient-glow-3 {
-      position: absolute;
-      top: 2600px;
+      position: fixed;
+      top: 70%;
       left: -200px;
       width: 700px;
       height: 700px;
@@ -104,7 +107,7 @@
     }
 
     .bg-grid-overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background-image: 
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -954,14 +957,68 @@
     }
 
     @media (max-width: 768px) {
+      nav {
+        width: calc(100% - 20px);
+        padding: 10px 14px;
+        border-radius: 16px;
+        gap: 8px;
+      }
+      .nav-logo-text {
+        font-size: 16px;
+        letter-spacing: 1.2px;
+      }
       .nav-links {
         display: none;
       }
+      .nav-actions {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .btn-nav-ghost {
+        padding: 7px 9px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .btn-nav-primary {
+        padding: 8px 11px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
       .hero {
-        padding: 130px 16px 60px;
+        padding: 124px 16px 56px;
       }
       .final-cta-card {
-        padding: 48px 20px;
+        padding: 44px 18px;
+      }
+      footer {
+        padding: 44px 18px 36px;
+      }
+      .footer-top {
+        gap: 28px;
+      }
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .compare-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 12px 10px;
+        font-size: 12px;
+      }
+      .calc-result-display {
+        padding: 24px 16px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .btn-nav-ghost {
+        display: none;
       }
     }
   </style>
@@ -1529,7 +1586,10 @@
 
     <div class="footer-bottom">
       <div>© 2026 NOVYRA • Creado por Cristian Gil. Todos los derechos reservados.</div>
-      <div>Hecho con 💚 para ayudarte a alcanzar la libertad financiera.</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;">
+        <a href="./app/legal.html" style="color:var(--text-muted);text-decoration:underline;">Términos y condiciones</a>
+        <a href="./app/legal.html" style="color:var(--text-muted);text-decoration:underline;">Política de privacidad</a>
+      </div>
     </div>
   </footer>
 

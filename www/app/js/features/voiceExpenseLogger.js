@@ -508,6 +508,34 @@ window.VoiceExpenseLogger = (function () {
       origen: "voice_logger"
     };
 
+    // Vincular con la cuenta espejo si se detectó medio de pago por voz
+    if (typeof cargarCuentas === "function") {
+      try {
+        const cuentas = cargarCuentas();
+        const met = (exp.medioPago || "Efectivo").toLowerCase();
+        const cMatch = cuentas.find(c => {
+          const nom = (c.nombre || "").toLowerCase();
+          return (met.includes("nequi") && nom.includes("nequi")) ||
+                 (met.includes("bancolombia") && nom.includes("bancolombia")) ||
+                 (met.includes("daviplata") && nom.includes("daviplata")) ||
+                 (met.includes("nu") && (nom === "nu" || nom.includes("nu ") || nom.includes("nubank"))) ||
+                 (met.includes("crédito") && c.tipo === "credito") ||
+                 (met.includes("efectivo") && c.tipo === "efectivo");
+        }) || cuentas.find(c => c.id === "efectivo");
+
+        if (cMatch) {
+          nuevoGasto.cuentaId = cMatch.id;
+          if (cMatch.tipo === "credito") {
+            cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + Number(nuevoGasto.monto || 0);
+          } else {
+            cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - Number(nuevoGasto.monto || 0));
+          }
+          if (typeof guardarCuentas === "function") guardarCuentas(cuentas);
+          if (typeof renderCuentas === "function") renderCuentas();
+        }
+      } catch (eCta) {}
+    }
+
     // Insertar en la lista global de gastos
     if (typeof gastos !== "undefined" && Array.isArray(gastos)) {
       gastos.unshift(nuevoGasto);

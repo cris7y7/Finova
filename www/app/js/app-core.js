@@ -63,24 +63,100 @@ window.toggleFormContainer = function(formId, btn) {
   }
 };
 
-// ── DETECCIÓN DE ENTORNO NATIVO (Ocultar Descarga APK) ──
+// ── DETECCIÓN DE PLATAFORMA WEB / PWA vs. ANDROID NATIVO ──
+function esPlataformaNativa() {
+  return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+window.esPlataformaNativa = esPlataformaNativa;
+
 function verificarPlataformaNativa() {
-  const isNative = !!(
-    window.Android ||
-    (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true
+  const esNativo = esPlataformaNativa();
+  const esPwaStandalone = !esNativo && !!(
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
+    (typeof navigator !== "undefined" && navigator.standalone === true)
   );
-  if (isNative) {
-    document.body.classList.add("is-native");
-    const btnApk = document.getElementById("btnDescargarApk");
-    if (btnApk) btnApk.style.display = "none";
+
+  if (typeof document !== "undefined" && document.body) {
+    document.body.classList.toggle("is-native", esNativo);
+    document.body.classList.toggle("is-web", !esNativo);
+    document.body.classList.toggle("is-pwa-standalone", esPwaStandalone);
   }
+
+  const btnApk = document.getElementById("btnDescargarApk");
+  if (btnApk) {
+    btnApk.classList.toggle("oculto", esNativo || esPwaStandalone);
+  }
+
+  const chkAutoNotif = document.getElementById("toggleAutoNotifBancaria");
+  if (chkAutoNotif) chkAutoNotif.disabled = !esNativo;
+
+  const rowFlag = document.getElementById("rowFlagSecureSetting");
+  if (rowFlag) rowFlag.setAttribute("aria-disabled", esNativo ? "false" : "true");
+
+  const rowRadar = document.getElementById("rowDetectorBancarioSetting");
+  if (rowRadar) rowRadar.setAttribute("aria-disabled", esNativo ? "false" : "true");
+
+  return esNativo;
 }
 window.verificarPlataformaNativa = verificarPlataformaNativa;
 
+function manejarClickRadarBancarioAjustes() {
+  const esNativo = esPlataformaNativa();
+  if (!esNativo) {
+    if (typeof toast === "function") {
+      const es = typeof idioma === "undefined" || idioma === "es";
+      toast(
+        es
+          ? "El Atrapador Bancario en 2° plano requiere permisos del sistema Android (descarga el APK)"
+          : "Background Bank Catcher requires Android system permissions (download the APK)",
+        "info"
+      );
+    }
+    return;
+  }
+  if (typeof abrirBandejaNotificacionesBancarias === "function") {
+    abrirBandejaNotificacionesBancarias();
+  }
+}
+window.manejarClickRadarBancarioAjustes = manejarClickRadarBancarioAjustes;
+
+function registrarServiceWorkerPWA() {
+  if (esPlataformaNativa()) return;
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+  const proto = (typeof location !== "undefined" && location.protocol) || "";
+  const host = (typeof location !== "undefined" && location.hostname) || "";
+  const contextoSeguro = proto === "https:" || host === "localhost" || host === "127.0.0.1";
+  if (!contextoSeguro) return;
+
+  navigator.serviceWorker
+    .register("./sw.js?v=4.4", { scope: "./" })
+    .then((reg) => {
+      if (reg && typeof reg.update === "function") {
+        reg.update().catch(() => {});
+      }
+    })
+    .catch((err) => {
+      console.warn("Registro SW PWA omitido:", err && err.message ? err.message : err);
+    });
+}
+window.registrarServiceWorkerPWA = registrarServiceWorkerPWA;
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      verificarPlataformaNativa();
+      registrarServiceWorkerPWA();
+    });
+  } else {
+    verificarPlataformaNativa();
+    registrarServiceWorkerPWA();
+  }
+}
+
 async function irA(sec) {
+  if (sec === "presupuesto") sec = "pres";
   try { sessionStorage.setItem("novyra_seccion_activa", sec); } catch(e){}
+  if (document.body) document.body.setAttribute("data-seccion-activa", sec);
   cerrarDrawer();
   window.toggleHeaderTools?.(false);
   document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
@@ -94,13 +170,17 @@ async function irA(sec) {
   if (sec === "trends") { renderTendencias(); rellenarGrafMes(); actualizarGrafica(); actualizarGrafica6(); }
   if (sec === "cal") { generarCalendario(); renderRecMes(); }
   if (sec === "historial") { rellenarFiltros(); mostrar(); }
+  if (sec === "pres") { renderPresupuesto(); renderRec(); }
   if (sec === "config") { 
     renderTasas(false); 
     actualizarEstadoNotif(); 
     actualizarEstadoRecuerdos(); 
+    actualizarEstadoResumenSemanal();
     actualizarEstadoToggleAutoNotif(); 
     if (typeof renderConfigPin === "function") renderConfigPin(); 
     if (typeof renderConfigBio === "function") renderConfigBio(); 
+    if (typeof renderConfigFlagSecure === "function") renderConfigFlagSecure(); 
+    if (typeof verificarPlataformaNativa === "function") verificarPlataformaNativa();
     if (typeof renderDriveEstado === "function") renderDriveEstado(); 
     if (typeof inicializarDrive === "function") inicializarDrive().catch(e => console.warn(e)); 
   }
@@ -121,6 +201,10 @@ async function irA(sec) {
   if (sec === "compartido" && typeof renderGastosCompartidos === "function") renderGastosCompartidos();
   if (sec === "patrimonio" && typeof renderPatrimonioNeto === "function") renderPatrimonioNeto();
   if (sec === "suscripciones" && typeof renderRadarSuscripciones === "function") renderRadarSuscripciones();
+  if (sec === "extensiones" && typeof renderExtensionesHub === "function") renderExtensionesHub();
+  if (window.NovyraExtensions && typeof window.NovyraExtensions.applyDOMVisibility === "function") {
+    window.NovyraExtensions.applyDOMVisibility();
+  }
 }
 
 function toggleDrawer() {
@@ -289,9 +373,72 @@ function agregarCategoria() {
   if (categorias.includes(n)) return toast(T("tCatExiste"), "warn");
   categorias.push(n);
   localStorage.setItem(claveP("categorias"), JSON.stringify(categorias));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("nuevaCat").value = "";
   cargarCategorias(); rellenarFiltros(); toast(T("tCatOk"));
 }
+
+function calcularMetricasSafeToSpendYRunway() {
+  const hoy = new Date();
+  const diaActual = Math.max(1, hoy.getDate());
+  const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
+  const diasRestantes = Math.max(1, ultimoDia - diaActual + 1);
+
+  const tMes = (Array.isArray(gastos) ? gastos : []).reduce((s, g) => {
+    const f = parseFechaLocal(g.fecha);
+    return (f.getMonth() === mesHoy() && f.getFullYear() === anioHoy()) ? s + (Number(g.monto) || 0) : s;
+  }, 0);
+
+  let ingMensual = (typeof meta !== "undefined" && meta && Number(meta.ingreso) > 0)
+    ? Number(meta.ingreso)
+    : parseFloat(localStorage.getItem("ingresoMensual") || "0");
+  if (ingMensual <= 0 && typeof cargarIngresos === "function") {
+    try {
+      ingMensual = cargarIngresos().reduce((s, i) => s + (Number(i.mensual) || 0), 0);
+    } catch (e) {}
+  }
+  const metaAhorro = (typeof meta !== "undefined" && meta && Number(meta.ahorro) > 0) ? Number(meta.ahorro) : 0;
+
+  // Descontar suscripciones aún pendientes este mes (estilo Rocket Money Safe-to-Spend)
+  let subsPendientes = 0;
+  if (typeof SubscriptionsRadar !== "undefined" && typeof SubscriptionsRadar.cargarSuscripciones === "function") {
+    try {
+      SubscriptionsRadar.cargarSuscripciones().forEach(s => {
+        if (s && s.estado === "activa" && Number(s.diaCobro) > diaActual) {
+          subsPendientes += Number(s.monto) || 0;
+        }
+      });
+    } catch (e) {}
+  }
+
+  // Liquidez disponible consolidada para calcular Age of Money / Días de Autonomía (estilo YNAB)
+  let liquidez = 0;
+  if (typeof cargarCuentas === "function") {
+    try {
+      liquidez = cargarCuentas()
+        .filter(c => c.tipo !== "credito")
+        .reduce((a, c) => a + Math.max(0, Number(c.saldo) || 0), 0);
+    } catch (e) {}
+  }
+  if (liquidez <= 0 && ingMensual > 0) {
+    liquidez = Math.max(0, ingMensual - tMes);
+  }
+
+  const burnDiario = tMes > 0 ? (tMes / diaActual) : 0;
+  const diasAutonomia = burnDiario > 0 && liquidez > 0 ? Math.min(365, Math.round(liquidez / burnDiario)) : null;
+
+  const limDiarioManual = parseFloat(localStorage.getItem("limiteDiario") || "0");
+  let margenSeguroHoy = null;
+  if (ingMensual > 0) {
+    const bolsaLibreRestante = Math.max(0, ingMensual - metaAhorro - tMes - subsPendientes);
+    margenSeguroHoy = Math.round(bolsaLibreRestante / diasRestantes);
+  } else if (limDiarioManual > 0) {
+    margenSeguroHoy = Math.max(0, Math.round(limDiarioManual - totalHoyGastos()));
+  }
+
+  return { margenSeguroHoy, diasAutonomia, subsPendientes, burnDiario };
+}
+window.calcularMetricasSafeToSpendYRunway = calcularMetricasSafeToSpendYRunway;
 
 function renderNoviAiNudge() {
   const card = document.getElementById("noviAiNudgeCard");
@@ -306,11 +453,22 @@ function renderNoviAiNudge() {
   const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
   const mHoy = totalHoyGastos();
   const lim = parseFloat(localStorage.getItem("limiteDiario") || "0");
-  const ingr = parseFloat(localStorage.getItem("ingresoMensual") || "0");
+  const ingr = (typeof meta !== "undefined" && meta && Number(meta.ingreso) > 0)
+    ? Number(meta.ingreso)
+    : parseFloat(localStorage.getItem("ingresoMensual") || "0");
   const tMes = gastos.reduce((s, g) => {
     const f = parseFechaLocal(g.fecha);
     return (f.getMonth() === mesHoy() && f.getFullYear() === anioHoy()) ? s + g.monto : s;
   }, 0);
+
+  const pulse = calcularMetricasSafeToSpendYRunway();
+  let pillsPulseHtml = "";
+  if (pulse.margenSeguroHoy !== null || pulse.diasAutonomia !== null) {
+    pillsPulseHtml = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+      ${pulse.margenSeguroHoy !== null ? `<span style="font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);color:var(--verde);">${isEn ? "Safe today:" : "Seguro hoy:"} ${fmtMoneda(pulse.margenSeguroHoy)}</span>` : ""}
+      ${pulse.diasAutonomia !== null ? `<span style="font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;">${isEn ? "Runway:" : "Autonomía:"} ${pulse.diasAutonomia}d</span>` : ""}
+    </div>`;
+  }
 
   let badge = isEn ? "NOVI AI Financial Insights" : "Consejos de NOVI AI";
   let mensaje = "";
@@ -340,9 +498,10 @@ function renderNoviAiNudge() {
     });
     let topCat = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a])[0];
     if (topCat && catMap[topCat] > 0) {
-      mensaje = isEn
+      mensaje = (pillsPulseHtml || "") + (isEn
         ? `Your highest spending this month is in <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). Want to simulate if a new purchase fits your budget?`
-        : `Tu mayor consumo este mes es en <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). ¿Quieres simular si te conviene una nueva compra?`;
+        : `Tu mayor consumo este mes es en <strong>${traducirCat(topCat)}</strong> (${fmtMoneda(catMap[topCat])}). ¿Quieres simular si te conviene una nueva compra?`);
+      pillsPulseHtml = "";
     } else {
       mensaje = isEn
         ? `Great financial pace! You have <strong>${calcularRacha()} consecutive days</strong> recording your expenses.`
@@ -361,10 +520,13 @@ function renderNoviAiNudge() {
     </div>
     <div class="novi-nudge-body">${mensaje}</div>
     <div class="novi-nudge-actions">
-      <button class="novi-btn-action" onclick="abrirSimuladorCompra()">${isEn ? "Purchase Simulator" : "Simulador de Compra"}</button>
-      <button class="novi-btn-action" onclick="irA('ia')" style="background:rgba(255,255,255,0.05);color:var(--text2);">💬 ${isEn ? "NOVI AI Advisor" : "Asesor NOVI AI"}</button>
+      <button class="novi-btn-action" data-extension="ext_simulator" onclick="abrirSimuladorCompra()">${isEn ? "Purchase Simulator" : "Simulador de Compra"}</button>
+      <button class="novi-btn-action" onclick="irA('ia')" style="background:rgba(255,255,255,0.05);color:var(--text2);">${isEn ? "NOVI AI Advisor" : "Asesor NOVI AI"}</button>
     </div>
   `;
+  if (window.NovyraExtensions && typeof window.NovyraExtensions.applyDOMVisibility === "function") {
+    window.NovyraExtensions.applyDOMVisibility();
+  }
 }
 
 function cerrarNudgeCard() {
@@ -373,6 +535,9 @@ function cerrarNudgeCard() {
 }
 
 function abrirSimuladorCompra() {
+  if (typeof window.activarExtensionAutomaticamente === "function") {
+    window.activarExtensionAutomaticamente("ext_simulator");
+  }
   const modal = document.getElementById("modalSimuladorCompra");
   if (!modal) return;
   modal.style.display = "flex";
@@ -491,13 +656,13 @@ function evaluarSimulacionCompra() {
   }
 
   const diarioInfoHtml = `
-    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
-      <div style="font-weight:800;color:#e2e8f0;margin-bottom:4px;">Impacto en tu Presupuesto Diario (${diasRestantes} días restantes):</div>
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:10px;font-size:11.5px;text-align:left;">
+      <div style="font-weight:800;color:var(--text);margin-bottom:4px;">Impacto en tu Presupuesto Diario (${diasRestantes} días restantes):</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
-        <span style="color:#94a3b8;">Disponible por día:</span>
-        <span><strong style="color:#94a3b8;">${fmtMoneda(diarioAntes)}/día</strong> ➔ <strong style="color:${diarioDespues < 15000 ? '#ef4444' : '#22c55e'};">${fmtMoneda(diarioDespues)}/día</strong></span>
+        <span style="color:var(--muted);">Disponible por día:</span>
+        <span><strong style="color:var(--muted);">${fmtMoneda(diarioAntes)}/día</strong> ➔ <strong style="color:${diarioDespues < 15000 ? '#ef4444' : '#22c55e'};">${fmtMoneda(diarioDespues)}/día</strong></span>
       </div>
-      <div style="font-size:10.5px;color:#facc15;margin-top:3px;">
+      <div style="font-size:10.5px;color:#d97706;font-weight:600;margin-top:3px;">
         Reduce tu margen de gasto seguro en <strong>-${fmtMoneda(impactoDiario)}/día</strong> de aquí a fin de mes.
       </div>
     </div>
@@ -686,14 +851,31 @@ async function agregarGasto() {
   if (!monto || monto <= 0) return toast(T("tMontoMal"), "warn");
   let cop = toCOP(monto);
 
-  // Descontar saldo de la cuenta si es de débito/efectivo
+  // Actualizar saldo de la cuenta (restaurando saldo anterior si se está editando)
   if (typeof cargarCuentas === "function") {
     const cuentas = cargarCuentas();
-    const cMatch = cuentas.find(c => c.id === cuentaId);
-    if (cMatch && cMatch.tipo !== "credito") {
-      cMatch.saldo = Math.max(0, (cMatch.saldo || 0) - cop);
-      guardarCuentas(cuentas);
+    if (editandoId) {
+      let gOld = gastos.find(x => x.id === editandoId);
+      if (gOld && gOld.cuentaId) {
+        const cOld = cuentas.find(c => c.id === gOld.cuentaId);
+        if (cOld) {
+          if (cOld.tipo === "credito") {
+            cOld.deudaActual = Math.max(0, (Number(cOld.deudaActual) || 0) - (Number(gOld.monto) || 0));
+          } else {
+            cOld.saldo = (Number(cOld.saldo) || 0) + (Number(gOld.monto) || 0);
+          }
+        }
+      }
     }
+    const cMatch = cuentas.find(c => c.id === cuentaId);
+    if (cMatch) {
+      if (cMatch.tipo === "credito") {
+        cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + cop;
+      } else {
+        cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - cop);
+      }
+    }
+    guardarCuentas(cuentas);
   }
 
   if (editandoId) {
@@ -739,10 +921,6 @@ async function agregarGasto() {
   limpiarFormularioFoto();
   programarNotificacionesInteligentes().catch(e => console.warn("Notif:", e));
   cerrarBottomSheetGasto();
-
-  if (localStorage.getItem("driveConectado") === "true" && driveAccessToken && !driveSubiendoAhora) {
-    subirBackupDrive().catch(e => console.warn("Drive backup:", e));
-  }
 }
 
 // ── BANNER NOTIFICACIÓN BANCARIA (PRODUCTION GRADE) ─────────────
@@ -1004,6 +1182,19 @@ let undoTimer = null;
 
 function eliminarGasto(id) {
   gastoEliminadoTemp = gastos.find(g => String(g.id) === String(id));
+  if (gastoEliminadoTemp && gastoEliminadoTemp.cuentaId && typeof cargarCuentas === "function") {
+    const cuentas = cargarCuentas();
+    const cMatch = cuentas.find(c => c.id === gastoEliminadoTemp.cuentaId);
+    if (cMatch) {
+      if (cMatch.tipo === "credito") {
+        cMatch.deudaActual = Math.max(0, (Number(cMatch.deudaActual) || 0) - (Number(gastoEliminadoTemp.monto) || 0));
+      } else {
+        cMatch.saldo = (Number(cMatch.saldo) || 0) + (Number(gastoEliminadoTemp.monto) || 0);
+      }
+      guardarCuentas(cuentas);
+      if (typeof renderCuentas === "function") renderCuentas();
+    }
+  }
   gastos = gastos.filter(g => String(g.id) !== String(id));
   guardar();
   mostrar();
@@ -1017,6 +1208,19 @@ function eliminarGasto(id) {
 
 function deshacerEliminar() {
   if (!gastoEliminadoTemp) return;
+  if (gastoEliminadoTemp.cuentaId && typeof cargarCuentas === "function") {
+    const cuentas = cargarCuentas();
+    const cMatch = cuentas.find(c => c.id === gastoEliminadoTemp.cuentaId);
+    if (cMatch) {
+      if (cMatch.tipo === "credito") {
+        cMatch.deudaActual = (Number(cMatch.deudaActual) || 0) + (Number(gastoEliminadoTemp.monto) || 0);
+      } else {
+        cMatch.saldo = Math.max(0, (Number(cMatch.saldo) || 0) - (Number(gastoEliminadoTemp.monto) || 0));
+      }
+      guardarCuentas(cuentas);
+      if (typeof renderCuentas === "function") renderCuentas();
+    }
+  }
   gastos.push(gastoEliminadoTemp);
   gastos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
   gastoEliminadoTemp = null;
@@ -1064,6 +1268,11 @@ function editarGasto(id) {
   if (btnG) btnG.innerText = T("guardarCambios");
   toast(T("tEditando"));
   abrirBottomSheetGasto();
+  const cSel = document.getElementById("gastoCuenta");
+  if (cSel && g.cuentaId) cSel.value = g.cuentaId;
+  const cuoSel = document.getElementById("gastoCuotas");
+  if (cuoSel) cuoSel.value = String(g.cuotas || 1);
+  if (typeof alCambiarCuentaGasto === "function") alCambiarCuentaGasto();
   if (g.foto) {
     fotoTempBase64 = g.foto;
     mostrarPreviewFoto(g.foto);
@@ -1091,11 +1300,11 @@ function abrirOpcionesGasto(id) {
   const fFmt = new Date(g.fecha).toLocaleDateString(typeof T === "function" ? T("locale") : "es-CO", { day: "2-digit", month: "short", year: "numeric" });
 
   modal.innerHTML = `
-    <div class="modal-card card" style="max-width:430px;width:100%;background:#0d1322;border-radius:26px 26px 20px 20px;padding:20px 20px 24px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 -12px 40px rgba(0,0,0,0.7);animation:slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+    <div class="modal-card card" style="max-width:430px;width:100%;background:var(--card);border-radius:26px 26px 20px 20px;padding:20px 20px 24px;border:1px solid var(--border2);box-shadow:0 -12px 40px rgba(0,0,0,0.45);animation:slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
       <!-- Grab Bar -->
-      <div style="width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);margin:0 auto 16px;"></div>
+      <div style="width:36px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 16px;"></div>
 
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">
         <div style="flex:1;min-width:0;">
           <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">${g.categoria} • ${fFmt}</div>
           <h3 style="margin:4px 0 0;font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.nota || g.categoria}</h3>
@@ -1110,7 +1319,7 @@ function abrirOpcionesGasto(id) {
         </button>
 
         ${g.foto ? `
-          <button onclick="cerrarOpcionesGasto(); verFotoCompleta('${g.foto}')" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:700;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <button onclick="cerrarOpcionesGasto(); verFotoCompleta('${g.foto}')" class="btn-gris" style="width:100%;margin:0;padding:13px;font-size:14px;font-weight:700;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
             <i data-lucide="image" style="width:17px;height:17px;"></i>
             <span>Ver Recibo / Factura</span>
           </button>
@@ -1149,6 +1358,7 @@ function guardarLimiteDiario() {
   let val = parseFloat(document.getElementById("inputLimiteDiario").value);
   if (!val || val <= 0) return toast(T("tLimMal"), "warn");
   localStorage.setItem("limiteDiario", String(toCOP(val)));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   toast(T("limiteDiarioOk", fmtMoneda(toCOP(val))));
   renderLimiteDiario();
   sincronizarWidget();
@@ -1248,6 +1458,47 @@ function rellenarFiltros() {
   }
 }
 
+let filtroRapidoHistorial = "todos"; // "todos" | "hoy" | "recurrentes" | "recibo" | "duplicados"
+let alertaDuplicadosOcultaSesion = false;
+
+function detectarIdsPosiblesDuplicados(listaGastos) {
+  const ids = new Set();
+  const arr = Array.isArray(listaGastos) ? listaGastos : [];
+  for (let i = 0; i < arr.length; i++) {
+    const a = arr[i];
+    if (!a || a.esRecurrente || !(Number(a.monto) > 0)) continue;
+    const tA = parseFechaLocal(a.fecha).getTime();
+    const nA = String(a.nota || a.categoria || "").trim().toLowerCase().slice(0, 18);
+    for (let j = i + 1; j < arr.length; j++) {
+      const b = arr[j];
+      if (!b || b.esRecurrente || Number(a.monto) !== Number(b.monto)) continue;
+      const tB = parseFechaLocal(b.fecha).getTime();
+      if (Math.abs(tA - tB) <= 24 * 60 * 60 * 1000) {
+        const nB = String(b.nota || b.categoria || "").trim().toLowerCase().slice(0, 18);
+        if (a.categoria === b.categoria || (nA && nA === nB)) {
+          ids.add(String(a.id));
+          ids.add(String(b.id));
+        }
+      }
+    }
+  }
+  return ids;
+}
+window.detectarIdsPosiblesDuplicados = detectarIdsPosiblesDuplicados;
+
+function setFiltroRapidoHistorial(modo) {
+  filtroRapidoHistorial = modo || "todos";
+  mostrar();
+}
+window.setFiltroRapidoHistorial = setFiltroRapidoHistorial;
+
+function descartarAlertaDuplicadosHistorial() {
+  alertaDuplicadosOcultaSesion = true;
+  if (filtroRapidoHistorial === "duplicados") filtroRapidoHistorial = "todos";
+  mostrar();
+}
+window.descartarAlertaDuplicadosHistorial = descartarAlertaDuplicadosHistorial;
+
 function mostrar() {
   let hoyStr = new Date().toDateString(), tD = 0, tM = 0, cD = 0, cM = 0;
   gastos.forEach(g => {
@@ -1264,12 +1515,18 @@ function mostrar() {
   let fm = document.getElementById("filtroMes")?.value || "";
   let fc = document.getElementById("filtroCat")?.value || "";
   let busq = (document.getElementById("buscarInput")?.value || "").toLowerCase().trim();
+  const idsDuplicados = detectarIdsPosiblesDuplicados(gastos);
+  const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
 
   let filtrados = gastos.filter(g => {
     let f = parseFechaLocal(g.fecha);
     let mk = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}`;
     if (fm && mk !== fm) return false;
     if (fc && g.categoria !== fc) return false;
+    if (filtroRapidoHistorial === "hoy" && f.toDateString() !== hoyStr) return false;
+    if (filtroRapidoHistorial === "recurrentes" && !g.esRecurrente) return false;
+    if (filtroRapidoHistorial === "recibo" && !(g.foto || g.fotoRecibo)) return false;
+    if (filtroRapidoHistorial === "duplicados" && !idsDuplicados.has(String(g.id))) return false;
     if (busq) {
       const interp = interpretarBusquedaNatural(busq);
       if (interp) {
@@ -1289,8 +1546,35 @@ function mostrar() {
   else if (ordenHistorial === "cat") filtrados.sort((a, b) => a.categoria.localeCompare(b.categoria));
   else filtrados.sort((a, b) => parseFechaLocal(b.fecha) - parseFechaLocal(a.fecha));
 
-  let html = "";
-  if (!filtrados.length) { html = `<div class="empty">${T("sinGastos")}</div>`; }
+  const chips = [
+    { id: "todos", lbl: isEn ? "All" : "Todos" },
+    { id: "hoy", lbl: isEn ? "Today" : "Hoy" },
+    { id: "recibo", lbl: isEn ? "With Receipt" : "Con Recibo" },
+    { id: "recurrentes", lbl: isEn ? "Recurring" : "Recurrentes" }
+  ];
+  if (idsDuplicados.size > 0) {
+    chips.push({ id: "duplicados", lbl: `${isEn ? "Duplicates" : "Duplicados"} (${idsDuplicados.size})` });
+  }
+
+  let smartHeaderHtml = `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none;">
+    ${chips.map(ch => {
+      const sel = filtroRapidoHistorial === ch.id;
+      return `<button type="button" class="btn-sm ${sel ? "" : "btn-gris"}" onclick="setFiltroRapidoHistorial('${ch.id}')" style="width:auto !important;margin:0;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;${sel ? "background:rgba(16,185,129,0.18);color:var(--verde);border:1px solid rgba(16,185,129,0.45);" : ""}">${ch.lbl}</button>`;
+    }).join("")}
+  </div>`;
+
+  if (idsDuplicados.size >= 2 && !alertaDuplicadosOcultaSesion && filtroRapidoHistorial !== "duplicados") {
+    smartHeaderHtml += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.32);font-size:11.5px;color:#fcd34d;">
+      <span style="flex:1;min-width:0;">⚠️ ${isEn ? `Detected <strong>${idsDuplicados.size}</strong> possible duplicate charges (<24h).` : `Detectamos <strong>${idsDuplicados.size}</strong> posibles cobros duplicados (<24h).`}</span>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn-sm btn-gris" onclick="setFiltroRapidoHistorial('duplicados')" style="padding:4px 9px;font-size:10.5px;margin:0;color:#fde047;border-color:rgba(245,158,11,0.4);">${isEn ? "Review" : "Revisar"}</button>
+        <button type="button" class="btn-sm btn-gris" onclick="descartarAlertaDuplicadosHistorial()" style="padding:4px 7px;font-size:10.5px;margin:0;">✕</button>
+      </div>
+    </div>`;
+  }
+
+  let html = smartHeaderHtml;
+  if (!filtrados.length) { html += `<div class="empty">${T("sinGastos")}</div>`; }
   else if (ordenHistorial === "fecha") {
     let grupos = {};
     filtrados.forEach(g => {
@@ -1323,6 +1607,16 @@ function gastoHTML(g) {
   const nn = notaTexto ? `<div class="gasto-nota"><i data-lucide="message-square" style="width:11px;height:11px;vertical-align:-1px;margin-right:3px;"></i>${notaTexto}</div>` : "";
   const rec = g.esRecurrente ? `<span class="gasto-badge-rec"><i data-lucide="repeat" style="width:9px;height:9px;"></i></span>` : "";
 
+  let cuentaBadge = "";
+  if (g.cuentaId && typeof cargarCuentas === "function") {
+    try {
+      const cObj = cargarCuentas().find(c => String(c.id) === String(g.cuentaId));
+      if (cObj && cObj.nombre) {
+        cuentaBadge = `<span style="font-size:9.5px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--muted);font-weight:600;">${cObj.nombre}</span>`;
+      }
+    } catch (e) {}
+  }
+
   return `
 <div class="gasto-item" id="gasto-${g.id}"
   data-id="${g.id}"
@@ -1341,9 +1635,9 @@ function gastoHTML(g) {
     <div class="gasto-left">
       <div class="gasto-cat-icon">${g.categoria.charAt(0).toUpperCase()}</div>
       <div class="gasto-info">
-        <div class="gasto-cat-row">
+        <div class="gasto-cat-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
           <span class="gasto-cat-name">${g.categoria}</span>
-          ${rec}${ee}
+          ${rec}${ee}${cuentaBadge}
         </div>
         ${nn}
       </div>
@@ -1602,9 +1896,14 @@ function guardarPresupuesto() {
   if (!val || val <= 0) return toast(T("tLimMal"), "warn");
   presupuesto[cat] = toCOP(val);
   localStorage.setItem(claveP("presupuesto"), JSON.stringify(presupuesto));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("presVal").value = ""; toast(T("tLimOk", cat)); mostrar();
 }
 function renderPresupuesto() {
+  if (typeof renderPresupuestoAvanzado === "function") {
+    renderPresupuestoAvanzado();
+    return;
+  }
   let cont = document.getElementById("listaPres"); if (!cont) return;
   let pc = porCatMes(), tiene = false, html = "";
   categorias.forEach(cat => {
@@ -1634,6 +1933,7 @@ function guardarMeta() {
   if (!ing || !aho) return toast(T("tMetaMal"), "warn");
   meta = { ahorro: toCOP(aho), ingreso: toCOP(ing) };
   localStorage.setItem(claveP("meta"), JSON.stringify(meta));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("inputIngreso").value = ""; document.getElementById("inputMeta").value = "";
   toast(T("tMetaOk")); mostrar();
 }
@@ -1684,12 +1984,14 @@ function agregarRecurrente() {
   if (!n || !m || m <= 0) return toast(T("tRecMal"), "warn");
   recurrentes.push({ id: Date.now(), nombre: n, monto: toCOP(m), categoria: cat });
   localStorage.setItem(claveP("recurrentes"), JSON.stringify(recurrentes));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   document.getElementById("recNombre").value = ""; document.getElementById("recMonto").value = "";
   renderRec(); toast(T("tRecOk"));
 }
 function eliminarRec(id) {
   recurrentes = recurrentes.filter(r => r.id !== id);
   localStorage.setItem(claveP("recurrentes"), JSON.stringify(recurrentes));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   renderRec(); toast(T("tRecElim"));
 }
 function renderRec() {
@@ -1730,7 +2032,7 @@ async function exportarBackup() {
   const todosLosDatos = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime")) {
+    if (k && !k.startsWith("driveAccessToken") && !k.startsWith("driveTokenTime") && !k.startsWith("driveUser") && k !== "driveRefreshToken" && k !== "bioCachedPin") {
       todosLosDatos[k] = localStorage.getItem(k);
     }
   }
@@ -2253,6 +2555,7 @@ async function guardarRecordatorioDia() {
   let id = Date.now();
   recordatoriosCal[clave].push({ id, titulo, hora, tipo });
   localStorage.setItem(claveP("recordatoriosCal"), JSON.stringify(recordatoriosCal));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   await programarRecordatorioDia(año, mes, dia, hora, titulo, id);
   renderRecDia(clave); generarCalendario(); renderRecMes();
   document.getElementById("recDiaTitulo").value = "";
@@ -2275,6 +2578,7 @@ function eliminarRecDia(clave, id) {
   recordatoriosCal[clave] = recordatoriosCal[clave].filter(r => r.id !== id);
   if (!recordatoriosCal[clave].length) delete recordatoriosCal[clave];
   localStorage.setItem(claveP("recordatoriosCal"), JSON.stringify(recordatoriosCal));
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   renderRecDia(clave); generarCalendario(); renderRecMes(); toast(T("recElimOk"));
 }
 
@@ -2493,7 +2797,29 @@ function actualizarEstadoResumenSemanal() {
   const activo = localStorage.getItem("resumenSemanal") === "true";
   document.getElementById("opt-resumen-on")?.classList.toggle("sel", activo);
   document.getElementById("opt-resumen-off")?.classList.toggle("sel", !activo);
+  const dot = document.getElementById("resumenSemanalDot");
+  const txt = document.getElementById("resumenSemanalEstado");
+  if (dot) dot.className = activo ? "notif-dot verde" : "notif-dot gris";
+  if (txt) txt.innerText = activo
+    ? (idioma === "es" ? "Resumen dominical activo (8:00 PM)" : "Weekly summary active (Sun 8:00 PM)")
+    : (idioma === "es" ? "Resumen semanal desactivado" : "Weekly summary disabled");
 }
+
+async function toggleResumenSemanal(activo) {
+  localStorage.setItem("resumenSemanal", activo ? "true" : "false");
+  actualizarEstadoResumenSemanal();
+  if (activo) {
+    await programarResumenSemanal();
+    toast(idioma === "es" ? "Resumen semanal activado" : "Weekly summary enabled", "success");
+  } else {
+    await cancelarNotif(9005);
+    toast(idioma === "es" ? "Resumen semanal desactivado" : "Weekly summary disabled", "info");
+  }
+}
+window.toggleResumenSemanal = toggleResumenSemanal;
+window.eliminarFotoTemp = function() {
+  if (typeof limpiarFormularioFoto === "function") limpiarFormularioFoto();
+};
 
 async function programarResumenSemanal() {
   if (localStorage.getItem("resumenSemanal") !== "true" || localStorage.getItem("notifPermiso") !== "granted") return;
@@ -2587,23 +2913,55 @@ function cerrarTutorial() {
   actualizarVisibilidadTutorial();
 }
 
+function irAPasoTutorial(idx) {
+  let pasos = T("tut");
+  if (!Array.isArray(pasos) || idx < 0 || idx >= pasos.length) return;
+  tutorialPaso = idx;
+  renderTutorialPaso();
+}
+window.irAPasoTutorial = irAPasoTutorial;
+
 function renderTutorialPaso() {
   let pasos = T("tut"), total = pasos.length, paso = pasos[tutorialPaso];
   let badgeEl = document.getElementById("tutStepBadge");
-  if (badgeEl) badgeEl.innerText = `${idioma === "es" ? "Paso" : "Step"} ${tutorialPaso + 1} ${idioma === "es" ? "de" : "of"} ${total}`;
+  if (badgeEl) badgeEl.innerText = `${idioma === "es" ? "PASO" : "STEP"} ${tutorialPaso + 1} / ${total}`;
   let progEl = document.getElementById("tutProgreso");
   if (progEl) progEl.style.width = `${((tutorialPaso + 1) / total) * 100}%`;
   let dots = document.getElementById("tutDots");
   if (dots) {
     dots.innerHTML = "";
-    for (let i = 0; i < total; i++) dots.innerHTML += `<div class="tut-dot ${i === tutorialPaso ? "activo" : ""}"></div>`;
+    for (let i = 0; i < total; i++) {
+      dots.innerHTML += `<button type="button" class="tut-dot ${i === tutorialPaso ? "activo" : ""}" onclick="irAPasoTutorial(${i})" aria-label="Paso ${i + 1}"></button>`;
+    }
   }
+  const cleanTitulo = String(paso.titulo || "").replace(/^\d+\.\s*/, "");
   let contEl = document.getElementById("tutContenido");
-  if (contEl) contEl.innerHTML = `<div class="tut-icon">${reemplazarEmojisA3D(paso.icon, 36)}</div><div class="tut-titulo">${reemplazarEmojisA3D(paso.titulo)}</div><div class="tut-desc">${reemplazarEmojisA3D(paso.desc)}</div>`;
+  if (contEl) {
+    contEl.innerHTML = `
+      <div class="tut-slide-body">
+        <div class="tut-icon-showcase">
+          ${render3DEmoji(paso.icon, 30)}
+        </div>
+        <div class="tut-titulo">${reemplazarEmojisA3D(cleanTitulo)}</div>
+        <div class="tut-desc">${reemplazarEmojisA3D(paso.desc)}</div>
+      </div>
+    `;
+  }
   if (typeof lucide !== "undefined") lucide.createIcons();
-  let ant = document.getElementById("tutBtnAnt"); if (ant) ant.style.display = tutorialPaso > 0 ? "block" : "none";
+  let ant = document.getElementById("tutBtnAnt");
+  if (ant) {
+    ant.style.display = tutorialPaso > 0 ? "inline-flex" : "none";
+    ant.innerHTML = idioma === "es" ? `← Anterior` : `← Back`;
+  }
   let sig = document.getElementById("tutBtnSig");
-  if (sig) sig.innerText = tutorialPaso === total - 1 ? (idioma === "es" ? "✅ ¡Completar tutorial!" : "✅ Complete tutorial!") : (idioma === "es" ? "Siguiente →" : "Next →");
+  if (sig) {
+    if (tutorialPaso === total - 1) {
+      const checkSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      sig.innerHTML = `${checkSvg}<span>${idioma === "es" ? "¡Comenzar ahora!" : "Get Started!"}</span>`;
+    } else {
+      sig.innerHTML = `<span>${idioma === "es" ? "Siguiente" : "Next"}</span><span>→</span>`;
+    }
+  }
 }
 
 function tutNav(dir) {
@@ -2631,12 +2989,34 @@ function actualizarVisibilidadTutorial() {
 
 function calcularRacha() {
   if (!gastos.length) return 0;
-  let diasConGasto = new Set(gastos.map(g => { let f = new Date(g.fecha); f.setHours(0, 0, 0, 0); return f.getTime(); }));
+  let diasConGasto = new Set(gastos.map(g => { let f = parseFechaLocal(g.fecha); f.setHours(0, 0, 0, 0); return f.getTime(); }));
+  let diasCongelados = new Set();
+  if (typeof window.obtenerDiasEscudoRacha === "function") {
+    try {
+      diasCongelados = new Set(window.obtenerDiasEscudoRacha());
+    } catch (e) {}
+  }
+
   let racha = 0;
   for (let i = 0; i < 365; i++) {
     let d = new Date(); d.setDate(d.getDate() - i); d.setHours(0, 0, 0, 0);
-    if (diasConGasto.has(d.getTime())) racha++;
-    else if (i > 0) break;
+    const ts = d.getTime();
+    if (diasConGasto.has(ts)) {
+      racha++;
+    } else if (diasCongelados.has(ts)) {
+      racha++;
+    } else if (i === 1 && diasConGasto.size > 0 && typeof window.consumirEscudoRachaParaFecha === "function") {
+      // Si ayer olvidó registrar pero antesdeayer sí tenía racha y posee Escudo Protector (estilo Duolingo), aplicarlo automáticamente
+      let anteayer = new Date(); anteayer.setDate(anteayer.getDate() - 2); anteayer.setHours(0, 0, 0, 0);
+      if (diasConGasto.has(anteayer.getTime()) && window.consumirEscudoRachaParaFecha(ts)) {
+        diasCongelados.add(ts);
+        racha++;
+      } else {
+        break;
+      }
+    } else if (i > 0) {
+      break;
+    }
   }
   return racha;
 }
@@ -2647,15 +3027,19 @@ function renderRacha() {
   if (r >= 7 && typeof desbloquearMedalla === "function") {
     desbloquearMedalla("racha_7");
   }
+  let escudosDisp = typeof window.obtenerEscudosRachaDisponibles === "function" ? window.obtenerEscudosRachaDisponibles() : 0;
   let emoji = r === 0 ? "💤" : r < 3 ? "🌱" : r < 7 ? "🔥" : r < 14 ? "⚡" : r < 30 ? "🚀" : "👑";
   let msgs_es = ["Empieza hoy 💪", "¡Buen comienzo!", "¡Vas bien!", "¡Excelente racha!", "¡Imparable! 🏆"];
   let msgs_en = ["Start today 💪", "Good start!", "Keep it up!", "Excellent streak!", "Unstoppable! 🏆"];
   let msgs = idioma === "es" ? msgs_es : msgs_en;
   let msg = r === 0 ? msgs[0] : r < 3 ? msgs[1] : r < 7 ? msgs[2] : r < 14 ? msgs[3] : msgs[4];
   let label = idioma === "es" ? `día${r !== 1 ? "s" : ""} consecutivo${r !== 1 ? "s" : ""}` : `consecutive day${r !== 1 ? "s" : ""}`;
+  let shieldBadge = escudosDisp > 0
+    ? `<div style="margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;">🛡️ ${escudosDisp} ${idioma === "es" ? (escudosDisp === 1 ? "Escudo protector activo" : "Escudos protectores activos") : "Streak Freeze active"}</div>`
+    : "";
   cont.innerHTML = `<div class="racha-box">
 <div class="racha-fuego">${render3DEmoji(emoji, 34)}</div>
-<div class="racha-info"><div class="racha-num">${r}</div><div class="racha-label">${label}</div><div class="racha-msg">${reemplazarEmojisA3D(msg)}</div></div>
+<div class="racha-info"><div class="racha-num">${r}</div><div class="racha-label">${label}</div><div class="racha-msg">${reemplazarEmojisA3D(msg)}</div>${shieldBadge}</div>
 </div>`;
 }
 
@@ -2686,7 +3070,12 @@ function cerrarQuick() {
 }
 
 function cargarDeudas() { return JSON.parse(localStorage.getItem(claveP("deudas")) || "[]"); }
-function guardarDeudas(d) { localStorage.setItem(claveP("deudas"), JSON.stringify(d)); }
+function guardarDeudas(d) {
+  localStorage.setItem(claveP("deudas"), JSON.stringify(d));
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
+}
 function agregarDeuda() {
   let nombre = document.getElementById("deudaNombre").value.trim();
   let monto = parseFloat(document.getElementById("deudaMonto").value);
@@ -2732,18 +3121,15 @@ async function verificarDeudas() {
   }
 }
 
-let obMonedaEleg = "COP";
-
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof obSelMoneda === "function") obSelMoneda("COP");
-});
+let obMonedaEleg = localStorage.getItem("moneda") || "COP";
 
 function terminarOnboarding(verTut) {
-  moneda = obMonedaEleg;
+  moneda = obMonedaEleg || moneda || "COP";
   localStorage.setItem("moneda", moneda);
 
   localStorage.setItem("onboardingDone", "1");
   aplicarIdioma();
+  mostrar();
 
   let ob = document.getElementById("onboarding");
   if (ob) {
@@ -2753,7 +3139,8 @@ function terminarOnboarding(verTut) {
       if (verTut) abrirTutorial();
       if (pinActivo()) mostrarPinLock("unlock");
       else renderConfigPin();
-    }, 400);
+      sincronizarWidget();
+    }, 340);
   }
 }
 
@@ -3238,12 +3625,20 @@ window.onload = async function () {
       verificarRachaEnPeligro();
     }
 
+    actualizarVisibilidadTutorial();
+
     if (!localStorage.getItem("onboardingDone")) {
       let loc = navigator.language || "es";
       let mon = loc.startsWith("en-US") ? "USD" : loc.startsWith("es-MX") ? "MXN" : "COP";
-      obSelMoneda(mon);
       if (loc.startsWith("en")) { idioma = "en"; localStorage.setItem("idioma", "en"); }
+      obSelMoneda(mon, true);
       aplicarIdioma();
+      let ob = document.getElementById("onboarding");
+      if (ob) {
+        ob.style.display = "flex";
+        ob.classList.remove("oculto");
+      }
+      obGoTo(0);
     } else {
       let ob = document.getElementById("onboarding");
       if (ob) ob.style.display = "none";
@@ -3273,26 +3668,11 @@ window.onload = async function () {
       if (localStorage.getItem("driveConectado") === "true") {
         try {
           await inicializarDrive();
-
-          if (driveAccessToken) {
-            const test = await fetch("https://www.googleapis.com/drive/v3/about?fields=user", {
-              headers: { Authorization: `Bearer ${driveAccessToken}` }
-            }).catch(() => null);
-
-            if (test?.status === 401) {
-              // Token expirado: actualizar estado en la UI sin lanzar popups/reloads molestos
-              if (typeof manejarTokenExpirado === "function") await manejarTokenExpirado();
-            } else if (test?.ok) {
-              iniciarAutoBackupDrive();
-            }
-          } else {
-            renderDriveEstado();
-          }
         } catch (e) {
           console.error("Error iniciando Drive:", e);
         }
       }
-    }, 2000);
+    }, 1500);
 
   } catch (e) {
     console.error("Error en onload:", e);
@@ -3406,5 +3786,288 @@ function cerrarModalLegal() {
 
 window.abrirModal = abrirModal;
 window.cerrarModalLegal = cerrarModalLegal;
+
+// ══════════════════════════════════════════════════════════════════════════
+// LIQUID GLASS DOCK MORPHING (iOS 26/27): el dock se compacta al bajar y se
+// expande al subir. Listener pasivo + rAF; cero lógica de negocio involucrada.
+// ══════════════════════════════════════════════════════════════════════════
+(function initLiquidDockMorph() {
+  if (window.__novyraDockMorph) return;
+  window.__novyraDockMorph = true;
+
+  const UMBRAL_COMPACTAR = 48;
+  const UMBRAL_TOPE = 30;
+  const DELTA_MIN = 6;
+  let ultimoY = Math.max(0, window.pageYOffset || 0);
+  let compacto = false;
+  let programado = false;
+
+  function enVistaIA() {
+    const b = document.body;
+    return !!b && (b.classList.contains("view-ia-activa") || b.getAttribute("data-seccion-activa") === "ia");
+  }
+
+  function aplicarDock() {
+    programado = false;
+    const nav = document.querySelector(".bottom-nav");
+    if (!nav) return;
+
+    const y = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+    let siguiente = compacto;
+
+    if (enVistaIA() || y < UMBRAL_TOPE) {
+      siguiente = false;
+    } else if (y > ultimoY + DELTA_MIN && y > UMBRAL_COMPACTAR) {
+      siguiente = true;
+    } else if (y < ultimoY - DELTA_MIN) {
+      siguiente = false;
+    }
+
+    if (Math.abs(y - ultimoY) >= DELTA_MIN || y < UMBRAL_TOPE) ultimoY = y;
+
+    if (siguiente !== compacto) {
+      compacto = siguiente;
+      nav.classList.toggle("dock-compact", compacto);
+    }
+  }
+
+  window.addEventListener("scroll", function () {
+    if (programado) return;
+    programado = true;
+    requestAnimationFrame(aplicarDock);
+  }, { passive: true });
+})();
+
+// ══════════════════════════════════════════════════════════════════════════
+// ZONA DE RIESGO — RESTABLECIMIENTO DE FÁBRICA CON DOBLE FRICCIÓN (v4.3)
+// Exige escribir exactamente "BORRAR" + autenticación PIN/Biometría si está activa.
+// ══════════════════════════════════════════════════════════════════════════
+let _zonaRiesgoBioAutenticada = false;
+
+function asegurarModalZonaRiesgoDOM() {
+  let modal = document.getElementById("modalZonaRiesgoReset");
+  if (modal) return modal;
+  modal = document.createElement("div");
+  modal.id = "modalZonaRiesgoReset";
+  modal.className = "modal-overlay";
+  modal.style.cssText = "display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;padding:18px;";
+  modal.innerHTML = `
+    <div id="modalZonaRiesgoCard" class="modal-card liquid-glass zona-riesgo-modal-card">
+      <div class="zona-riesgo-modal-title">Restablecimiento de Fábrica</div>
+      <input type="text" id="inputConfirmarBorrarFabrica" oninput="validarInputZonaRiesgo(this.value)">
+      <div id="grupoPinZonaRiesgo" style="display:none;">
+        <input type="password" id="inputPinZonaRiesgo" maxlength="4">
+        <button type="button" id="btnBioZonaRiesgo" onclick="autenticarBiometriaZonaRiesgo()">Huella / Face ID</button>
+      </div>
+      <div id="msgErrorZonaRiesgo" style="display:none;"></div>
+      <button type="button" id="btnConfirmarBorradoTotal" disabled onclick="confirmarYEjecutarBorradoTotal()">Confirmar Borrado Total</button>
+      <button type="button" onclick="cerrarModalZonaRiesgo()">Cancelar</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+}
+
+function abrirModalZonaRiesgo() {
+  const modal = asegurarModalZonaRiesgoDOM();
+  _zonaRiesgoBioAutenticada = false;
+
+  const inpBorrar = document.getElementById("inputConfirmarBorrarFabrica");
+  const inpPin = document.getElementById("inputPinZonaRiesgo");
+  const grpPin = document.getElementById("grupoPinZonaRiesgo");
+  const btnBio = document.getElementById("btnBioZonaRiesgo");
+  const btnConfirm = document.getElementById("btnConfirmarBorradoTotal");
+  const msgErr = document.getElementById("msgErrorZonaRiesgo");
+
+  if (inpBorrar) inpBorrar.value = "";
+  if (inpPin) inpPin.value = "";
+  if (btnConfirm) btnConfirm.disabled = true;
+  if (msgErr) {
+    msgErr.style.display = "none";
+    msgErr.innerText = "";
+  }
+
+  const requiereAuth = typeof window.pinActivo === "function" && window.pinActivo();
+  if (grpPin) grpPin.style.display = requiereAuth ? "block" : "none";
+  if (btnBio) {
+    const bioDisp = requiereAuth && typeof window.bioActiva === "function" && window.bioActiva() && typeof window.tieneBiometriaDisponible === "function" && window.tieneBiometriaDisponible();
+    btnBio.style.display = bioDisp ? "inline-flex" : "none";
+  }
+
+  modal.style.display = "flex";
+  if (inpBorrar && typeof inpBorrar.focus === "function") {
+    setTimeout(() => inpBorrar.focus(), 80);
+  }
+}
+
+function cerrarModalZonaRiesgo() {
+  _zonaRiesgoBioAutenticada = false;
+  const modal = document.getElementById("modalZonaRiesgoReset");
+  if (modal) modal.style.display = "none";
+}
+
+function validarInputZonaRiesgo(valor) {
+  const btnConfirm = document.getElementById("btnConfirmarBorradoTotal");
+  const coincide = String(valor ?? "") === "BORRAR";
+  if (btnConfirm) {
+    btnConfirm.disabled = !coincide;
+  }
+  return coincide;
+}
+
+async function autenticarBiometriaZonaRiesgo() {
+  if (typeof window.autenticarConBiometriaPromesa !== "function") return false;
+  const ok = await window.autenticarConBiometriaPromesa();
+  if (ok) {
+    _zonaRiesgoBioAutenticada = true;
+    const msgErr = document.getElementById("msgErrorZonaRiesgo");
+    if (msgErr) msgErr.style.display = "none";
+    if (typeof toast === "function") toast("Identidad biométrica verificada", "success");
+  }
+  return ok;
+}
+
+async function confirmarYEjecutarBorradoTotal() {
+  const inpBorrar = document.getElementById("inputConfirmarBorrarFabrica");
+  const msgErr = document.getElementById("msgErrorZonaRiesgo");
+  const mostrarError = (txt) => {
+    if (msgErr) {
+      msgErr.innerText = txt;
+      msgErr.style.display = "block";
+    }
+    if (typeof toast === "function") toast(txt, "error");
+  };
+
+  if (!inpBorrar || inpBorrar.value !== "BORRAR") {
+    mostrarError("Debes escribir exactamente la palabra BORRAR en mayúsculas.");
+    return false;
+  }
+
+  const requiereAuth = typeof window.pinActivo === "function" && window.pinActivo();
+  if (requiereAuth && !_zonaRiesgoBioAutenticada) {
+    const inpPin = document.getElementById("inputPinZonaRiesgo");
+    const pinIngresado = inpPin ? String(inpPin.value || "").trim() : "";
+
+    if (pinIngresado.length === 4 && typeof window.verificarPinActual === "function") {
+      const pinValido = await window.verificarPinActual(pinIngresado);
+      if (!pinValido) {
+        if (inpPin) inpPin.value = "";
+        mostrarError("PIN incorrecto. Verifica tu PIN de 4 dígitos para autorizar el borrado.");
+        return false;
+      }
+    } else if (
+      typeof window.bioActiva === "function" &&
+      window.bioActiva() &&
+      typeof window.tieneBiometriaDisponible === "function" &&
+      window.tieneBiometriaDisponible() &&
+      typeof window.autenticarConBiometriaPromesa === "function"
+    ) {
+      const bioOk = await window.autenticarConBiometriaPromesa();
+      if (!bioOk) {
+        mostrarError("Autenticación requerida: ingresa tu PIN de 4 dígitos o confirma con biometría.");
+        return false;
+      }
+      _zonaRiesgoBioAutenticada = true;
+    } else {
+      mostrarError("Ingresa tu PIN actual de 4 dígitos para autorizar el restablecimiento.");
+      if (inpPin && typeof inpPin.focus === "function") inpPin.focus();
+      return false;
+    }
+  }
+
+  await restablecerAppDeFabrica();
+  return true;
+}
+
+async function restablecerAppDeFabrica() {
+  // 1. Limpiar variables en memoria para evitar re-escrituras residuales en beforeunload
+  try {
+    if (typeof window.gastos !== "undefined") window.gastos = [];
+    if (typeof gastos !== "undefined") gastos = [];
+    if (typeof categorias !== "undefined") categorias = [];
+    if (typeof presupuesto !== "undefined") presupuesto = {};
+    if (typeof recurrentes !== "undefined") recurrentes = [];
+    if (typeof meta !== "undefined") meta = { ahorro: 0, ingreso: 0 };
+  } catch (eMem) {}
+
+  // 2. Reiniciar claves del Widget en CapacitorStorage / Preferences a $ 0
+  try {
+    const Preferences = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+    if (Preferences) {
+      const clavesWidgetCero = [
+        ["widget_moneda", "COP"],
+        ["widget_disponibleReal", "0"],
+        ["widget_totalMes", "0"],
+        ["widget_totalHoy", "0"],
+        ["widget_racha", "0"],
+        ["widget_limite", "0"]
+      ];
+      for (const [k, v] of clavesWidgetCero) {
+        if (typeof Preferences.set === "function") {
+          await Preferences.set({ key: k, value: v });
+        }
+      }
+      if (typeof Preferences.clear === "function") {
+        await Preferences.clear();
+      }
+    }
+  } catch (ePref) {
+    console.warn("Error limpiando Capacitor Preferences:", ePref);
+  }
+
+  // 3. Limpiar SharedPreferences nativas + actualizar widget Android a $ 0
+  try {
+    if (window.Android) {
+      if (typeof window.Android.limpiarDatosNativos === "function") {
+        window.Android.limpiarDatosNativos();
+      } else if (typeof window.Android.actualizarWidgetNativo === "function") {
+        window.Android.actualizarWidgetNativo();
+      }
+    }
+  } catch (eAnd) {
+    console.warn("Error limpiando estado nativo Android:", eAnd);
+  }
+
+  // 4. Purgar almacenamiento Web (localStorage, sessionStorage, IndexedDB, CacheStorage)
+  try { localStorage.clear(); } catch (eLs) {}
+  try { sessionStorage.clear(); } catch (eSs) {}
+
+  if (typeof window !== "undefined" && window.indexedDB) {
+    try {
+      if (typeof window.indexedDB.databases === "function") {
+        const dbs = await window.indexedDB.databases();
+        for (const db of (dbs || [])) {
+          if (db && db.name) window.indexedDB.deleteDatabase(db.name);
+        }
+      } else {
+        ["novyra_db", "GastosAppDB", "Dexie_novyra", "offline_sync", "keyval-store", "localforage"].forEach(n => {
+          try { window.indexedDB.deleteDatabase(n); } catch (e) {}
+        });
+      }
+    } catch (eIdb) {}
+  }
+
+  if (typeof window !== "undefined" && window.caches && typeof window.caches.keys === "function") {
+    try {
+      const cacheKeys = await window.caches.keys();
+      await Promise.all(cacheKeys.map(k => window.caches.delete(k)));
+    } catch (eCache) {}
+  }
+
+  cerrarModalZonaRiesgo();
+
+  // 5. Recargar aplicación completamente en cero
+  if (typeof window !== "undefined" && window.location && typeof window.location.reload === "function") {
+    window.location.reload();
+  }
+  return true;
+}
+
+window.abrirModalZonaRiesgo = abrirModalZonaRiesgo;
+window.cerrarModalZonaRiesgo = cerrarModalZonaRiesgo;
+window.validarInputZonaRiesgo = validarInputZonaRiesgo;
+window.autenticarBiometriaZonaRiesgo = autenticarBiometriaZonaRiesgo;
+window.confirmarYEjecutarBorradoTotal = confirmarYEjecutarBorradoTotal;
+window.restablecerAppDeFabrica = restablecerAppDeFabrica;
 
 

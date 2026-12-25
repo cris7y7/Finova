@@ -38,6 +38,34 @@ async function validarIntegridadPayload(datos, hashEsperado) {
   }
 }
 
+async function persistirClaveSesionActiva(clave) {
+  try {
+    if (!clave || typeof sessionStorage === "undefined" || !crypto?.subtle?.exportKey) return;
+    const raw = await crypto.subtle.exportKey("raw", clave);
+    sessionStorage.setItem("novyra_session_aes", bytesToHex(raw));
+  } catch (e) {}
+}
+
+async function limpiarClaveSesionActiva() {
+  try {
+    if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("novyra_session_aes");
+  } catch (e) {}
+}
+
+async function restaurarClaveSesionActiva() {
+  try {
+    if (_aesKey) return _aesKey;
+    if (typeof sessionStorage === "undefined") return null;
+    const hex = sessionStorage.getItem("novyra_session_aes");
+    if (!hex || hex.length !== 64) return null;
+    _aesKey = await crypto.subtle.importKey("raw", hexToBytes(hex), { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+    return _aesKey;
+  } catch (e) {
+    return null;
+  }
+}
+window.restaurarClaveSesionActiva = restaurarClaveSesionActiva;
+
 async function derivarClave(pin, saltHex) {
   if (!saltHex) {
     const hash = await sha256(pin);
@@ -50,7 +78,7 @@ async function derivarClave(pin, saltHex) {
     { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
     keyMat,
     { name: "AES-GCM", length: 256 },
-    false,
+    true,
     ["encrypt", "decrypt"]
   );
 }
@@ -129,17 +157,35 @@ function solicitarDesbloqueoBiometrico(esAutoPrompt = false) {
   }
 }
 
+let _callbackBiometriaAccionCritica = null;
+
 window.onBiometriaNativaExitosa = async function () {
   _biometriaEnProgreso = false;
+  if (typeof _callbackBiometriaAccionCritica === "function") {
+    const cb = _callbackBiometriaAccionCritica;
+    _callbackBiometriaAccionCritica = null;
+    cb(true);
+    return;
+  }
   try {
     const rawPin = localStorage.getItem("bioCachedPin");
     if (rawPin) {
       const salt = localStorage.getItem("pinSalt") || "";
       _aesKey = await derivarClave(rawPin, salt);
+      await persistirClaveSesionActiva(_aesKey);
+    } else if (pinActivo()) {
+      // Si se restauró copia y aún no hay bioCachedPin local, solicitar el PIN una sola vez para activar la llave E2E
+      toast(typeof idioma !== "undefined" && idioma === "es"
+        ? "Ingresa tu PIN de 4 dígitos una vez para vincular tu huella con el cifrado E2E"
+        : "Enter your 4-digit PIN once to link biometrics with E2E encryption", "info");
+      return;
     }
     ocultarPinLock();
     localStorage.removeItem("pinIntentos");
     reiniciarAutoLock();
+    if (window.driveBackupPendiente && typeof window.notificarCambioYBackupDrive === "function") {
+      window.notificarCambioYBackupDrive();
+    }
     toast(typeof idioma !== "undefined" && idioma === "es" ? "¡Bienvenido! Desbloqueado con Huella / Face ID 🧬" : "Welcome! Biometric Unlock 🧬", "success");
     if (typeof vibrarNativo === "function") vibrarNativo(60);
   } catch (e) {
@@ -150,8 +196,59 @@ window.onBiometriaNativaExitosa = async function () {
 
 window.onBiometriaNativaFallida = function (errMsg) {
   _biometriaEnProgreso = false;
+  if (typeof _callbackBiometriaAccionCritica === "function") {
+    const cb = _callbackBiometriaAccionCritica;
+    _callbackBiometriaAccionCritica = null;
+    cb(false);
+    return;
+  }
   console.log("Biometría no completada:", errMsg);
 };
+
+async function verificarPinActual(pinPlano) {
+  if (!pinActivo()) return true;
+  const limpio = String(pinPlano || "").trim();
+  if (!/^\d{4}$/.test(limpio)) return false;
+  const salt = localStorage.getItem("pinSalt") || "";
+  const hash = await sha256(limpio + salt);
+  return hash === localStorage.getItem("pinHash");
+}
+
+function autenticarConBiometriaPromesa(timeoutMs = 20000) {
+  return new Promise((resolve) => {
+    if (!bioActiva() || !tieneBiometriaDisponible() || !window.Android || typeof window.Android.autenticarBiometriaNativa !== "function") {
+      resolve(false);
+      return;
+    }
+    let resuelto = false;
+    const timer = setTimeout(() => {
+      if (!resuelto) {
+        resuelto = true;
+        _biometriaEnProgreso = false;
+        _callbackBiometriaAccionCritica = null;
+        resolve(false);
+      }
+    }, timeoutMs);
+
+    _callbackBiometriaAccionCritica = (exito) => {
+      if (!resuelto) {
+        resuelto = true;
+        clearTimeout(timer);
+        resolve(Boolean(exito));
+      }
+    };
+
+    try {
+      _biometriaEnProgreso = true;
+      window.Android.autenticarBiometriaNativa();
+    } catch (e) {
+      clearTimeout(timer);
+      _biometriaEnProgreso = false;
+      _callbackBiometriaAccionCritica = null;
+      resolve(false);
+    }
+  });
+}
 
 function activarBiometria() {
   if (!pinActivo()) {
@@ -210,24 +307,24 @@ function mostrarModalClaveRecuperacion(codigo) {
   const codFormateado = `${codigo.slice(0, 4)} - ${codigo.slice(4, 8)}`;
 
   modal.innerHTML = `
-    <div style="background:#0d1322;border:1px solid rgba(34,197,94,0.3);border-radius:24px;padding:28px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.8);color:#e2e8f0;">
+    <div style="background:var(--card);border:1px solid rgba(34,197,94,0.35);border-radius:24px;padding:28px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.45);color:var(--text);">
       
-      <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:28px;">
-        🔑
+      <div style="width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;color:var(--verde);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
       </div>
       
-      <div style="font-size:17px;font-weight:900;color:#fff;margin-bottom:6px;">Clave Maestra de Emergencia</div>
+      <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">Clave Maestra de Emergencia</div>
       
-      <p style="font-size:12px;color:#94a3b8;margin:0 0 16px;line-height:1.5;">
-        Si alguna vez olvidas tu PIN, esta clave de 8 dígitos es la <strong style="color:#22c55e;">ÚNICA forma</strong> de restablecer tu acceso.
+      <p style="font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.5;">
+        Si alguna vez olvidas tu PIN, esta clave de 8 dígitos es la <strong style="color:var(--verde);">ÚNICA forma</strong> de restablecer tu acceso.
       </p>
 
-      <div style="background:#131a2b;border:1px dashed rgba(34,197,94,0.5);border-radius:16px;padding:16px 12px;margin-bottom:14px;">
-        <div style="font-size:24px;font-weight:900;letter-spacing:4px;color:#22c55e;font-family:monospace;" id="backupCodeDisplay">
+      <div style="background:var(--card2);border:1px dashed rgba(34,197,94,0.5);border-radius:16px;padding:16px 12px;margin-bottom:14px;">
+        <div style="font-size:24px;font-weight:900;letter-spacing:4px;color:var(--verde);font-family:monospace;" id="backupCodeDisplay">
           ${codFormateado}
         </div>
-        <div style="font-size:10px;color:#cbd5e1;margin-top:6px;">
-          ⚠️ Por seguridad, no guardes esta clave en capturas públicas.
+        <div style="font-size:10.5px;color:var(--muted);margin-top:6px;">
+          Por seguridad, guarda esta clave en un lugar privado fuera de capturas públicas.
         </div>
       </div>
 
@@ -416,12 +513,14 @@ async function ejecutarRecuperacionConCodigo() {
   localStorage.removeItem("pinHash");
   localStorage.removeItem("pinSalt");
   localStorage.removeItem("pinBackupHash");
+  localStorage.removeItem("pinWrappedByMaster");
   localStorage.removeItem("bioActiva");
   localStorage.removeItem("biometriaActiva");
   localStorage.removeItem("bioCachedPin");
   localStorage.removeItem("pinBloqueadoHasta");
   localStorage.removeItem("pinIntentos");
   _aesKey = null;
+  limpiarClaveSesionActiva();
   clearTimeout(pinAutoLockTimer);
 
   toast("🔑 Clave verificada con éxito. Crea tu nuevo PIN.", "success");
@@ -657,12 +756,25 @@ async function procesarPinCompleto() {
       const hashCodigo = await sha256(codigoRespaldo + salt);
       localStorage.setItem("pinBackupHash", hashCodigo);
 
+      // Envolver el PIN con la Clave Maestra (AES-GCM-256) para permitir descifrado E2E en la nube con cualquiera de los dos
+      try {
+        const masterWrapKey = await derivarClave(codigoRespaldo, salt);
+        const wrappedPin = await cifrar(pinBuffer, masterWrapKey);
+        localStorage.setItem("pinWrappedByMaster", wrappedPin);
+      } catch (eWrap) {
+        console.warn("No se pudo generar envoltura de recuperación:", eWrap);
+      }
+
       _aesKey = await derivarClave(pinBuffer, salt);
+      await persistirClaveSesionActiva(_aesKey);
       ocultarPinLock();
       mostrarModalClaveRecuperacion(codigoRespaldo);
 
       renderConfigPin();
       renderConfigBio();
+      if (typeof window.notificarCambioYBackupDrive === "function") {
+        window.notificarCambioYBackupDrive();
+      }
       if (typeof ganarXP === "function") ganarXP(50, "PIN Activado");
     } else {
       if (pIn) pIn.innerText = "Los PINs no coinciden. Intenta de nuevo.";
@@ -679,10 +791,14 @@ async function procesarPinCompleto() {
 
     if (hash === localStorage.getItem("pinHash")) {
       _aesKey = await derivarClave(pinBuffer, salt);
+      await persistirClaveSesionActiva(_aesKey);
       localStorage.setItem("bioCachedPin", pinBuffer);
       ocultarPinLock();
       localStorage.removeItem("pinIntentos");
       reiniciarAutoLock();
+      if (window.driveBackupPendiente && typeof window.notificarCambioYBackupDrive === "function") {
+        window.notificarCambioYBackupDrive();
+      }
       toast(typeof idioma !== "undefined" && idioma === "es" ? "¡Bienvenido a NOVYRA! 🚀" : "Welcome to NOVYRA! 🚀", "success");
     } else {
       let intentos = parseInt(localStorage.getItem("pinIntentos") || "0") + 1;
@@ -736,6 +852,7 @@ function reiniciarAutoLock() {
     pinAutoLockTimer = setTimeout(() => {
       if (_camaraOcrActiva) return;
       _aesKey = null;
+      limpiarClaveSesionActiva();
       appDebeBloquear = true;
       const pL = document.getElementById("pinLock");
       if (pL && pL.style.display === "none") mostrarPinLock("unlock");
@@ -750,30 +867,179 @@ function reiniciarAutoLock() {
   }, { passive: true });
 });
 
-document.addEventListener("visibilitychange", () => {
-  if (!pinActivo() || _camaraOcrActiva) return;
-  const timeoutMin = localStorage.getItem("pinTimeoutMin") || "5";
+const MAX_SEGUNDO_PLANO_MS = 120 * 1000; // 120 segundos (2 min estándar OWASP MASVS)
+let _bgTimestampMemoria = 0;
 
-  if (document.hidden) {
-    clearTimeout(pinAutoLockTimer);
-    localStorage.setItem("pinLastHide", String(Date.now()));
-    if (timeoutMin === "0") {
-      _aesKey = null;
-      appDebeBloquear = true;
+function registrarPasoSegundoPlano() {
+  if (!pinActivo() || _camaraOcrActiva) return;
+  const timeoutMin = localStorage.getItem("pinTimeoutMin") || "2";
+  clearTimeout(pinAutoLockTimer);
+  _bgTimestampMemoria = Date.now();
+  try { localStorage.setItem("pinLastHide", String(_bgTimestampMemoria)); } catch (e) {}
+  if (timeoutMin === "0") {
+    if (typeof window.flushPendingDriveSyncBeforeLock === "function") {
+      window.flushPendingDriveSyncBeforeLock();
     }
+    _aesKey = null;
+    limpiarClaveSesionActiva();
+    appDebeBloquear = true;
+  }
+}
+
+function evaluarAutoBloqueoAlRegresar() {
+  if (!pinActivo() || _camaraOcrActiva) return;
+  const timeoutMin = localStorage.getItem("pinTimeoutMin") || "2";
+  const lastHide = _bgTimestampMemoria || parseInt(localStorage.getItem("pinLastHide") || "0", 10);
+  const elapsedBg = lastHide > 0 ? (Date.now() - lastHide) : 0;
+  const userMs = getPinTimeoutMs();
+  const limiteBgMs = userMs === 0 ? 0 : Math.min(userMs, MAX_SEGUNDO_PLANO_MS);
+
+  const debeBloquear =
+    appDebeBloquear ||
+    timeoutMin === "0" ||
+    (lastHide > 0 && elapsedBg > MAX_SEGUNDO_PLANO_MS) ||
+    (limiteBgMs > 0 && lastHide > 0 && elapsedBg > limiteBgMs);
+
+  _bgTimestampMemoria = 0;
+  try { localStorage.removeItem("pinLastHide"); } catch (e) {}
+
+  if (debeBloquear) {
+    if (typeof window.flushPendingDriveSyncBeforeLock === "function") {
+      window.flushPendingDriveSyncBeforeLock();
+    }
+    _aesKey = null;
+    limpiarClaveSesionActiva();
+    appDebeBloquear = false;
+    mostrarPinLock("unlock");
   } else {
-    const lastHide = parseInt(localStorage.getItem("pinLastHide") || "0");
-    const ms = getPinTimeoutMs();
-    const debeBloquear = appDebeBloquear || (timeoutMin === "0") || (ms > 0 && Date.now() - lastHide > ms);
-    if (debeBloquear) {
-      _aesKey = null;
-      appDebeBloquear = false;
-      mostrarPinLock("unlock");
-    } else {
-      reiniciarAutoLock();
-    }
+    reiniciarAutoLock();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    registrarPasoSegundoPlano();
+  } else {
+    evaluarAutoBloqueoAlRegresar();
   }
 });
+
+// Integración opcional con ciclo de vida nativo de Capacitor App plugin
+if (typeof window !== "undefined" && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === "function") {
+  try {
+    window.Capacitor.Plugins.App.addListener("appStateChange", (state) => {
+      if (state && state.isActive === false) {
+        registrarPasoSegundoPlano();
+      } else if (state && state.isActive === true) {
+        evaluarAutoBloqueoAlRegresar();
+      }
+    });
+  } catch (eCapApp) {
+    console.warn("No se pudo suscribir appStateChange:", eCapApp);
+  }
+}
+
+// ── Escudo Anti-Espionaje (FLAG_SECURE Nativo Configurable) ────────────
+function esEntornoCapacitorNativo() {
+  return !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+
+function esFlagSecureActivo() {
+  if (!esEntornoCapacitorNativo()) return false;
+  const localVal = localStorage.getItem("novyra_flag_secure");
+  if (localVal !== null) return localVal === "true";
+  if (typeof window !== "undefined" && window.Android && typeof window.Android.getFlagSecure === "function") {
+    try {
+      const nativo = Boolean(window.Android.getFlagSecure());
+      localStorage.setItem("novyra_flag_secure", nativo ? "true" : "false");
+      return nativo;
+    } catch (e) {}
+  }
+  return false;
+}
+
+function renderConfigFlagSecure() {
+  const esNativo = esEntornoCapacitorNativo();
+  const activo = esNativo && esFlagSecureActivo();
+  const track = document.getElementById("flagSecureTrack");
+  if (track) {
+    track.classList.toggle("on", activo);
+    track.setAttribute("aria-checked", activo ? "true" : "false");
+  }
+}
+
+function setFlagSecureApp(enabled, silencioso = false) {
+  const esNativo = esEntornoCapacitorNativo();
+  if (!esNativo) {
+    renderConfigFlagSecure();
+    if (!silencioso && typeof toast === "function") {
+      const es = typeof idioma === "undefined" || idioma === "es";
+      toast(
+        es
+          ? "Escudo Anti-Espionaje exclusivo de la App Android de NOVYRA"
+          : "Anti-Spying Shield is exclusive to the NOVYRA Android App",
+        "info"
+      );
+    }
+    return false;
+  }
+
+  const estado = Boolean(enabled);
+  try {
+    localStorage.setItem("novyra_flag_secure", estado ? "true" : "false");
+  } catch (e) {}
+
+  if (typeof window !== "undefined" && window.Android) {
+    try {
+      if (typeof window.Android.setFlagSecure === "function") {
+        window.Android.setFlagSecure(estado);
+      } else if (typeof window.Android.activarPantallaPrivacidad === "function") {
+        window.Android.activarPantallaPrivacidad(estado);
+      }
+    } catch (eFlag) {
+      console.warn("Error invocando setFlagSecure nativo:", eFlag);
+    }
+  }
+
+  renderConfigFlagSecure();
+
+  if (!silencioso && typeof toast === "function") {
+    const es = typeof idioma === "undefined" || idioma === "es";
+    toast(
+      estado
+        ? (es ? "Escudo Anti-Espionaje activado (capturas bloqueadas)" : "Anti-Spying Shield enabled (screenshots blocked)")
+        : (es ? "Escudo Anti-Espionaje desactivado" : "Anti-Spying Shield disabled"),
+      "info"
+    );
+  }
+  return estado;
+}
+
+function toggleFlagSecureApp() {
+  if (!esEntornoCapacitorNativo()) {
+    return setFlagSecureApp(false, false);
+  }
+  return setFlagSecureApp(!esFlagSecureActivo(), false);
+}
+
+if (typeof document !== "undefined") {
+  const initFlagSecureUI = () => {
+    if (!esEntornoCapacitorNativo()) {
+      renderConfigFlagSecure();
+      return;
+    }
+    if (esFlagSecureActivo()) {
+      setFlagSecureApp(true, true);
+    } else {
+      renderConfigFlagSecure();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFlagSecureUI);
+  } else {
+    initFlagSecureUI();
+  }
+}
 
 function desactivarPin() {
   if (!confirm(typeof idioma !== "undefined" && idioma === "es" ? "¿Deseas desactivar el PIN y la seguridad biométrica?" : "Disable PIN and biometrics?")) return;
@@ -781,60 +1047,68 @@ function desactivarPin() {
   localStorage.removeItem("pinHash");
   localStorage.removeItem("pinSalt");
   localStorage.removeItem("pinBackupHash");
+  localStorage.removeItem("pinWrappedByMaster");
   localStorage.removeItem("bioActiva");
   localStorage.removeItem("biometriaActiva");
   localStorage.removeItem("bioCachedPin");
   localStorage.removeItem("pinBloqueadoHasta");
   localStorage.removeItem("pinIntentos");
   _aesKey = null;
+  limpiarClaveSesionActiva();
   clearTimeout(pinAutoLockTimer);
+  if (typeof window.notificarCambioYBackupDrive === "function") {
+    window.notificarCambioYBackupDrive();
+  }
   toast("Seguridad por PIN desactivada 🔓", "info");
   renderConfigPin();
   renderConfigBio();
 }
 
 function renderConfigPin() {
+  renderConfigFlagSecure();
   const cont = document.getElementById("configPinContenido");
   if (!cont) return;
   const es = typeof idioma === "undefined" || idioma === "es";
-  const timeoutSel = localStorage.getItem("pinTimeoutMin") || "5";
+  const timeoutSel = localStorage.getItem("pinTimeoutMin") || "2";
+  const ico = (name, size = 14) => typeof window.svgIcon === "function" ? window.svgIcon(name, size) : "";
 
   if (pinActivo()) {
     cont.innerHTML = `
-      <div class="pin-config-card" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:10px;">
+      <div class="pin-config-card" style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;">
         
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);">
-          <span style="font-size:13px;font-weight:800;color:#fff;"> ${es ? "PIN + Cifrado AES-256" : "PIN + AES-256"}</span>
-          <span style="color:var(--verde);font-size:12px;font-weight:800;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:8px;">${es ? "Activo " : "Active "}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+          <span style="font-size:12.5px;font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:6px;">${ico("lock", 14)} ${es ? "PIN + Cifrado AES-256" : "PIN + AES-256"}</span>
+          <span style="color:var(--verde);font-size:11px;font-weight:800;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:8px;">${es ? "Activo" : "Active"}</span>
         </div>
 
         <!-- TIEMPO AUTO-BLOQUEO -->
-        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);">
-          <div style="font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">⏱️ ${es ? "Tiempo de Auto-Bloqueo:" : "Auto-Lock Timeout:"}</div>
-          <select onchange="cambiarPinTimeout(this.value)" style="margin:0;font-size:12px;padding:6px 10px;width:100%;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:10px;">
-            <option value="0" ${timeoutSel === "0" ? "selected" : ""}>⚡ ${es ? "Inmediato al salir" : "Immediate on exit"}</option>
-            <option value="1" ${timeoutSel === "1" ? "selected" : ""}>⏱️ 1 ${es ? "minuto de inactividad" : "minute"}</option>
-            <option value="5" ${timeoutSel === "5" ? "selected" : ""}>⏱️ 5 ${es ? "minutos (recomendado)" : "minutes (recommended)"}</option>
-            <option value="15" ${timeoutSel === "15" ? "selected" : ""}>⏱️ 15 ${es ? "minutos" : "minutes"}</option>
+        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+          <div style="font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:5px;display:flex;align-items:center;gap:6px;">${ico("clock", 13)} ${es ? "Tiempo de Auto-Bloqueo:" : "Auto-Lock Timeout:"}</div>
+          <select onchange="cambiarPinTimeout(this.value)" style="margin:0;font-size:12px;padding:7px 10px;width:100%;border-radius:10px;">
+            <option value="0" ${timeoutSel === "0" ? "selected" : ""}>${es ? "Inmediato al salir" : "Immediate on exit"}</option>
+            <option value="1" ${timeoutSel === "1" ? "selected" : ""}>1 ${es ? "minuto de inactividad" : "minute"}</option>
+            <option value="2" ${timeoutSel === "2" ? "selected" : ""}>2 ${es ? "minutos (estándar bancario)" : "minutes (banking standard)"}</option>
+            <option value="5" ${timeoutSel === "5" ? "selected" : ""}>5 ${es ? "minutos" : "minutes"}</option>
+            <option value="15" ${timeoutSel === "15" ? "selected" : ""}>15 ${es ? "minutos" : "minutes"}</option>
           </select>
         </div>
 
         <!-- MODO PRIVACIDAD / FLAG_SECURE -->
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-size:12px;font-weight:700;color:#cbd5e1;">🙈 ${es ? "Modo Incógnito" : "Privacy Mode"}</div>
-            <div style="font-size:10px;color:#94a3b8;">${es ? "Oculta saldos en pantalla" : "Mask balances"}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;">${ico("eye_off", 13)} ${es ? "Modo Incógnito" : "Privacy Mode"}</div>
+            <div style="font-size:10.5px;color:var(--hint);">${es ? "Oculta saldos en pantalla" : "Mask balances"}</div>
           </div>
-          <button class="btn-sm btn-gris" onclick="toggleModoIncognito()" style="font-size:11.5px;padding:5px 10px;margin:0;">
-            ${(typeof modoIncognito !== "undefined" && modoIncognito) ? 'Oculto 🙈' : 'Visible 👁️'}
+          <button class="btn-sm btn-gris" onclick="toggleModoIncognito()" style="font-size:11.5px;padding:5px 10px;margin:0;display:inline-flex;align-items:center;gap:5px;">
+            ${(typeof modoIncognito !== "undefined" && modoIncognito) ? `${ico("eye_off", 12)} Oculto` : `${ico("eye", 12)} Visible`}
           </button>
         </div>
 
       </div>
 
       <div style="display:flex;gap:8px;">
-        <button onclick="mostrarPinLock('set')" class="btn-gris" style="flex:1;margin:0;padding:10px;font-size:12px;">🔄 ${es ? "Cambiar PIN" : "Change PIN"}</button>
-        <button onclick="desactivarPin()" class="btn-peligro" style="flex:1;margin:0;padding:10px;font-size:12px;">🔓 ${es ? "Desactivar PIN" : "Disable PIN"}</button>
+        <button onclick="mostrarPinLock('set')" class="btn-gris" style="flex:1;margin:0;padding:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">${ico("refresh", 13)} ${es ? "Cambiar PIN" : "Change PIN"}</button>
+        <button onclick="desactivarPin()" class="btn-peligro" style="flex:1;margin:0;padding:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">${ico("unlock", 13)} ${es ? "Desactivar PIN" : "Disable PIN"}</button>
       </div>
     `;
   } else {
@@ -844,8 +1118,8 @@ function renderConfigPin() {
           ? "Protege NOVYRA con <strong>PIN de 4 dígitos</strong>, <strong>cifrado AES-256</strong> y <strong>Clave Maestra de 8 dígitos</strong>."
           : "Protect NOVYRA with a <strong>4-digit PIN</strong>, <strong>AES-256 encryption</strong> and <strong>8-digit Master Key</strong>."}
       </div>
-      <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
-         ${es ? "Activar PIN de Seguridad" : "Enable Security PIN"}
+      <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;display:inline-flex;align-items:center;justify-content:center;gap:7px;">
+        ${ico("lock", 14)} ${es ? "Activar PIN de Seguridad" : "Enable Security PIN"}
       </button>
     `;
   }
@@ -857,14 +1131,15 @@ function renderConfigBio() {
   const es = typeof idioma === "undefined" || idioma === "es";
   const activa = bioActiva();
   const pinOk = pinActivo();
+  const ico = (name, size = 14) => typeof window.svgIcon === "function" ? window.svgIcon(name, size) : "";
 
   if (!pinOk) {
     cont.innerHTML = `
-      <div class="info-box" style="margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:12px;font-size:11.5px;color:#94a3b8;">
+      <div class="info-box" style="margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border);padding:10px 12px;border-radius:12px;font-size:11.5px;color:var(--hint);">
         ${es ? "Primero debes activar tu PIN de seguridad arriba para habilitar el desbloqueo biométrico." : "Enable your Security PIN first to activate biometrics."}
       </div>
-      <button onclick="mostrarPinLock('set')" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12.5px;border-color:rgba(168,85,247,0.3);color:#c084fc;">
-        🧬 ${es ? "Activar PIN primero para Biometría" : "Enable PIN first for Biometrics"}
+      <button onclick="mostrarPinLock('set')" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12px;border-color:rgba(168,85,247,0.3);color:#c084fc;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        ${ico("shield", 14)} ${es ? "Activar PIN primero para Biometría" : "Enable PIN first for Biometrics"}
       </button>
     `;
     return;
@@ -872,16 +1147,16 @@ function renderConfigBio() {
 
   if (activa) {
     cont.innerHTML = `
-      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(34,197,94,0.3);border-radius:16px;padding:14px;margin-bottom:10px;">
+      <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(16,185,129,0.3);border-radius:14px;padding:14px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div style="font-size:13px;font-weight:800;color:#fff;">🧬 ${es ? "Huella Dactilar / Face ID" : "Fingerprint / Face ID"}</div>
-          <span style="color:var(--verde);font-size:12px;font-weight:800;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:8px;">${es ? "Habilitado " : "Enabled "}</span>
+          <div style="font-size:12.5px;font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:6px;">${ico("shield", 14)} ${es ? "Huella Dactilar / Face ID" : "Fingerprint / Face ID"}</div>
+          <span style="color:var(--verde);font-size:11px;font-weight:800;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:8px;">${es ? "Habilitado" : "Enabled"}</span>
         </div>
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">
+        <div style="font-size:11px;color:var(--hint);margin-bottom:10px;">
           ${es ? "Desbloquea NOVYRA al instante con el sensor de tu teléfono Android." : "Unlock NOVYRA instantly using your Android biometric sensor."}
         </div>
-        <button onclick="desactivarBiometria()" class="btn-peligro" style="width:100%;margin:0;padding:10px;font-size:12px;">
-          🔓 ${es ? "Desactivar Desbloqueo Biométrico" : "Disable Biometrics"}
+        <button onclick="desactivarBiometria()" class="btn-peligro" style="width:100%;margin:0;padding:10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+          ${ico("unlock", 13)} ${es ? "Desactivar Desbloqueo Biométrico" : "Disable Biometrics"}
         </button>
       </div>
     `;
@@ -892,8 +1167,8 @@ function renderConfigBio() {
           ? "Desbloquea NOVYRA con tu <strong>Huella Dactilar</strong> o <strong>Face ID</strong> en Android sin tener que digitar el PIN."
           : "Unlock NOVYRA with your <strong>Fingerprint</strong> or <strong>Face ID</strong> in Android without typing your PIN."}
       </div>
-      <button onclick="activarBiometria()" class="btn-primary" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(168,85,247,0.3);">
-        🧬 ${es ? "Activar Desbloqueo Biométrico" : "Enable Biometrics"}
+      <button onclick="activarBiometria()" class="btn-primary" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;">
+        ${ico("shield", 14)} ${es ? "Activar Desbloqueo Biométrico" : "Enable Biometrics"}
       </button>
     `;
   }
@@ -935,4 +1210,14 @@ window.formatearInputRecuperacion = formatearInputRecuperacion;
 window.ejecutarRecuperacionConCodigo = ejecutarRecuperacionConCodigo;
 window.verificarBloqueoRecuperacion = verificarBloqueoRecuperacion;
 window.restablecerFabricaTotal = restablecerFabricaTotal;
+window.esFlagSecureActivo = esFlagSecureActivo;
+window.setFlagSecureApp = setFlagSecureApp;
+window.toggleFlagSecureApp = toggleFlagSecureApp;
+window.renderConfigFlagSecure = renderConfigFlagSecure;
+window.verificarPinActual = verificarPinActual;
+window.autenticarConBiometriaPromesa = autenticarConBiometriaPromesa;
+window.registrarPasoSegundoPlano = registrarPasoSegundoPlano;
+window.evaluarAutoBloqueoAlRegresar = evaluarAutoBloqueoAlRegresar;
+window._setBgTimestampMemoria = (ts) => { _bgTimestampMemoria = Number(ts) || 0; };
+window._getBgTimestampMemoria = () => _bgTimestampMemoria;
 

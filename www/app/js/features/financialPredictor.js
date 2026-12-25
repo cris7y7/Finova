@@ -525,7 +525,10 @@ window.FinancialPredictor = (function () {
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${recomendaciones.map(r => `
           <div style="background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(6,182,212,0.04));border:1px solid rgba(34,197,94,0.25);border-radius:16px;padding:12px 14px;text-align:left;">
-            <div style="font-size:12.5px;font-weight:800;color:#fff;margin-bottom:3px;">${r.icono} ${r.titulo}</div>
+            <div style="font-size:12.5px;font-weight:800;color:#fff;margin-bottom:3px;display:flex;align-items:center;gap:6px;">
+              <span style="color:var(--verde);display:inline-flex;">${typeof svgIcon === "function" ? svgIcon(r.icono || "sparkles", 14) : "✦"}</span>
+              <span>${r.titulo}</span>
+            </div>
             <div style="font-size:11.5px;color:var(--text2);line-height:1.4;">${r.detalle}</div>
           </div>
         `).join("")}
@@ -533,27 +536,37 @@ window.FinancialPredictor = (function () {
     `;
   }
 
-  // ── TAB 2: PREVISIÓN FIN DE MES (CASHFLOW FORECAST) ────────────────────
+  // ── TAB 2: PREVISIÓN FIN DE MES & FLUJO SANKEY COMPACTO (MONARCH STYLE) ──
   function renderTabForecast(pred, fmt) {
     const isEn = (typeof idioma !== "undefined" ? idioma : "es") === "en";
     const { diaActual, ultimoDiaMes, diasRestantes, gastosMesHastaHoy, burnRateDiario, suscripcionesPendientesMonto, gastoProyectadoTotal, balanceProyectadoFinDeMes, tieneRiesgoSobregiro, diaCero, ingresoMensual, disponibleActual } = pred;
     const esSuperavit = balanceProyectadoFinDeMes >= 0;
 
+    // Desglose visual de Flujo de Dinero (Cash-Flow Waterfall / Mini-Sankey)
+    const baseFlujo = Math.max(ingresoMensual, gastoProyectadoTotal, 1);
+    const pctGastadoHoy = Math.min(100, Math.round((gastosMesHastaHoy / baseFlujo) * 100));
+    const pctSubsRest = Math.min(100 - pctGastadoHoy, Math.round((suscripcionesPendientesMonto / baseFlujo) * 100));
+    const pctLibreProy = Math.max(0, 100 - pctGastadoHoy - pctSubsRest);
+    const diasRunway = burnRateDiario > 0 ? Math.min(365, Math.round(disponibleActual / burnRateDiario)) : null;
+
     return `
-      <div style="background:${tieneRiesgoSobregiro ? 'linear-gradient(135deg,rgba(239,68,68,0.15),rgba(245,158,11,0.08))' : 'linear-gradient(135deg,rgba(34,197,94,0.15),rgba(6,182,212,0.08))'};border:1px solid ${tieneRiesgoSobregiro ? 'rgba(239,68,68,0.4)' : 'rgba(34,197,94,0.4)'};border-radius:20px;padding:18px;margin-bottom:16px;text-align:left;">
+      <div style="background:${tieneRiesgoSobregiro ? 'linear-gradient(135deg,rgba(239,68,68,0.15),rgba(245,158,11,0.08))' : 'linear-gradient(135deg,rgba(34,197,94,0.15),rgba(6,182,212,0.08))'};border:1px solid ${tieneRiesgoSobregiro ? 'rgba(239,68,68,0.4)' : 'rgba(34,197,94,0.4)'};border-radius:20px;padding:18px;margin-bottom:14px;text-align:left;">
         
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
           <span style="font-size:11px;font-weight:800;color:${tieneRiesgoSobregiro ? '#ef4444' : 'var(--verde)'};text-transform:uppercase;letter-spacing:0.05em;">
             ${tieneRiesgoSobregiro ? (isEn ? '⚠️ OVERDRAFT ALERT' : '⚠️ ALERTA DE SOBREGIRO') : (isEn ? '🎯 CLOSING PROJECTION' : '🎯 PROYECCIÓN DE CIERRE')}
           </span>
           <span style="font-size:11px;color:#94a3b8;">${isEn ? `Day ${diaActual} of ${ultimoDiaMes} (${diasRestantes}d left)` : `Día ${diaActual} de ${ultimoDiaMes} (${diasRestantes}d restantes)`}</span>
         </div>
 
-        <div style="font-size:24px;font-weight:900;color:${esSuperavit ? 'var(--verde)' : '#ef4444'};margin-bottom:6px;">
-          ${esSuperavit ? '+' : ''}${fmt(balanceProyectadoFinDeMes)}
+        <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <div style="font-size:24px;font-weight:900;color:${esSuperavit ? 'var(--verde)' : '#ef4444'};">
+            ${esSuperavit ? '+' : ''}${fmt(balanceProyectadoFinDeMes)}
+          </div>
+          ${diasRunway !== null ? `<span style="font-size:11px;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);padding:2px 9px;border-radius:999px;">⏳ ${isEn ? `Runway: ${diasRunway} days` : `Autonomía: ${diasRunway} días`}</span>` : ''}
         </div>
 
-        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.4;margin:0;">
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.4;margin:0 0 12px;">
           ${tieneRiesgoSobregiro
             ? (isEn
               ? `At current spend velocity (${fmt(burnRateDiario)}/day), <strong>your available funds will deplete on day ${diaCero} of this month</strong>. Limit spending to a max of ${fmt(disponibleActual / diasRestantes)}/day to finish with a positive balance.`
@@ -563,6 +576,21 @@ window.FinancialPredictor = (function () {
               : `Al ritmo actual de gasto (${fmt(burnRateDiario)}/día), <strong>cerrarás el mes con un excedente libre de ${fmt(balanceProyectadoFinDeMes)}</strong> listo para tus metas de ahorro.`)
           }
         </p>
+
+        <!-- Mapa de Flujo de Dinero estilo Monarch -->
+        <div style="background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;">
+          <div style="font-size:10.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;">${isEn ? "Monthly Cash-Flow Distribution" : "Mapa de Flujo de Caja del Mes"}</div>
+          <div style="width:100%;height:9px;border-radius:6px;overflow:hidden;display:flex;background:rgba(255,255,255,0.06);margin-bottom:6px;">
+            <div style="width:${pctGastadoHoy}%;background:#38bdf8;" title="Ejecutado"></div>
+            <div style="width:${pctSubsRest}%;background:#f59e0b;" title="Suscripciones pendientes"></div>
+            <div style="width:${pctLibreProy}%;background:#22c55e;" title="Margen proyectado"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:10px;color:#cbd5e1;">
+            <span>🔵 ${isEn ? "Spent:" : "Ejecutado:"} <strong>${pctGastadoHoy}%</strong></span>
+            <span>🟡 ${isEn ? "Upcoming bills:" : "Fijos pend.:"} <strong>${pctSubsRest}%</strong></span>
+            <span>🟢 ${isEn ? "Free margin:" : "Margen:"} <strong>${pctLibreProy}%</strong></span>
+          </div>
+        </div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">

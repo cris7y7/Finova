@@ -59,6 +59,24 @@ public class MainActivity extends BridgeActivity {
     public static volatile boolean isActivityVisible = false;
     private static final String TAG = "NOVYRA_MAIN";
     private static final int PERMISSION_REQUEST_RECORD_AUDIO = 201;
+    private static final String PREFS_SECURITY = "novyra_security_prefs";
+    private static final String KEY_FLAG_SECURE = "novyra_flag_secure";
+
+    public void aplicarFlagSecureEnVentana(final boolean enabled) {
+        runOnUiThread(() -> {
+            try {
+                if (getWindow() != null) {
+                    if (enabled) {
+                        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+                    } else {
+                        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Error aplicando FLAG_SECURE", e);
+            }
+        });
+    }
 
     private boolean oauthYaProcesado = false;
     private String pendingWidgetAction = null;
@@ -270,6 +288,31 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // OWASP MASVS Nivel 2: Anti-Tapjacking, Anti-Debugging en Release y FLAG_SECURE persistente
+        try {
+            if (getWindow() != null && getWindow().getDecorView() != null) {
+                getWindow().getDecorView().setFilterTouchesWhenObscured(true);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "No se pudo activar setFilterTouchesWhenObscured", e);
+        }
+
+        try {
+            WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        } catch (Exception e) {
+            Log.w(TAG, "No se pudo configurar setWebContentsDebuggingEnabled", e);
+        }
+
+        try {
+            SharedPreferences secPrefs = getSharedPreferences(PREFS_SECURITY, Context.MODE_PRIVATE);
+            boolean flagSecureActivo = secPrefs.getBoolean(KEY_FLAG_SECURE, false);
+            if (flagSecureActivo) {
+                aplicarFlagSecureEnVentana(true);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "No se pudo restaurar preferencia FLAG_SECURE", e);
+        }
 
         try {
             registrarReceiverNotificaciones();
@@ -937,18 +980,43 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     @JavascriptInterface
+                    public void setFlagSecure(boolean enabled) {
+                        try {
+                            SharedPreferences secPrefs = getSharedPreferences(PREFS_SECURITY, Context.MODE_PRIVATE);
+                            secPrefs.edit().putBoolean(KEY_FLAG_SECURE, enabled).apply();
+                        } catch (Exception e) {
+                            Log.w(TAG, "Error guardando preferencia FLAG_SECURE", e);
+                        }
+                        aplicarFlagSecureEnVentana(enabled);
+                    }
+
+                    @JavascriptInterface
+                    public boolean getFlagSecure() {
+                        try {
+                            SharedPreferences secPrefs = getSharedPreferences(PREFS_SECURITY, Context.MODE_PRIVATE);
+                            return secPrefs.getBoolean(KEY_FLAG_SECURE, false);
+                        } catch (Exception e) {
+                            return false;
+                        }
+                    }
+
+                    @JavascriptInterface
                     public void activarPantallaPrivacidad(boolean activar) {
-                        runOnUiThread(() -> {
-                            try {
-                                if (activar) {
-                                    getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-                                } else {
-                                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                                }
-                            } catch (Exception e) {
-                                Log.w(TAG, "Error cambiando FLAG_SECURE", e);
-                            }
-                        });
+                        setFlagSecure(activar);
+                    }
+
+                    @JavascriptInterface
+                    public void limpiarDatosNativos() {
+                        try {
+                            getSharedPreferences(PREFS_SECURITY, Context.MODE_PRIVATE).edit().clear().commit();
+                            getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).edit().clear().commit();
+                            getSharedPreferences("novyra_onboarding_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+                            BankNotificationService.limpiarNotificacionesPendientesNativas(MainActivity.this);
+                            aplicarFlagSecureEnVentana(false);
+                            NOVYRAWidget.forzarActualizacion(MainActivity.this);
+                        } catch (Exception e) {
+                            Log.w(TAG, "Error limpiando datos nativos en restablecimiento de fábrica", e);
+                        }
                     }
 
                 }, "Android");
@@ -1005,7 +1073,7 @@ public class MainActivity extends BridgeActivity {
             String fullDataStr = data.getFragment() != null ? data.getFragment() : data.getQuery();
             if (fullDataStr == null) fullDataStr = data.toString();
 
-            if (fullDataStr.contains("access_token") || fullDataStr.contains("code")) {
+            if (fullDataStr.contains("access_token") || fullDataStr.contains("code") || fullDataStr.contains("error")) {
                 oauthYaProcesado = true;
                 setIntent(new Intent());
                 final String tokenPayload = fullDataStr;

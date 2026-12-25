@@ -120,13 +120,20 @@ window.InvestmentsNetWorth = (function () {
   // ── Cálculo Integral de Patrimonio Neto ────────────────────────────────
   function calcularPatrimonioNeto() {
     let totalCuentas = 0;
+    let totalTarjetasUsado = 0;
     try {
-      const rawCuentas = localStorage.getItem("novyra_cuentas");
-      if (rawCuentas) {
-        const cuentas = JSON.parse(rawCuentas);
+      const cuentas = typeof cargarCuentas === "function"
+        ? cargarCuentas()
+        : JSON.parse(localStorage.getItem("novyra_cuentas") || localStorage.getItem("cuentas") || "[]");
+      if (Array.isArray(cuentas)) {
         cuentas.forEach(c => {
           if (c.tipo !== "credito") {
-            totalCuentas += (c.saldo || 0);
+            totalCuentas += Number(c.saldo || 0);
+          } else {
+            const usado = c.deudaActual !== undefined
+              ? Math.max(0, Number(c.deudaActual) || 0)
+              : (c.saldo < 0 ? Math.abs(c.saldo) : 0);
+            totalTarjetasUsado += usado;
           }
         });
       }
@@ -134,11 +141,12 @@ window.InvestmentsNetWorth = (function () {
 
     let totalMetas = 0;
     try {
-      const rawMetas = localStorage.getItem("metasAhorro");
-      if (rawMetas) {
-        const metas = JSON.parse(rawMetas);
+      const metas = typeof cargarMetas === "function"
+        ? cargarMetas()
+        : JSON.parse(localStorage.getItem("metasAhorro") || "[]");
+      if (Array.isArray(metas)) {
         metas.forEach(m => {
-          totalMetas += (m.actual || 0);
+          totalMetas += Number(m.actual || 0);
         });
       }
     } catch (e) {}
@@ -167,10 +175,11 @@ window.InvestmentsNetWorth = (function () {
 
     let totalActivosVarios = 0;
     try {
-      const rawAct = localStorage.getItem("activosFinanzas");
-      if (rawAct) {
-        const act = JSON.parse(rawAct);
-        act.forEach(a => { totalActivosVarios += (a.monto || 0); });
+      const act = typeof cargarActivos === "function"
+        ? cargarActivos()
+        : JSON.parse(localStorage.getItem("activosFinanzas") || localStorage.getItem("activos") || "[]");
+      if (Array.isArray(act)) {
+        act.forEach(a => { totalActivosVarios += Number(a.monto || 0); });
       }
     } catch (e) {}
 
@@ -178,26 +187,13 @@ window.InvestmentsNetWorth = (function () {
 
     let totalDeudas = 0;
     try {
-      const rawDeudas = localStorage.getItem("deudas");
-      if (rawDeudas) {
-        const deudas = JSON.parse(rawDeudas);
+      const deudas = typeof cargarDeudas === "function"
+        ? cargarDeudas()
+        : JSON.parse(localStorage.getItem("deudas") || "[]");
+      if (Array.isArray(deudas)) {
         deudas.forEach(d => {
-          if (!d.pagada && d.tipo === "debo") {
-            totalDeudas += (d.monto || 0);
-          }
-        });
-      }
-    } catch (e) {}
-
-    let totalTarjetasUsado = 0;
-    try {
-      const rawCuentas = localStorage.getItem("novyra_cuentas");
-      if (rawCuentas) {
-        const cuentas = JSON.parse(rawCuentas);
-        cuentas.forEach(c => {
-          if (c.tipo === "credito" && c.limiteCredito && c.saldo !== undefined) {
-            const usado = (c.saldo < 0) ? Math.abs(c.saldo) : 0;
-            totalTarjetasUsado += usado;
+          if (!d.pagada && (d.tipo === "debo" || d.tipo === "yo_debo" || !d.tipo)) {
+            totalDeudas += Number(d.saldoPendiente !== undefined ? d.saldoPendiente : (d.monto || 0));
           }
         });
       }
@@ -323,7 +319,7 @@ window.InvestmentsNetWorth = (function () {
               </div>
 
               <div onclick="InvestmentsNetWorth.abrirModalSimulador()" style="cursor:pointer;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:12px 10px;text-align:center;transition:0.2s;" onmouseover="this.style.borderColor='rgba(6,182,212,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.06)'">
-                <div style="font-size:24px;margin-bottom:4px;">🔮</div>
+                <div style="margin-bottom:4px;color:#38bdf8;display:flex;justify-content:center;">${typeof window.svgIcon === "function" ? window.svgIcon("sparkles", 22) : ""}</div>
                 <div style="font-size:12px;font-weight:800;color:#fff;">${isEn ? 'Simulator' : 'Simulador'}</div>
                 <div style="font-size:10px;color:#38bdf8;margin-top:2px;">${isEn ? 'Compound Interest' : 'Interés Compuesto'}</div>
               </div>
@@ -347,8 +343,9 @@ window.InvestmentsNetWorth = (function () {
             <span>💡</span>
             <span>${isEn ? 'Showing an <strong>interactive demo portfolio</strong> (CD, S&P 500, Bitcoin).' : 'Mostrando un <strong>portafolio de ejemplo interactivo</strong> (CDT, S&P 500, Bitcoin).'}</span>
           </div>
-          <button onclick="InvestmentsNetWorth.limpiarEjemplosYCrear()" class="btn-sm btn-gris" style="margin:0;padding:5px 10px;font-size:10.5px;white-space:nowrap;border-radius:10px;color:#fca5a5;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.1);">
-            ${isEn ? '🗑️ Clear & Create Mine' : '🗑️ Limpiar & Crear Mío'}
+          <button onclick="InvestmentsNetWorth.limpiarEjemplosYCrear()" class="btn-sm btn-gris" style="margin:0;padding:5px 10px;font-size:10.5px;white-space:nowrap;border-radius:10px;color:#fca5a5;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.1);display:inline-flex;align-items:center;gap:4px;">
+            ${typeof window.svgIcon === "function" ? window.svgIcon("trash", 12) : ""}
+            <span>${isEn ? 'Clear & Create Mine' : 'Limpiar & Crear Mío'}</span>
           </button>
         </div>
       ` : ''}
@@ -390,14 +387,14 @@ window.InvestmentsNetWorth = (function () {
         </div>
 
         <!-- ACCIONES RÁPIDAS -->
-        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:14px;">
-          <button onclick="InvestmentsNetWorth.abrirModalNuevaInversion()" class="btn-primary" style="margin:0;padding:12px 10px;border-radius:14px;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;box-shadow:0 4px 15px rgba(34,197,94,0.25);white-space:nowrap;">
-            <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <button onclick="InvestmentsNetWorth.abrirModalNuevaInversion()" class="btn-primary" style="flex:1 1 142px;min-width:0;box-sizing:border-box;margin:0;padding:11px 10px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;box-shadow:0 4px 15px rgba(34,197,94,0.25);white-space:nowrap;">
+            <i data-lucide="plus-circle" style="width:15px;height:15px;flex-shrink:0;"></i>
             <span>${isEn ? '+ New Investment' : '+ Nueva Inversión'}</span>
           </button>
-          <button onclick="InvestmentsNetWorth.abrirModalSimulador()" class="btn-azul" style="margin:0;padding:12px 10px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 4px 15px rgba(2,132,199,0.2);white-space:nowrap;">
-            <i data-lucide="calculator" style="width:15px;height:15px;"></i>
-            <span>${isEn ? '🔮 Compound Interest' : '🔮 Interés Compuesto'}</span>
+          <button onclick="InvestmentsNetWorth.abrirModalSimulador()" class="btn-azul" style="flex:1 1 142px;min-width:0;box-sizing:border-box;margin:0;padding:11px 10px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 4px 15px rgba(2,132,199,0.2);white-space:nowrap;">
+            <i data-lucide="calculator" style="width:15px;height:15px;flex-shrink:0;"></i>
+            <span>${isEn ? 'Compound Interest' : 'Interés Compuesto'}</span>
           </button>
         </div>
       </div>
@@ -423,7 +420,7 @@ window.InvestmentsNetWorth = (function () {
         <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:6px;font-size:10px;text-align:center;">
           <div style="background:rgba(34,197,94,0.08);padding:8px 2px;border-radius:10px;border:1px solid rgba(34,197,94,0.2);">
             <div style="font-weight:800;color:var(--verde);font-size:12px;">${pctLiquidez}%</div>
-            <div style="color:var(--muted);margin-top:2px;">${isEn ? '💵 Liquidity' : '💵 Liquidez'}</div>
+            <div style="color:var(--muted);margin-top:2px;">${isEn ? 'Liquidity' : 'Liquidez'}</div>
           </div>
           <div style="background:rgba(56,189,248,0.08);padding:8px 2px;border-radius:10px;border:1px solid rgba(56,189,248,0.2);">
             <div style="font-weight:800;color:#38bdf8;font-size:12px;">${pctRentaFija}%</div>
@@ -466,18 +463,18 @@ window.InvestmentsNetWorth = (function () {
             }
 
             return `
-              <div style="background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 16px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                  <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:20px;">
+              <div style="background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 16px;box-sizing:border-box;max-width:100%;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">
+                  <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                    <div style="width:38px;height:38px;flex-shrink:0;border-radius:12px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:20px;">
                       ${inv.emoji || '📈'}
                     </div>
-                    <div>
-                      <div style="font-size:13.5px;font-weight:800;color:var(--text);">${inv.nombre}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:13.5px;font-weight:800;color:var(--text);word-break:break-word;">${inv.nombre}</div>
                       <div style="font-size:11px;color:var(--muted);margin-top:1px;">${inv.institucion || (isEn ? 'Investment' : 'Inversión')} ${inv.tasaAnual ? `• ${inv.tasaAnual}% E.A.` : ''}</div>
                     </div>
                   </div>
-                  <div style="text-align:right;">
+                  <div style="text-align:right;flex-shrink:0;white-space:nowrap;">
                     <div style="font-size:15px;font-weight:900;color:var(--text);">${fmt(inv.valorActual || inv.capitalInvertido)}</div>
                     <div style="font-size:11px;color:${ganancia >= 0 ? 'var(--verde)' : '#ef4444'};font-weight:800;margin-top:1px;">
                       ${ganancia >= 0 ? '+' : ''}${fmt(ganancia)} (${ganPct}%)
@@ -485,14 +482,14 @@ window.InvestmentsNetWorth = (function () {
                   </div>
                 </div>
 
-                <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.05);padding-top:10px;margin-top:8px;font-size:11.5px;">
-                  <div style="display:flex;gap:6px;align-items:center;">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid rgba(255,255,255,0.05);padding-top:10px;margin-top:8px;font-size:11.5px;">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <span style="color:var(--muted);">${isEn ? 'Invested' : 'Invertido'}: <strong>${fmt(inv.capitalInvertido)}</strong></span>
                     ${badgeVence}
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    <button onclick="InvestmentsNetWorth.abrirModalActualizarValor('${inv.id}')" class="btn-sm btn-gris" style="padding:4px 10px;font-size:11px;margin:0;border-radius:8px;">${isEn ? '✏️ Update' : '✏️ Actualizar'}</button>
-                    <button onclick="InvestmentsNetWorth.eliminarInversion('${inv.id}')" class="btn-sm btn-gris" style="padding:4px 8px;font-size:11px;margin:0;color:var(--hint);border-radius:8px;">✕</button>
+                  <div style="display:flex;gap:6px;align-items:center;margin-left:auto;">
+                    <button onclick="InvestmentsNetWorth.abrirModalActualizarValor('${inv.id}')" class="btn-sm btn-gris" style="padding:5px 10px;font-size:11px;margin:0;border-radius:8px;">${isEn ? '✏️ Update' : '✏️ Actualizar'}</button>
+                    <button onclick="InvestmentsNetWorth.eliminarInversion('${inv.id}')" class="btn-sm btn-gris" style="padding:5px 8px;font-size:11px;margin:0;color:var(--hint);border-radius:8px;">✕</button>
                   </div>
                 </div>
               </div>

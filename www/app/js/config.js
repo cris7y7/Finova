@@ -31,11 +31,23 @@ const HEROICONS_PATHS = {
   "warning": `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />`,
   "bell": `<path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />`,
   "download": `<path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />`,
-  "plug": `<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />`
+  "plug": `<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />`,
+  "zap": `<path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />`,
+  "credit-card": `<rect x="2" y="5" width="20" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round" /><line x1="2" y1="10" x2="22" y2="10" stroke-linecap="round" stroke-linejoin="round" />`,
+  "camera": `<path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" /><circle cx="12" cy="13" r="4" stroke-linecap="round" stroke-linejoin="round" />`,
+  "image": `<rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" stroke-linecap="round" stroke-linejoin="round" />`,
+  "home": `<path stroke-linecap="round" stroke-linejoin="round" d="M3 9.75L12 3l9 6.75V20a1 1 0 01-1 1h-5.25v-6.25h-5.5V21H4a1 1 0 01-1-1V9.75z" />`,
+  "briefcase": `<rect x="2" y="7" width="20" height="14" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" /><path stroke-linecap="round" stroke-linejoin="round" d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />`,
+  "shield": `<path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />`,
+  "rocket": `<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09zM12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z" />`,
+  "award": `<circle cx="12" cy="8" r="6" stroke-linecap="round" stroke-linejoin="round" /><path stroke-linecap="round" stroke-linejoin="round" d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />`,
+  "moon": `<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />`,
+  "repeat": `<polyline points="17 1 21 5 17 9" stroke-linecap="round" stroke-linejoin="round" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 11V9a4 4 0 014-4h14" /><polyline points="7 23 3 19 7 15" stroke-linecap="round" stroke-linejoin="round" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 13v2a4 4 0 01-4 4H3" />`
 };
 
 const EMOJI_ICON_MAP = {
   "💸": { icon: "banknote", color: "var(--verde)" },
+  "⚡": { icon: "zap", color: "#10b981" },
   "📊": { icon: "bar-chart-2", color: "#3b82f6" },
   "🎯": { icon: "target", color: "#f59e0b" },
   "📋": { icon: "clipboard-list", color: "var(--verde)" },
@@ -54,24 +66,31 @@ const EMOJI_ICON_MAP = {
   "☁️": { icon: "cloud", color: "#3b82f6" },
   "🔵": { icon: "cloud", color: "#3b82f6" },
   "💰": { icon: "banknote", color: "#f59e0b" },
-  "💳": { icon: "banknote", color: "#a855f7" },
+  "💳": { icon: "credit-card", color: "#a855f7" },
   "🤝": { icon: "users", color: "var(--verde)" },
-  "😬": { icon: "target", color: "#ef4444" },
+  "😬": { icon: "warning", color: "#ef4444" },
   "🔥": { icon: "flame", color: "#f97316" },
   "🧮": { icon: "calculator", color: "var(--verde)" },
   "🏷️": { icon: "tag", color: "#06b6d4" },
-  "📷": { icon: "target", color: "var(--verde)" },
-  "🖼️": { icon: "target", color: "var(--text2)" },
+  "📷": { icon: "camera", color: "var(--verde)" },
+  "🖼️": { icon: "image", color: "var(--text2)" },
   "📖": { icon: "clipboard-list", color: "var(--verde)" },
-  "💚": { icon: "target", color: "var(--verde)" },
-  "🏠": { icon: "banknote", color: "var(--verde)" },
+  "💚": { icon: "shield", color: "var(--verde)" },
+  "🏠": { icon: "home", color: "var(--verde)" },
   "👤": { icon: "users", color: "var(--text2)" },
   "👩": { icon: "users", color: "#ec4899" },
   "👨": { icon: "users", color: "#3b82f6" },
   "👫": { icon: "users", color: "#a855f7" },
-  "💼": { icon: "banknote", color: "#f59e0b" },
-  "🎓": { icon: "target", color: "#3b82f6" },
-  "✈️": { icon: "target", color: "#06b6d4" }
+  "💼": { icon: "briefcase", color: "#f59e0b" },
+  "🎓": { icon: "award", color: "#3b82f6" },
+  "✈️": { icon: "rocket", color: "#06b6d4" },
+  "🚀": { icon: "rocket", color: "#38bdf8" },
+  "👑": { icon: "award", color: "#eab308" },
+  "🏆": { icon: "award", color: "#eab308" },
+  "🌱": { icon: "sparkles", color: "#10b981" },
+  "💤": { icon: "moon", color: "#64748b" },
+  "🔁": { icon: "repeat", color: "#10b981" },
+  "🔔": { icon: "bell", color: "#f59e0b" }
 };
 
 function renderSvgIcon(name, size = 18, color = "currentColor", extraClass = "") {
@@ -112,8 +131,8 @@ const TR = {
     addcat: "+ Agregar", btnGasto: "Guardar gasto", guardarCambios: "Guardar cambios ✏️",
     guardmeta: "Guardar meta", guardlim: "Guardar límite", guardLimDiario: "Guardar",
     addrec: "+ Agregar recurrente", aplicarrec: "↩ Aplicar al mes actual",
-    exportar: "📦 Copia de seguridad (JSON)", exportarCSV: "📊 Exportar a CSV / Excel",
-    importar: "📥 Restaurar copia", exportTitle: "💾 Copia de seguridad",
+    exportar: "Copia de seguridad (JSON)", exportarCSV: "Exportar a CSV / Excel",
+    importar: "Restaurar copia", exportTitle: "Copia de seguridad",
     hoy: "Hoy", mes: "Este mes", prom: "Promedio diario", mayor: "Día de mayor gasto",
     disponible: "Disponible para ahorro", metaDefine: "Define tu meta abajo",
     recDesc: "Gastos fijos que se repiten cada mes (ej: arriendo, suscripciones, servicios).",
@@ -166,7 +185,7 @@ const TR = {
     ob2Titulo: "Elige tu moneda principal", ob2Desc: "Todos tus gastos y resúmenes se visualizarán en esta moneda.", ob2Btn: "Continuar",
     ob3Titulo: "Recordatorios de pagos 🔔", ob3Desc: "Toca cualquier día en el calendario para programar alertas de pagos pendientes.", ob3Btn: "¡Entendido!", ob3Skip: "Siguiente",
     ob4Titulo: "¡Todo listo! 🎉", ob4Desc: "¿Te gustaría ver un tutorial rápido sobre cómo funciona NOVYRA?", ob4Btn: "Ver tutorial 📖", ob4Skip: "Comenzar →",
-    tutTitle: "📖 Tutorial", tutBtn: "📖 Ver tutorial", verTutorial: "Ver tutorial",
+    tutTitle: "Recorrido Interactivo", tutBtn: "Ver tutorial", verTutorial: "Recorrido interactivo de NOVYRA (30s)",
     tut: [
       { icon: "💸", titulo: "1. Pulso Diario y Entrada Rápida", desc: "Registra gastos en segundos escribiendo rápido ('Café 5k'), dictando con tu voz ('Almuerzo 20k') o tomando foto con el Escáner OCR inteligente, que detecta la tienda, la prenda u objeto y el total exacto." },
       { icon: "⚡", titulo: "2. Radar Bancario 24/7", desc: "Activa con 1 toque el detector de notificaciones bancarias. NOVYRA registrará automáticamente tus compras de Nequi, Bancolombia, DaviPlata o Nu incluso con la app cerrada, bloqueando correos y spam al 100%." },
@@ -190,7 +209,12 @@ const TR = {
     recuerdoTituloSinGastos: "📝 ¿Registraste tus gastos hoy?", recuerdoCuerpoSinGastos: "Aún no has ingresado gastos hoy. ¡Abre NOVYRA y mantén tus datos al día!",
     recuerdoTituloConGastos: "📊 Resumen diario", recuerdoCuerpoConGastos: (t) => `Hoy gastaste ${t}. ¡Excelente control!`,
     recuerdo24hTitulo: "⏰ 24h sin registros", recuerdo24hCuerpo: "No has registrado ningún gasto en las últimas 24 horas.",
-    peligroTitle: "⚠️ Zona de peligro", resetBtn: "🗑️ Eliminar todos los datos del perfil",
+    peligroTitle: "Vaciar datos del perfil activo",
+    peligroSub: "Borra los gastos, metas y presupuestos de este perfil sin afectar otros perfiles ni tus copias en Google Drive.",
+    resetBtn: "Eliminar datos del perfil actual",
+    fabricaTitle: "Restablecer App de Fábrica",
+    fabricaSub: "Destruye todos los perfiles, cuentas, PIN y datos locales de este dispositivo (requiere doble confirmación).",
+    fabricaBtn: "Restablecer aplicación de fábrica",
     resetConfirm: "¿Estás seguro? Se borrarán PERMANENTEMENTE todos los datos del perfil activo.",
     calTip: "💡 Toca cualquier fecha para revisar gastos o agregar recordatorios de pago.",
     sinRecMes: "Sin recordatorios programados para este mes.",
@@ -198,7 +222,7 @@ const TR = {
     recGuardadoOk: "Recordatorio guardado 🔔", recGuardadoFail: "Por favor escribe un título", recElimOk: "Recordatorio eliminado",
     recFormLabel: "+ Nuevo recordatorio", recGuardarBtn: "🔔 Guardar recordatorio",
     recTipoPago: "💳 Pago", recTipoNota: "📝 Nota", recTipoMeta: "🎯 Meta",
-    recInfoBox: "📣 Te notified at the selected time.",
+    recInfoBox: "🔔 Te notificaremos a la hora seleccionada.",
     calcUsar: "✅ Utilizar este valor",
     tCatVacia: "Por favor escribe el nombre de la categoría", tCatExiste: "Esa categoría ya existe", tCatOk: "Categoría agregada ✅",
     tMontoMal: "Ingresa un monto válido", tGastoOk: "Gasto registrado 💸",
@@ -232,17 +256,17 @@ const TR = {
     resumenSemanalOn: "Activado", resumenSemanalOff: "Desactivado",
     driveTitle: "☁️ Copia de seguridad en Google Drive",
     navFinanzas: "Finanzas", hFinanzas: "💰 Resumen Financiero",
-    fnValorNeto: "Patrimonio neto", fnActivos: "🏦 Activos y Cuentas", fnNuevoActivo: "+ Nuevo activo",
-    fnTipoBanco: "🏦 Cuenta Bancaria", fnTipoEfectivo: "💵 Efectivo", fnTipoInversion: "📈 Inversiones",
-    fnBtnAgregarActivo: "+ Agregar activo", fnFlujoCaja: "📊 Flujo de Caja", fnIngresos: "💰 Fuentes de Ingreso Fijo",
+    fnValorNeto: "Patrimonio neto", fnActivos: "Activos y Cuentas", fnNuevoActivo: "+ Nuevo activo",
+    fnTipoBanco: "Cuenta Bancaria", fnTipoEfectivo: "Efectivo", fnTipoInversion: "Inversiones",
+    fnBtnAgregarActivo: "+ Agregar activo", fnFlujoCaja: "Flujo de Caja", fnIngresos: "Fuentes de Ingreso Fijo",
     fnIngresosDesc: "Registra tus ingresos fijos para calcular tu flujo de caja neto.",
     fnFrecMensual: "Mensual", fnFrecQuincenal: "Quincenal", fnFrecSemanal: "Semanal", fnBtnAgregarIngreso: "+ Agregar ingreso",
-    ob_titulo_0: "Bienvenido a NOVYRA", ob_desc_0: "Tu asistente personal de finanzas con Inteligencia Artificial.",
-    ob_feat1_title: "Radar Bancario & Billeteras Espejo", ob_feat1_desc: "Registra tus gastos solos al recibir notificaciones de Nequi, Bancolombia, Nu y más, sin pedirte claves ni números de tarjeta.",
-    ob_feat2_title: "Escáner OCR de Facturas, Voz y NOVI AI", ob_feat2_desc: "Toma foto a tus recibos, dicta gastos por voz ('Almuerzo 20k') o consulta a tu asesor financiero con IA.",
-    ob_feat3_title: "Privacidad Militar 100% Local", ob_feat3_desc: "Cifrado AES-256 en tu dispositivo y respaldos privados en tu propio Google Drive. Nadie más puede ver tu dinero.",
-    ob_btn_0: "Empezar →", ob_titulo_1: "Elige tu moneda", ob_desc_1: "Puedes modificarla en cualquier momento desde ajustes.",
-    ob_btn_1: "Entrar a NOVYRA →", ob_skip_1: "Saltar por ahora",
+    ob_titulo_0: "Bienvenido a NOVYRA", ob_desc_0: "Arquitectura financiera inteligente con IA, automatización bancaria y privacidad total.",
+    ob_feat1_title: "Radar Bancario & Billeteras Espejo", ob_feat1_desc: "Detecta tus compras al instante en Nequi, Bancolombia, Nu y más, sin pedirte claves ni números de tarjeta.",
+    ob_feat2_title: "Vision-OCR 2.0, Voz y NOVI AI", ob_feat2_desc: "Escanea tirillas y comprobantes en 1 toque, dicta gastos ('Almuerzo 20k') o conversa con tu copiloto IA.",
+    ob_feat3_title: "Bóveda Cero-Conocimiento AES-256", ob_feat3_desc: "Tus datos viven cifrados en tu dispositivo con respaldo privado opcional en tu propio Google Drive.",
+    ob_btn_0: "Configurar mi espacio →", ob_titulo_1: "Personaliza tu experiencia", ob_desc_1: "Elige tu divisa base y el nivel de herramientas con el que deseas iniciar.",
+    ob_btn_1: "Entrar a NOVYRA →", ob_skip_1: "Hacer recorrido interactivo (30s)",
     selloPrivacidadTitulo: "100% Privado y Seguro (Zero-Knowledge)",
     selloPrivacidadDesc: "NOVYRA NUNCA te pedirá los 16 dígitos de tu tarjeta, CVV ni claves bancarias. Tus cuentas funcionan como un espejo inteligente que se actualiza con tus registros o con las notificaciones de tu banco.",
     verMovimientosBtn: "📋 Ver Movimientos",
@@ -292,7 +316,7 @@ const TR = {
     tcVacioBtn: "Agregar Nueva Tarjeta",
     btnNuevaCuenta: "+ Nueva Cuenta",
     btnNuevaTC: "+ Tarjeta Crédito",
-    btnTransferirCuentas: "💸 Transferir Entre Cuentas",
+    btnTransferirCuentas: "Transferir Entre Cuentas",
     mncTitulo: "Nueva Cuenta o Tarjeta Espejo",
     mncSelloTitulo: "100% Privado (Zero-Knowledge)",
     mncSelloDesc: "NOVYRA nunca te pedirá claves, CVV ni los 16 dígitos de tu tarjeta. Funciona como un espejo inteligente.",
@@ -356,7 +380,7 @@ const TR = {
     cfgAutoRegSub: "Guarda automáticamente los pagos detectados sin preguntar",
     btnPermisosAndroid: "Permisos Android",
     btnBandejaNotifs: "Bandeja & Historial",
-    btnBateriaExclusion: "⚡ Mantener activo en 2º plano (Sin límite de batería)",
+    btnBateriaExclusion: "Mantener activo en 2º plano (Sin límite de batería)",
     grpSeguridad: "Seguridad y Privacidad",
     cfgPinTitulo: "Seguridad (PIN)",
     grpDatos: "Datos & Migración Universal",
@@ -369,7 +393,7 @@ const TR = {
     dlCuentas: "Cuentas & TC",
     dlCompartido: "Pareja / Grupo",
     dlSuscripciones: "Suscripciones",
-    dlNotifs: "⚡ Atrapador Bancario",
+    dlNotifs: "Atrapador Bancario",
     dlPatrimonio: "Patrimonio & Inversiones",
     footerDescargarApk: "Descargar para Android",
     footerTerminos: "Términos y condiciones",
@@ -418,8 +442,8 @@ const TR = {
     addcat: "+ Add Category", btnGasto: "Save Expense", guardarCambios: "Save changes ✏️",
     guardmeta: "Save goal", guardlim: "Save limit", guardLimDiario: "Save",
     addrec: "+ Add recurring", aplicarrec: "↩ Apply to current month",
-    exportar: "📦 Backup (JSON)", exportarCSV: "📊 Export CSV / Excel",
-    importar: "📥 Restore Backup", exportTitle: "💾 Data Backup",
+    exportar: "Backup (JSON)", exportarCSV: "Export CSV / Excel",
+    importar: "Restore Backup", exportTitle: "Data Backup",
     hoy: "Today", mes: "This month", prom: "Daily avg.", mayor: "Highest spending day",
     disponible: "Available for savings", metaDefine: "Set your goal below",
     recDesc: "Rent, subscriptions, public utilities.",
@@ -472,7 +496,7 @@ const TR = {
     ob2Titulo: "Choose your primary currency", ob2Desc: "All your expenses and summaries will be displayed in this currency.", ob2Btn: "Continue",
     ob3Titulo: "Payment Reminders 🔔", ob3Desc: "Tap any day on the calendar to set up payment reminders.", ob3Btn: "Got it!", ob3Skip: "Next",
     ob4Titulo: "You're all set! 🎉", ob4Desc: "Would you like a quick walkthrough of NOVYRA's features?", ob4Btn: "View Tutorial 📖", ob4Skip: "Start →",
-    tutTitle: "📖 Tutorial", tutBtn: "📖 View Tutorial", verTutorial: "View Tutorial",
+    tutTitle: "Interactive Tour", tutBtn: "View Tutorial", verTutorial: "NOVYRA Interactive Tour (30s)",
     tut: [
       { icon: "💸", titulo: "1. Daily Pulse & Quick Entry", desc: "Log expenses in seconds by typing quickly ('Coffee 5k'), using your voice ('Lunch 20k'), or snapping a receipt photo with the Smart OCR Scanner that extracts store, items, and exact total." },
       { icon: "⚡", titulo: "2. 24/7 Bank Radar", desc: "Enable background bank notification detection with 1 tap. NOVYRA automatically captures payments and transfers from your bank apps even when closed, blocking emails and spam." },
@@ -496,7 +520,12 @@ const TR = {
     recuerdoTituloSinGastos: "📝 Have you logged your expenses today?", recuerdoCuerpoSinGastos: "No expenses recorded today. Open NOVYRA to log them!",
     recuerdoTituloConGastos: "📊 Daily Summary", recuerdoCuerpoConGastos: (t) => `You spent ${t} today. Keep it up!`,
     recuerdo24hTitulo: "⏰ 24h Inactivity Warning", recuerdo24hCuerpo: "You haven't logged any expense in the last 24 hours.",
-    peligroTitle: "⚠️ Danger Zone", resetBtn: "🗑️ Delete All Profile Data",
+    peligroTitle: "Clear Active Profile Data",
+    peligroSub: "Deletes expenses, goals, and budgets for this profile without affecting other profiles or your Google Drive backups.",
+    resetBtn: "Delete current profile data",
+    fabricaTitle: "Factory Reset App",
+    fabricaSub: "Permanently wipes all profiles, accounts, PIN, and local data on this device (requires double confirmation).",
+    fabricaBtn: "Factory reset application",
     resetConfirm: "Are you sure? ALL data for the active profile will be permanently deleted.",
     calTip: "💡 Tap any date to view expenses or add a payment reminder.",
     sinRecMes: "No reminders scheduled for this month.",
@@ -538,17 +567,17 @@ const TR = {
     resumenSemanalOn: "Enabled", resumenSemanalOff: "Disabled",
     driveTitle: "☁️ Google Drive Backup",
     navFinanzas: "Finance", hFinanzas: "💰 Finance Overview",
-    fnValorNeto: "Net Worth", fnActivos: "🏦 Assets & Accounts", fnNuevoActivo: "+ New Asset",
-    fnTipoBanco: "🏦 Bank Account", fnTipoEfectivo: "💵 Cash", fnTipoInversion: "📈 Investment",
-    fnBtnAgregarActivo: "+ Add Asset", fnFlujoCaja: "📊 Cash Flow", fnIngresos: "💰 Fixed Income Sources",
+    fnValorNeto: "Net Worth", fnActivos: "Assets & Accounts", fnNuevoActivo: "+ New Asset",
+    fnTipoBanco: "Bank Account", fnTipoEfectivo: "Cash", fnTipoInversion: "Investment",
+    fnBtnAgregarActivo: "+ Add Asset", fnFlujoCaja: "Cash Flow", fnIngresos: "Fixed Income Sources",
     fnIngresosDesc: "Register fixed income sources to calculate your net cash flow.",
     fnFrecMensual: "Monthly", fnFrecQuincenal: "Bi-weekly", fnFrecSemanal: "Weekly", fnBtnAgregarIngreso: "+ Add Income Source",
-    ob_titulo_0: "Welcome to NOVYRA", ob_desc_0: "Your AI-powered personal financial assistant.",
-    ob_feat1_title: "Bank Radar & Smart Mirror Wallets", ob_feat1_desc: "Automatically logs your expenses upon receiving notifications from Nequi, Bancolombia, Nu, and more, without passwords or card numbers.",
-    ob_feat2_title: "Receipt OCR Scanner, Voice & NOVI AI", ob_feat2_desc: "Snap a photo of your receipts, log expenses by voice ('Lunch 20k'), or chat with your AI financial advisor.",
-    ob_feat3_title: "100% On-Device Military Privacy", ob_feat3_desc: "AES-256 encryption on your device and private backups to your personal Google Drive. Nobody else sees your money.",
-    ob_btn_0: "Get Started →", ob_titulo_1: "Choose Your Currency", ob_desc_1: "You can change this anytime in settings.",
-    ob_btn_1: "Enter NOVYRA →", ob_skip_1: "Skip for now",
+    ob_titulo_0: "Welcome to NOVYRA", ob_desc_0: "Intelligent financial architecture powered by AI, bank automation, and total privacy.",
+    ob_feat1_title: "Bank Radar & Smart Mirror Wallets", ob_feat1_desc: "Automatically logs expenses from bank notifications without asking for passwords or card numbers.",
+    ob_feat2_title: "Vision-OCR 2.0, Voice & NOVI AI", ob_feat2_desc: "Scan receipts in 1 tap, dictate expenses ('Lunch 20k'), or consult your AI financial copilot.",
+    ob_feat3_title: "Zero-Knowledge AES-256 Vault", ob_feat3_desc: "Encrypted locally on your device with optional private backups to your own Google Drive.",
+    ob_btn_0: "Configure my workspace →", ob_titulo_1: "Customize Your Workspace", ob_desc_1: "Select your primary currency and initial workspace profile.",
+    ob_btn_1: "Enter NOVYRA →", ob_skip_1: "Take interactive tour (30s)",
     selloPrivacidadTitulo: "100% Private & Secure (Zero-Knowledge)",
     selloPrivacidadDesc: "NOVYRA NEVER asks for your 16 card digits, CVV, or banking passwords. Your accounts function as a smart mirror updated by your entries or bank notifications.",
     verMovimientosBtn: "📋 View Transactions",
@@ -598,7 +627,7 @@ const TR = {
     tcVacioBtn: "Add New Card",
     btnNuevaCuenta: "+ New Account",
     btnNuevaTC: "+ Credit Card",
-    btnTransferirCuentas: "💸 Transfer Between Accounts",
+    btnTransferirCuentas: "Transfer Between Accounts",
     mncTitulo: "New Account or Mirror Card",
     mncSelloTitulo: "100% Private (Zero-Knowledge)",
     mncSelloDesc: "NOVYRA never asks for passwords, CVV or 16 card digits. Functions as a smart mirror.",
@@ -662,7 +691,7 @@ const TR = {
     cfgAutoRegSub: "Automatically logs detected payments without prompting",
     btnPermisosAndroid: "Android Permissions",
     btnBandejaNotifs: "Inbox & History",
-    btnBateriaExclusion: "⚡ Keep active in background (No battery restriction)",
+    btnBateriaExclusion: "Keep active in background (No battery restriction)",
     grpSeguridad: "Security & Privacy",
     cfgPinTitulo: "PIN Security",
     grpDatos: "Data & Universal Migration",
@@ -675,7 +704,7 @@ const TR = {
     dlCuentas: "Accounts & Cards",
     dlCompartido: "Couple / Group",
     dlSuscripciones: "Subscriptions",
-    dlNotifs: "⚡ Bank Radar",
+    dlNotifs: "Bank Radar",
     dlPatrimonio: "Net Worth & Investments",
     footerDescargarApk: "Download for Android",
     footerTerminos: "Terms & Conditions",
@@ -795,8 +824,11 @@ function renderPerfiles() {
     let rawG = localStorage.getItem(keyG);
     let gs = (JSON.parse(rawG || "[]")).length;
     let esA = p.id === actual;
+    let avatarContent = (typeof reemplazarEmojisA3D === "function" && p.emoji)
+      ? reemplazarEmojisA3D(String(p.emoji))
+      : (typeof window.svgIcon === "function" ? window.svgIcon("user", 16) : (p.emoji || "Yo"));
     html += `<div class="perfil-item ${esA ? "activo-perfil" : ""}" onclick="activarPerfil('${p.id}')">
-<div class="perfil-avatar">${p.emoji}</div>
+<div class="perfil-avatar">${avatarContent}</div>
 <div class="perfil-info">
   <div class="perfil-nombre">${p.nombre}${esA ? ` <span style="color:var(--verde);font-size:11px;">(${T("perfilActivo")})</span>` : ""}</div>
   <div class="perfil-sub">${T("perfilGastos", gs)}</div>
@@ -808,13 +840,13 @@ ${perfiles.length > 1 && !esA ? `<div class="perfil-acciones"><span class="elimi
   if (cont2) cont2.innerHTML = html;
   let pA = perfiles.find(p => p.id === actual);
   let badge = document.getElementById("perfilActualBadge");
-  if (badge) { badge.innerText = pA ? `${pA.emoji} ${pA.nombre}` : ""; badge.style.display = perfiles.length > 1 ? "inline-block" : "none"; }
+  if (badge) { badge.innerText = pA ? `${pA.nombre}` : ""; badge.style.display = perfiles.length > 1 ? "inline-block" : "none"; }
 }
 function crearPerfil() {
   let nomInput = document.getElementById("nuevoPerfilNombreSec") || document.getElementById("nuevoPerfilNombre");
   let emojiInput = document.getElementById("nuevoPerfilEmojiSec") || document.getElementById("nuevoPerfilEmoji");
   let nom = nomInput ? nomInput.value.trim() : "";
-  let emoji = emojiInput ? emojiInput.value : "👤";
+  let emoji = emojiInput ? emojiInput.value : "Yo";
   if (!nom) return toast(T("tPerfilNomVacio"), "warn");
 
   guardarDatosPerfil();
@@ -835,6 +867,7 @@ function crearPerfil() {
   if (document.getElementById("nuevoPerfilNombreSec")) document.getElementById("nuevoPerfilNombreSec").value = "";
 
   activarPerfil(id);
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   toast(T("tPerfilCreadoOk"));
 }
 function activarPerfil(id) {
@@ -853,6 +886,7 @@ function activarPerfil(id) {
   renderRacha();
   renderSemana();
   renderLimiteDiario();
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
 
   let p = getPerfiles().find(x => x.id === id);
   toast(T("tPerfilActivo", p?.nombre || id));
@@ -864,6 +898,7 @@ function eliminarPerfil(id) {
   let prefix = id === "default" ? "" : `${id}__`;
   ["gastos", "categorias", "presupuesto", "recurrentes", "meta", "recordatoriosCal"].forEach(k => localStorage.removeItem(id === "default" ? k : `${id}__${k}`));
   if (getPerfilActual() === id) activarPerfil(perfiles[0]?.id || "default");
+  if (typeof window.notificarCambioYBackupDrive === "function") window.notificarCambioYBackupDrive();
   renderPerfiles(); toast(T("tPerfilElim"));
 }
 

@@ -254,7 +254,7 @@ public class BankNotificationService extends NotificationListenerService {
             }
         }
 
-        // EXTRA_TEXT_LINES (CharSequence[] o ArrayList)
+        // EXTRA_TEXT_LINES (CharSequence[] o ArrayList - InboxStyle)
         try {
             CharSequence[] textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
             if (textLines != null) {
@@ -264,6 +264,54 @@ public class BankNotificationService extends NotificationListenerService {
                         if (!sbText.toString().contains(l)) {
                             if (sbText.length() > 0) sbText.append(" ");
                             sbText.append(l);
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+
+        // EXTRA_CONVERSATION_TITLE (MessagingStyle header)
+        try {
+            Object convTitleObj = extras.get("android.conversationTitle");
+            if (convTitleObj != null) {
+                String ct = String.valueOf(convTitleObj).trim();
+                if (!ct.isEmpty() && !sbTitle.toString().contains(ct)) {
+                    if (sbTitle.length() > 0) sbTitle.append(" ");
+                    sbTitle.append(ct);
+                }
+            }
+        } catch (Exception ignored) {}
+
+        // EXTRA_MESSAGES & EXTRA_HISTORIC_MESSAGES (MessagingStyle Parcelable[] Bundles: Google Messages, Samsung Messages, Google Wallet, Banking Bots)
+        extraerMensajesDeMessagingStyle(extras, "android.messages", sbTitle, sbText);
+        extraerMensajesDeMessagingStyle(extras, "android.historicMessages", sbTitle, sbText);
+    }
+
+    private void extraerMensajesDeMessagingStyle(Bundle extras, String key, StringBuilder sbTitle, StringBuilder sbText) {
+        if (extras == null) return;
+        try {
+            android.os.Parcelable[] msgParcelables = extras.getParcelableArray(key);
+            if (msgParcelables != null && msgParcelables.length > 0) {
+                // Tomar los últimos mensajes (especialmente el más reciente en conversaciones agrupadas)
+                int startIdx = Math.max(0, msgParcelables.length - 3);
+                for (int i = startIdx; i < msgParcelables.length; i++) {
+                    android.os.Parcelable p = msgParcelables[i];
+                    if (p instanceof Bundle) {
+                        Bundle msgBundle = (Bundle) p;
+                        Object senderObj = msgBundle.get("sender");
+                        if (senderObj != null) {
+                            String sender = String.valueOf(senderObj).trim();
+                            if (!sender.isEmpty() && sbTitle.length() == 0) {
+                                sbTitle.append(sender);
+                            }
+                        }
+                        Object msgTextObj = msgBundle.get("text");
+                        if (msgTextObj != null) {
+                            String mt = String.valueOf(msgTextObj).trim();
+                            if (!mt.isEmpty() && !sbText.toString().contains(mt)) {
+                                if (sbText.length() > 0) sbText.append(" ");
+                                sbText.append(mt);
+                            }
                         }
                     }
                 }
@@ -380,7 +428,13 @@ public class BankNotificationService extends NotificationListenerService {
             }
         }
 
-        // D. Filtro de palabras basura (Spam Keywords / Ofertas / Publicidad)
+        // D. Filtro Anti-Smishing / Anti-Phishing (SMS falsos con links externos para "aprobar" o "cancelar" transferencias Bre-B / bancos)
+        if (containsPhishingSmishingTrap(combined)) {
+            Log.w(TAG, "🛡️ [Anti-Smishing] Bloqueada notificación sospechosa con enlace externo engañoso: " + debugLog);
+            return;
+        }
+
+        // D2. Filtro de palabras basura (Spam Keywords / Ofertas / Publicidad)
         if (containsSpamKeywords(combined)) {
             Log.d(TAG, "🚫 [Anti-Spam] Descartada por palabra spam/oferta: " + debugLog);
             return;
@@ -468,18 +522,32 @@ public class BankNotificationService extends NotificationListenerService {
             }
         }
 
+        boolean esFusionCruzada90s = false;
+        String merchantKey = (packageName + "|" + title + "|" + text).toLowerCase();
         synchronized (recentTxList) {
             recentTxList.removeIf(rt -> (now - rt.timestamp) > 900000L);
             for (RecentTx rt : recentTxList) {
                 boolean sameCus = !cus.isEmpty() && cus.equalsIgnoreCase(rt.cus);
                 boolean sameAmountWithin15Min = (parsedMonto > 0 && rt.amount == parsedMonto);
-                if (sameCus || sameAmountWithin15Min) {
-                    Log.d(TAG, "🛡️ [Deduplicación 15 Min] Duplicado reciente descartado. Monto: " + parsedMonto + ", CUS: " + cus);
+                boolean sameAmountWithin90Sec = sameAmountWithin15Min && ((now - rt.timestamp) <= 90000L);
+                boolean exactSameNotificationText = merchantKey.equals(rt.rawKey) && ((now - rt.timestamp) <= 180000L);
+
+                if (sameCus || exactSameNotificationText) {
+                    Log.d(TAG, "🛡️ [Deduplicación Exacta/CUS] Duplicado idéntico descartado. Monto: " + parsedMonto + ", CUS: " + cus);
                     return;
                 }
+
+                if (sameAmountWithin90Sec) {
+                    // En ventana de 90s del mismo monto (ej: App Bancaria + SMS + Gmail + Google Wallet),
+                    // permitimos el paso con flag posibleFusion90s=true para que JS fusione el comercio específico
+                    // o deduplique inteligentemente sin restar dos veces del widget nativo.
+                    esFusionCruzada90s = true;
+                    Log.d(TAG, "🔄 [Ventana 90s] Segunda señal del mismo monto admitida hacia JS para fusión/dedup sin doble cobro en widget. Monto: " + parsedMonto);
+                    break;
+                }
             }
-            if (parsedMonto > 0 || !cus.isEmpty()) {
-                recentTxList.add(new RecentTx(now, parsedMonto, cus));
+            if (!esFusionCruzada90s && (parsedMonto > 0 || !cus.isEmpty())) {
+                recentTxList.add(new RecentTx(now, parsedMonto, cus, merchantKey));
             }
         }
 
@@ -510,6 +578,7 @@ public class BankNotificationService extends NotificationListenerService {
                 json.put("sinMonto", false);
                 json.put("autoRegistrado", true);
                 json.put("requiereConfirmacion", false);
+                json.put("posibleFusion90s", esFusionCruzada90s);
 
                 // Asignar banco espejo exacto si el comprobante especifica "Pagaste con Nequi / Bancolombia / DaviPlata"
                 if (combinedNorm.contains("pagaste con nequi") || combinedNorm.contains("con nequi") || (isEmailPackage(packageName) && combinedNorm.contains("nequi"))) {
@@ -529,11 +598,15 @@ public class BankNotificationService extends NotificationListenerService {
                 guardarNotificacionEnDisco(this, payload);
 
                 // 3. Vibración háptica de confirmación de captura
-                vibrarRespuestaHaptica();
+                if (!esFusionCruzada90s) {
+                    vibrarRespuestaHaptica();
+                }
 
-                // 4. Actualización en tiempo real del Widget de escritorio en 2º plano
-                actualizarWidgetDesdeSegundoPlano(uniqueId, parsedMonto, title, text);
-                NOVYRAWidget.forzarActualizacion(this);
+                // 4. Actualización en tiempo real del Widget de escritorio en 2º plano (evitar doble resta si es fusión 90s)
+                if (!esFusionCruzada90s) {
+                    actualizarWidgetDesdeSegundoPlano(uniqueId, parsedMonto, title, text);
+                    NOVYRAWidget.forzarActualizacion(this);
+                }
 
                 // 5. Solo si MainActivity está visible, disparar señal ligera para que JS drene la cola
                 if (MainActivity.isActivityVisible) {
@@ -1122,6 +1195,31 @@ public class BankNotificationService extends NotificationListenerService {
     }
 
     /**
+     * Escudo Anti-Smishing / Anti-Phishing:
+     * En Colombia, ningún banco ni Bre-B envía enlaces web por SMS para "aprobar", "reclamar" o "cancelar" una transferencia o compra.
+     */
+    private boolean containsPhishingSmishingTrap(String text) {
+        if (text == null) return false;
+        String norm = java.text.Normalizer.normalize(text.toLowerCase(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        boolean hasExternalLink = norm.contains("http://") || norm.contains("https://") ||
+                                  norm.contains("bit.ly/") || norm.contains("tinyurl.com/") ||
+                                  norm.contains("t.co/") || norm.contains(".xyz/") || norm.contains(".top/");
+        if (!hasExternalLink) return false;
+
+        return norm.contains("aprobar el dinero") ||
+               norm.contains("aceptar la transferencia") ||
+               norm.contains("reclamar el dinero") ||
+               norm.contains("ingrese al siguiente enlace") ||
+               norm.contains("entra a este link") ||
+               norm.contains("cancele aqui") ||
+               norm.contains("anular la compra") ||
+               norm.contains("evitar el cobro") ||
+               norm.contains("bloqueo preventivo") ||
+               norm.contains("seran devueltos");
+    }
+
+    /**
      * Verifica si el texto contiene explícitamente nombres de entidades bancarias o pasarelas autorizadas.
      */
     private boolean containsAuthorizedBank(String text) {
@@ -1139,12 +1237,30 @@ public class BankNotificationService extends NotificationListenerService {
                t.contains("bold") ||
                t.contains("wompi") ||
                t.contains("transfiya") ||
+               t.contains("bre-b") ||
+               t.contains("bre b") ||
                t.contains("lulo") ||
                t.contains("rappipay") ||
                t.contains("rappi pay") ||
                t.contains("banco de bogota") ||
                t.contains("banco de bogotá") ||
                t.contains("bancodebogota") ||
+               t.contains("banco popular") ||
+               t.contains("av villas") ||
+               t.contains("avvillas") ||
+               t.contains("banco de occidente") ||
+               t.contains("caja social") ||
+               t.contains("dale!") ||
+               t.contains("movii") ||
+               t.contains("uala") ||
+               t.contains("ualá") ||
+               t.contains("pibank") ||
+               t.contains("littio") ||
+               t.contains("global66") ||
+               t.contains("dolarapp") ||
+               t.contains("google wallet") ||
+               t.contains("billetera de google") ||
+               t.contains("google pay") ||
                t.contains("falabella") ||
                t.contains("scotiabank") ||
                t.contains("colpatria") ||
@@ -1234,7 +1350,12 @@ public class BankNotificationService extends NotificationListenerService {
                                                   norm.contains("factura pagada") ||
                                                   norm.contains("pago a ") ||
                                                   norm.contains("pagaste");
-                boolean hasPromoOrPlan = norm.contains("plan") ||
+                boolean hasPromoOrPlan = norm.contains("plan pospago") ||
+                                         norm.contains("plan prepago") ||
+                                         norm.contains("plan movil") ||
+                                         norm.contains("plan hogar") ||
+                                         norm.contains("arma tu plan") ||
+                                         norm.contains("mejora tu plan") ||
                                          norm.contains("oferta") ||
                                          norm.contains("promo") ||
                                          norm.contains("giga") ||
@@ -1295,11 +1416,13 @@ public class BankNotificationService extends NotificationListenerService {
         long timestamp;
         long amount;
         String cus;
+        String rawKey;
 
-        RecentTx(long ts, long amt, String cus) {
+        RecentTx(long ts, long amt, String cus, String rawKey) {
             this.timestamp = ts;
             this.amount = amt;
             this.cus = cus != null ? cus : "";
+            this.rawKey = rawKey != null ? rawKey : "";
         }
     }
 
@@ -1335,6 +1458,7 @@ public class BankNotificationService extends NotificationListenerService {
                p.contains("daviplata") ||
                p.contains("davivienda") ||
                p.startsWith("nu.") ||
+               p.contains("com.nu.") ||
                p.contains("bbva") ||
                p.contains("bold") ||
                p.contains("wompi") ||
@@ -1345,6 +1469,19 @@ public class BankNotificationService extends NotificationListenerService {
                p.contains("falabella") ||
                p.contains("mercadopago") ||
                p.contains("bancodebogota") ||
+               p.contains("bancopopular") ||
+               p.contains("avvillas") ||
+               p.contains("bancodeoccidente") ||
+               p.contains("bancocajasocial") ||
+               p.contains("co.com.dale") ||
+               p.contains("movii") ||
+               p.contains("uala") ||
+               p.contains("pibank") ||
+               p.contains("littio") ||
+               p.contains("global66") ||
+               p.contains("dolarapp") ||
+               p.equals("com.google.android.apps.walletnfcrel") ||
+               p.contains("walletnfcrel") ||
                p.contains("itau") ||
                p.contains("santander") ||
                p.contains("banco") ||
@@ -1364,6 +1501,11 @@ public class BankNotificationService extends NotificationListenerService {
                t.contains("transferencia") ||
                t.contains("transferiste") ||
                t.contains("enviaste") ||
+               t.contains("pasaste plata") ||
+               t.contains("paso plata") ||
+               t.contains("sacaste") ||
+               t.contains("te cayo plata") ||
+               t.contains("te cayó plata") ||
                t.contains("recibiste") ||
                t.contains("retiro") ||
                t.contains("retiraste") ||

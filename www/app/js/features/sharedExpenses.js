@@ -238,7 +238,7 @@ window.SharedExpenses = (function () {
             👥
           </div>
 
-          <h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:#fff;text-align:center;width:100%;letter-spacing:-0.01em;">
+          <h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:var(--text);text-align:center;width:100%;letter-spacing:-0.01em;">
             ${isEn ? "Couple & Group Finances" : "Finanzas en Pareja & Grupos"}
           </h2>
 
@@ -692,12 +692,21 @@ window.SharedExpenses = (function () {
           </div>
           <div>
             <div class="form-sublabel">Forma de división</div>
-            <select id="gcDivision" style="margin-top:2px;">
+            <select id="gcDivision" style="margin-top:2px;" onchange="const w=document.getElementById('gcPorcentajeWrap');if(w)w.style.display=(this.value==='porcentaje'?'block':'none');">
               <option value="50_50">⚖️ Partes Iguales (50/50)</option>
+              <option value="porcentaje">📊 Porcentaje Personalizado (%)</option>
               <option value="total_otro">👉 Paga todo la otra persona</option>
               <option value="total_yo">👈 Pagado 100% por mí</option>
             </select>
           </div>
+        </div>
+
+        <div id="gcPorcentajeWrap" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+            <span>Mi parte (%): <strong id="gcPctYoLabel" style="color:var(--verde);">60%</strong></span>
+            <span>Otra parte: <strong id="gcPctOtroLabel" style="color:#38bdf8;">40%</strong></span>
+          </div>
+          <input type="range" id="gcPctYoInput" min="5" max="95" step="5" value="60" style="width:100%;margin:0;accent-color:var(--verde);" oninput="document.getElementById('gcPctYoLabel').innerText=this.value+'%';document.getElementById('gcPctOtroLabel').innerText=(100-this.value)+'%';">
         </div>
 
         <button onclick="SharedExpenses.guardarGastoCompartido()" class="btn-primary" style="margin-top:16px;padding:12px;font-weight:800;width:100%;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
@@ -731,11 +740,23 @@ window.SharedExpenses = (function () {
 
     const n = grupo.participantes.length;
     const partes = {};
+    let pctYoGuardado = null;
 
     if (divTipo === "50_50") {
       const cuota = Math.round(monto / n);
       grupo.participantes.forEach(p => {
         partes[p.id] = cuota;
+      });
+    } else if (divTipo === "porcentaje") {
+      const pctYo = Math.min(95, Math.max(5, parseInt(document.getElementById("gcPctYoInput")?.value || "60", 10)));
+      pctYoGuardado = pctYo;
+      const yo = grupo.participantes.find(p => p.esUsuarioActual) || grupo.participantes[0];
+      const montoYo = Math.round(monto * (pctYo / 100));
+      const resto = Math.max(0, monto - montoYo);
+      const otros = grupo.participantes.filter(p => p.id !== yo.id);
+      partes[yo.id] = montoYo;
+      otros.forEach(p => {
+        partes[p.id] = otros.length > 0 ? Math.round(resto / otros.length) : 0;
       });
     } else if (divTipo === "total_otro") {
       const otro = grupo.participantes.find(p => !p.esUsuarioActual) || grupo.participantes[1];
@@ -758,6 +779,7 @@ window.SharedExpenses = (function () {
       categoria,
       division: {
         tipo: divTipo,
+        pctYo: pctYoGuardado,
         partes
       }
     };
@@ -1094,6 +1116,22 @@ window.SharedExpenses = (function () {
       msg += `• ${p.avatar} *${p.nombre}:* Balance ${b >= 0 ? `+${fmt(b)}` : `-${fmt(Math.abs(b))}`}\n`;
     });
 
+    msg += `\n🧾 *Últimos Gastos Registrados:*\n`;
+    const ultimosGastos = (grupo.gastos || []).slice(-5);
+    if (ultimosGastos.length > 0) {
+      ultimosGastos.forEach(gx => {
+        const pId = gx.pagadoPor || gx.pagadoPorId;
+        const pagador = (grupo.participantes || []).find(p => p.id === pId);
+        const esPct = (gx.division && gx.division.tipo === "porcentaje") || gx.modoDivision === "porcentaje";
+        const pctVal = (gx.division && gx.division.pctYo) || gx.porcentajeUsuario;
+        const tagPct = esPct && pctVal ? ` (${pctVal}%/${100 - pctVal}%)` : "";
+        const nomGasto = gx.concepto || gx.descripcion || "Gasto compartido";
+        msg += `• ${nomGasto}: *${fmt(gx.monto)}* — pagó ${pagador ? pagador.nombre : "Participante"}${tagPct}\n`;
+      });
+    } else {
+      msg += `• Sin gastos detallados aún\n`;
+    }
+
     msg += `\n⚖️ *Para quedar a mano ($0):*\n`;
     if (deudasDirectas.length > 0) {
       deudasDirectas.forEach(d => {
@@ -1105,8 +1143,18 @@ window.SharedExpenses = (function () {
 
     msg += `\n_Generado automáticamente con NOVYRA_ 🟢`;
 
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(msg).catch(() => {});
+    }
+    if (typeof toast === "function") {
+      toast("📋 Resumen copiado y listo para enviar por WhatsApp", "success");
+    }
+
     const encoded = encodeURIComponent(msg);
-    window.open(`https://api.whatsapp.com/send?text=${encoded}`, "_blank");
+    if (typeof window.open === "function") {
+      window.open(`https://api.whatsapp.com/send?text=${encoded}`, "_blank");
+    }
+    return msg;
   }
 
   // 5. Ajustes y Eliminación de Grupo
