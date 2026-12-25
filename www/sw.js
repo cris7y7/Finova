@@ -1,9 +1,9 @@
 // ══════════════════════════════════════════════════════════════════════════
-// NOVYRA ROOT SERVICE WORKER — CACHE ENGINE v4.3
+// NOVYRA ROOT SERVICE WORKER — CACHE ENGINE v4.4
 // Purga cachés heredados y delega/protege shell raíz + /app/ con Network-First
 // ══════════════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = "novyra-v4.3";
+const CACHE_NAME = "novyra-v4.4";
 
 const ROOT_PRECACHE = [
   "/",
@@ -11,11 +11,11 @@ const ROOT_PRECACHE = [
   "/manifest.json",
   "/app/",
   "/app/index.html",
-  "/app/manifest.json?v=4.3",
-  "/app/css/styles.css?v=4.3",
-  "/app/js/icons.js?v=4.3",
-  "/app/js/features/extensions-manager.js?v=4.3",
-  "/app/js/app-core.js?v=4.3",
+  "/app/manifest.json?v=4.4",
+  "/app/css/styles.css?v=4.4",
+  "/app/js/icons.js?v=4.4",
+  "/app/js/features/extensions-manager.js?v=4.4",
+  "/app/js/app-core.js?v=4.4",
   "/icons/icon-192.png",
   "/icons/icon-512.png"
 ];

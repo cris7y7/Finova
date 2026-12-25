@@ -1,45 +1,45 @@
 // ══════════════════════════════════════════════════════════════════════════
-// NOVYRA PWA SERVICE WORKER — CACHE ENGINE v4.3
+// NOVYRA PWA SERVICE WORKER — CACHE ENGINE v4.4
 // Estrategia: Network-First para HTML/JS/CSS con fallback offline limpio
-// y purga automática de cualquier caché anterior a novyra-v4.3.
+// y purga automática de cualquier caché anterior a novyra-v4.4.
 // ══════════════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = "novyra-v4.3";
+const CACHE_NAME = "novyra-v4.4";
 
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=4.3",
+  "./manifest.json?v=4.4",
   "./favicon.png",
   "./logo.png",
-  "./css/styles.css?v=4.3",
-  "./js/icons.js?v=4.3",
-  "./js/lib/lucide.min.js?v=4.3",
-  "./js/lib/chart.umd.min.js?v=4.3",
-  "./js/lib/jspdf.umd.min.js?v=4.3",
-  "./js/lib/html2canvas.min.js?v=4.3",
-  "./js/lib/jspdf.plugin.autotable.min.js?v=4.3",
-  "./js/config.js?v=4.3",
-  "./js/state.js?v=4.3",
-  "./js/security.js?v=4.3",
-  "./js/features/extensions-manager.js?v=4.3",
-  "./js/novi-ai.js?v=4.3",
-  "./js/drive-sync.js?v=4.3",
-  "./js/services/ocrService.js?v=4.3",
-  "./js/services/notification-parser.js?v=4.3",
-  "./js/features/accounts-credit.js?v=4.3",
-  "./js/finances-debts.js?v=4.3",
-  "./js/features/budget.js?v=4.3",
-  "./js/features/gamification.js?v=4.3",
-  "./js/features/reports.js?v=4.3",
-  "./js/features/universalImporter.js?v=4.3",
-  "./js/features/quickInputNLP.js?v=4.3",
-  "./js/features/sharedExpenses.js?v=4.3",
-  "./js/features/investments-networth.js?v=4.3",
-  "./js/features/voiceExpenseLogger.js?v=4.3",
-  "./js/features/subscriptionsRadar.js?v=4.3",
-  "./js/features/financialPredictor.js?v=4.3",
-  "./js/app-core.js?v=4.3",
+  "./css/styles.css?v=4.4",
+  "./js/icons.js?v=4.4",
+  "./js/lib/lucide.min.js?v=4.4",
+  "./js/lib/chart.umd.min.js?v=4.4",
+  "./js/lib/jspdf.umd.min.js?v=4.4",
+  "./js/lib/html2canvas.min.js?v=4.4",
+  "./js/lib/jspdf.plugin.autotable.min.js?v=4.4",
+  "./js/config.js?v=4.4",
+  "./js/state.js?v=4.4",
+  "./js/security.js?v=4.4",
+  "./js/features/extensions-manager.js?v=4.4",
+  "./js/novi-ai.js?v=4.4",
+  "./js/drive-sync.js?v=4.4",
+  "./js/services/ocrService.js?v=4.4",
+  "./js/services/notification-parser.js?v=4.4",
+  "./js/features/accounts-credit.js?v=4.4",
+  "./js/finances-debts.js?v=4.4",
+  "./js/features/budget.js?v=4.4",
+  "./js/features/gamification.js?v=4.4",
+  "./js/features/reports.js?v=4.4",
+  "./js/features/universalImporter.js?v=4.4",
+  "./js/features/quickInputNLP.js?v=4.4",
+  "./js/features/sharedExpenses.js?v=4.4",
+  "./js/features/investments-networth.js?v=4.4",
+  "./js/features/voiceExpenseLogger.js?v=4.4",
+  "./js/features/subscriptionsRadar.js?v=4.4",
+  "./js/features/financialPredictor.js?v=4.4",
+  "./js/app-core.js?v=4.4",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
@@ -102,7 +102,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/");
 
   if (esCodigoONavegacion) {
-    // Network-First para HTML, JS (?v=4.3), CSS (?v=4.3) y manifest
+    // Network-First para HTML, JS (?v=4.4), CSS (?v=4.4) y manifest
     event.respondWith(
       fetch(req)
         .then((networkRes) => {

@@ -319,7 +319,7 @@ window.InvestmentsNetWorth = (function () {
               </div>
 
               <div onclick="InvestmentsNetWorth.abrirModalSimulador()" style="cursor:pointer;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:12px 10px;text-align:center;transition:0.2s;" onmouseover="this.style.borderColor='rgba(6,182,212,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.06)'">
-                <div style="font-size:24px;margin-bottom:4px;">🔮</div>
+                <div style="margin-bottom:4px;color:#38bdf8;display:flex;justify-content:center;">${typeof window.svgIcon === "function" ? window.svgIcon("sparkles", 22) : ""}</div>
                 <div style="font-size:12px;font-weight:800;color:#fff;">${isEn ? 'Simulator' : 'Simulador'}</div>
                 <div style="font-size:10px;color:#38bdf8;margin-top:2px;">${isEn ? 'Compound Interest' : 'Interés Compuesto'}</div>
               </div>
@@ -343,8 +343,9 @@ window.InvestmentsNetWorth = (function () {
             <span>💡</span>
             <span>${isEn ? 'Showing an <strong>interactive demo portfolio</strong> (CD, S&P 500, Bitcoin).' : 'Mostrando un <strong>portafolio de ejemplo interactivo</strong> (CDT, S&P 500, Bitcoin).'}</span>
           </div>
-          <button onclick="InvestmentsNetWorth.limpiarEjemplosYCrear()" class="btn-sm btn-gris" style="margin:0;padding:5px 10px;font-size:10.5px;white-space:nowrap;border-radius:10px;color:#fca5a5;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.1);">
-            ${isEn ? '🗑️ Clear & Create Mine' : '🗑️ Limpiar & Crear Mío'}
+          <button onclick="InvestmentsNetWorth.limpiarEjemplosYCrear()" class="btn-sm btn-gris" style="margin:0;padding:5px 10px;font-size:10.5px;white-space:nowrap;border-radius:10px;color:#fca5a5;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.1);display:inline-flex;align-items:center;gap:4px;">
+            ${typeof window.svgIcon === "function" ? window.svgIcon("trash", 12) : ""}
+            <span>${isEn ? 'Clear & Create Mine' : 'Limpiar & Crear Mío'}</span>
           </button>
         </div>
       ` : ''}
@@ -386,14 +387,14 @@ window.InvestmentsNetWorth = (function () {
         </div>
 
         <!-- ACCIONES RÁPIDAS -->
-        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:14px;">
-          <button onclick="InvestmentsNetWorth.abrirModalNuevaInversion()" class="btn-primary" style="margin:0;padding:12px 10px;border-radius:14px;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;box-shadow:0 4px 15px rgba(34,197,94,0.25);white-space:nowrap;">
-            <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <button onclick="InvestmentsNetWorth.abrirModalNuevaInversion()" class="btn-primary" style="flex:1 1 142px;min-width:0;box-sizing:border-box;margin:0;padding:11px 10px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;box-shadow:0 4px 15px rgba(34,197,94,0.25);white-space:nowrap;">
+            <i data-lucide="plus-circle" style="width:15px;height:15px;flex-shrink:0;"></i>
             <span>${isEn ? '+ New Investment' : '+ Nueva Inversión'}</span>
           </button>
-          <button onclick="InvestmentsNetWorth.abrirModalSimulador()" class="btn-azul" style="margin:0;padding:12px 10px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 4px 15px rgba(2,132,199,0.2);white-space:nowrap;">
-            <i data-lucide="calculator" style="width:15px;height:15px;"></i>
-            <span>${isEn ? '🔮 Compound Interest' : '🔮 Interés Compuesto'}</span>
+          <button onclick="InvestmentsNetWorth.abrirModalSimulador()" class="btn-azul" style="flex:1 1 142px;min-width:0;box-sizing:border-box;margin:0;padding:11px 10px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 4px 15px rgba(2,132,199,0.2);white-space:nowrap;">
+            <i data-lucide="calculator" style="width:15px;height:15px;flex-shrink:0;"></i>
+            <span>${isEn ? 'Compound Interest' : 'Interés Compuesto'}</span>
           </button>
         </div>
       </div>
@@ -419,7 +420,7 @@ window.InvestmentsNetWorth = (function () {
         <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:6px;font-size:10px;text-align:center;">
           <div style="background:rgba(34,197,94,0.08);padding:8px 2px;border-radius:10px;border:1px solid rgba(34,197,94,0.2);">
             <div style="font-weight:800;color:var(--verde);font-size:12px;">${pctLiquidez}%</div>
-            <div style="color:var(--muted);margin-top:2px;">${isEn ? '💵 Liquidity' : '💵 Liquidez'}</div>
+            <div style="color:var(--muted);margin-top:2px;">${isEn ? 'Liquidity' : 'Liquidez'}</div>
           </div>
           <div style="background:rgba(56,189,248,0.08);padding:8px 2px;border-radius:10px;border:1px solid rgba(56,189,248,0.2);">
             <div style="font-weight:800;color:#38bdf8;font-size:12px;">${pctRentaFija}%</div>

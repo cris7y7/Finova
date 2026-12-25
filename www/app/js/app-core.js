@@ -83,7 +83,9 @@ function verificarPlataformaNativa() {
   }
 
   const btnApk = document.getElementById("btnDescargarApk");
-  if (btnApk) btnApk.style.display = (esNativo || esPwaStandalone) ? "none" : "";
+  if (btnApk) {
+    btnApk.classList.toggle("oculto", esNativo || esPwaStandalone);
+  }
 
   const chkAutoNotif = document.getElementById("toggleAutoNotifBancaria");
   if (chkAutoNotif) chkAutoNotif.disabled = !esNativo;
@@ -127,7 +129,7 @@ function registrarServiceWorkerPWA() {
   if (!contextoSeguro) return;
 
   navigator.serviceWorker
-    .register("./sw.js?v=4.3", { scope: "./" })
+    .register("./sw.js?v=4.4", { scope: "./" })
     .then((reg) => {
       if (reg && typeof reg.update === "function") {
         reg.update().catch(() => {});

@@ -806,21 +806,25 @@ function renderFinanzas() {
       listActEl.innerHTML = `<div class="empty">${typeof idioma !== "undefined" && idioma === "es" ? "Sin activos registrados aún." : "No assets recorded yet."}</div>`;
     } else {
       let htmlActivos = "";
+      const icoFn = typeof window.svgIcon === "function"
+        ? window.svgIcon
+        : () => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
       // Cuentas vinculadas
       cuentas.forEach(c => {
         const mon = c.moneda || "COP";
         const montoCOP = typeof convertirACOP === "function" ? convertirACOP(c.saldo || 0, mon) : (c.saldo || 0);
+        const icoCta = c.tipo === "billetera" ? icoFn("wallet", 17) : c.tipo === "efectivo" ? icoFn("dollar", 17) : icoFn("bank", 17);
         htmlActivos += `
-          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:20px;">${c.tipo === 'billetera' ? '📱' : c.tipo === 'efectivo' ? '💵' : '🏦'}</span>
-              <div>
-                <strong style="color:var(--text);font-size:13px;">${c.nombre}</strong>
+          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-sizing:border-box;min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <span style="width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.24);color:var(--verde);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${icoCta}</span>
+              <div style="flex:1;min-width:0;">
+                <strong style="color:var(--text);font-size:13px;display:block;word-break:break-word;">${c.nombre}</strong>
                 <div style="font-size:11px;color:var(--muted);">Cuenta vinculada (${c.tipo})</div>
               </div>
             </div>
-            <div style="text-align:right;">
-              <div style="font-weight:900;color:var(--verde);font-size:14px;">${fmtMoneda(montoCOP)}</div>
+            <div style="text-align:right;flex-shrink:0;white-space:nowrap;">
+              <div style="font-weight:900;color:var(--verde);font-size:14px;font-variant-numeric:tabular-nums;">${fmtMoneda(montoCOP)}</div>
               ${mon !== 'COP' ? `<div style="font-size:10px;color:#64748b;">${c.saldo} ${mon}</div>` : ''}
             </div>
           </div>
@@ -828,19 +832,19 @@ function renderFinanzas() {
       });
       // Activos manuales
       activos.forEach(a => {
-        const emoji = a.tipo === "inversion" ? "📈" : a.tipo === "efectivo" ? "💵" : a.tipo === "inmueble" ? "🏠" : a.tipo === "vehiculo" ? "🚗" : "🏦";
+        const icoAct = a.tipo === "inversion" ? icoFn("trending-up", 17) : a.tipo === "efectivo" ? icoFn("dollar", 17) : icoFn("bank", 17);
         htmlActivos += `
-          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div class="activo-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-sizing:border-box;min-width:0;">
             <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-              <span style="font-size:20px;flex-shrink:0;">${emoji}</span>
+              <span style="width:34px;height:34px;border-radius:10px;background:rgba(59,130,246,0.10);border:1px solid rgba(59,130,246,0.24);color:#60a5fa;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${icoAct}</span>
               <div style="flex:1;min-width:0;">
                 <strong style="color:var(--text);font-size:13px;display:block;word-break:break-word;">${a.nombre}</strong>
                 <div style="font-size:11px;color:var(--muted);text-transform:capitalize;">${a.tipo}</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap;">
-              <strong style="font-weight:900;color:var(--verde);font-size:14px;">${fmtMoneda(a.monto)}</strong>
-              <button onclick="eliminarActivo(${a.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar">🗑️</button>
+              <strong style="font-weight:900;color:var(--verde);font-size:14px;font-variant-numeric:tabular-nums;">${fmtMoneda(a.monto)}</strong>
+              <button onclick="eliminarActivo(${a.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar" aria-label="Eliminar activo">${icoFn("trash", 15)}</button>
             </div>
           </div>
         `;
@@ -851,6 +855,9 @@ function renderFinanzas() {
 
   // 3. Renderizar Lista de Ingresos Fijos
   const listIngEl = document.getElementById("listaIngresos");
+  const icoVector = typeof window.svgIcon === "function"
+    ? window.svgIcon
+    : () => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>';
   if (listIngEl) {
     const ingresos = cargarIngresos();
     if (!ingresos.length) {
@@ -859,17 +866,17 @@ function renderFinanzas() {
       let htmlIng = "";
       ingresos.forEach(i => {
         htmlIng += `
-          <div class="ingreso-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div class="ingreso-item" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-sizing:border-box;min-width:0;">
             <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-              <span style="font-size:20px;flex-shrink:0;">💵</span>
+              <span style="width:34px;height:34px;border-radius:10px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${icoVector("dollar", 17)}</span>
               <div style="flex:1;min-width:0;">
                 <strong style="color:var(--text);font-size:13px;display:block;word-break:break-word;">${i.nombre}</strong>
                 <div style="font-size:11px;color:var(--muted);text-transform:capitalize;">${i.frecuencia} (${fmtMoneda(i.mensual)}/mes)</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap;">
-              <strong style="font-weight:900;color:#38bdf8;font-size:14px;">${fmtMoneda(i.monto)}</strong>
-              <button onclick="eliminarIngreso(${i.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar">🗑️</button>
+              <strong style="font-weight:900;color:#38bdf8;font-size:14px;font-variant-numeric:tabular-nums;">${fmtMoneda(i.monto)}</strong>
+              <button onclick="eliminarIngreso(${i.id})" class="btn-gris card-icon-btn" style="color:#ef4444;border-color:rgba(239,68,68,0.28);" title="Eliminar" aria-label="Eliminar ingreso">${icoVector("trash", 15)}</button>
             </div>
           </div>
         `;
@@ -896,24 +903,22 @@ function renderFinanzas() {
 
   if (flujoGrid) {
     flujoGrid.innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);padding:10px;border-radius:12px;text-align:center;">
-          <div style="font-size:10px;color:#94a3b8;font-weight:700;">INGRESO MENSUAL</div>
-          <div style="font-size:15px;font-weight:900;color:#22c55e;margin-top:2px;">${fmtMoneda(ingMensual)}</div>
-        </div>
-        <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);padding:10px;border-radius:12px;text-align:center;">
-          <div style="font-size:10px;color:#94a3b8;font-weight:700;">GASTO MENSUAL</div>
-          <div style="font-size:15px;font-weight:900;color:#ef4444;margin-top:2px;">${fmtMoneda(gastosMesActual)}</div>
-        </div>
+      <div class="flujo-card flujo-card-ingreso">
+        <div class="flujo-card-label">INGRESO MENSUAL</div>
+        <div class="flujo-card-monto" style="color:#22c55e;">${fmtMoneda(ingMensual)}</div>
       </div>
-      <div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">SUPERÁVIT / FLUJO NETO</div>
-          <div style="font-size:16px;font-weight:900;color:${flujoNeto >= 0 ? '#38bdf8' : '#ef4444'};">${flujoNeto >= 0 ? '+' : ''}${fmtMoneda(flujoNeto)}</div>
+      <div class="flujo-card flujo-card-gasto">
+        <div class="flujo-card-label">GASTO MENSUAL</div>
+        <div class="flujo-card-monto" style="color:#ef4444;">${fmtMoneda(gastosMesActual)}</div>
+      </div>
+      <div class="flujo-card flujo-card-superavit">
+        <div class="flujo-superavit-col">
+          <div class="flujo-card-label">SUPERÁVIT / FLUJO NETO</div>
+          <div class="flujo-card-monto" style="color:${flujoNeto >= 0 ? '#38bdf8' : '#ef4444'};">${flujoNeto >= 0 ? '+' : ''}${fmtMoneda(flujoNeto)}</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">TASA RETENCIÓN</div>
-          <div style="font-size:16px;font-weight:900;color:${tasaRet >= 20 ? '#22c55e' : '#facc15'};">${tasaRet}%</div>
+        <div class="flujo-superavit-col flujo-superavit-right">
+          <div class="flujo-card-label">TASA RETENCIÓN</div>
+          <div class="flujo-card-monto" style="color:${tasaRet >= 20 ? '#22c55e' : '#facc15'};">${tasaRet}%</div>
         </div>
       </div>
     `;
@@ -922,9 +927,9 @@ function renderFinanzas() {
   if (flujoProy) {
     const proyAnual = flujoNeto * 12;
     flujoProy.innerHTML = `
-      <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:12px;font-size:11.5px;color:#cbd5e1;display:flex;align-items:center;gap:8px;">
-        <span>🔮</span>
-        <div>Proyección de ahorro anual al ritmo actual: <strong style="color:${proyAnual >= 0 ? '#22c55e' : '#ef4444'};font-size:12.5px;">${fmtMoneda(proyAnual)}</strong></div>
+      <div class="flujo-proyeccion-banner">
+        <span class="flujo-proyeccion-icon">${icoVector("sparkles", 16)}</span>
+        <div style="min-width:0;flex:1;">Proyección de ahorro anual al ritmo actual: <strong style="color:${proyAnual >= 0 ? '#22c55e' : '#ef4444'};font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;">${fmtMoneda(proyAnual)}</strong></div>
       </div>
     `;
   }

@@ -9575,3 +9575,235 @@ body.is-web .native-feature-row {
     margin-right: auto;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NOVYRA LAYOUT, OVERFLOW & COLLISION SHIELD v4.4
+   1. Grid responsive de Flujo de Caja (2 cols + Superávit 1 / -1, tabular-nums)
+   2. Toasts elevados a zona superior (top: 76px, z-index > FAB/Dock/Modales)
+   3. Footer en columna flex sin colisión entre Descargar APK y Términos
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1. Flujo de Caja: 2 columnas arriba (1fr 1fr) + Superávit ancho completo abajo */
+#flujoResumenGrid.flujo-resumen-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.flujo-card {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  border-radius: 13px;
+  padding: 11px 10px;
+}
+
+.flujo-card-ingreso {
+  background: rgba(34, 197, 94, 0.06);
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  text-align: center;
+}
+
+.flujo-card-gasto {
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  text-align: center;
+}
+
+.flujo-card-superavit {
+  grid-column: 1 / -1 !important;
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.flujo-superavit-col {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.flujo-superavit-right {
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.flujo-card-label {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.claro .flujo-card-label,
+body.light .flujo-card-label {
+  color: #475569;
+}
+
+.flujo-card-monto {
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: clamp(0.95rem, 3.8vw, 1.25rem) !important;
+  font-weight: 900;
+  line-height: 1.25;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 640px) {
+  .flujo-card-monto {
+    font-size: clamp(1.02rem, 2.1vw, 1.25rem) !important;
+  }
+}
+
+.flujo-proyeccion-banner {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body.claro .flujo-proyeccion-banner,
+body.light .flujo-proyeccion-banner {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+.flujo-proyeccion-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  color: var(--verde);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 2. Toasts flotantes en parte superior (top: 76px) — CERO colisión con FAB y Dock */
+#toast {
+  top: 76px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translate(-50%, -14px);
+  z-index: 130000 !important;
+  max-width: min(92vw, 440px);
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+  box-sizing: border-box;
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#toast.show {
+  opacity: 1;
+  top: 76px !important;
+  bottom: auto !important;
+  transform: translate(-50%, 0);
+}
+
+#toastUndo {
+  top: 76px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translate(-50%, -14px) !important;
+  z-index: 130000 !important;
+  max-width: min(92vw, 440px);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+#toastUndo.visible {
+  opacity: 1;
+  top: 76px !important;
+  bottom: auto !important;
+  transform: translate(-50%, 0) !important;
+  pointer-events: auto;
+}
+
+/* 3. Footer Principal en flujo Flex vertical limpio (sin solapamiento APK / Términos) */
+footer.app-main-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px 16px 116px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.btn-footer-apk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff !important;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.28);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.is-native #btnDescargarApk,
+body.is-pwa-standalone #btnDescargarApk,
+#btnDescargarApk.oculto {
+  display: none !important;
+}
+
+.app-footer-copy {
+  font-size: 12px;
+  color: var(--hint);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.app-footer-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 18px;
+  width: 100%;
+}
+
+.app-footer-legal-link {
+  font-size: 12px;
+  color: var(--verde);
+  cursor: pointer;
+  text-decoration: underline;
+  line-height: 1.4;
+  padding: 2px 4px;
+}

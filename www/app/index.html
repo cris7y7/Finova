@@ -6,12 +6,12 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor: https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' capacitor: https: wss: data: blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' https://accounts.google.com https://content.googleapis.com; manifest-src 'self'; object-src 'none'; base-uri 'self';">
 
-  <script src="js/icons.js?v=4.3"></script>
-  <script src="js/lib/lucide.min.js?v=4.3"></script>
-  <script src="js/lib/chart.umd.min.js?v=4.3"></script>
-  <script src="js/lib/jspdf.umd.min.js?v=4.3"></script>
-  <script src="js/lib/html2canvas.min.js?v=4.3"></script>
-  <script src="js/lib/jspdf.plugin.autotable.min.js?v=4.3"></script>
+  <script src="js/icons.js?v=4.4"></script>
+  <script src="js/lib/lucide.min.js?v=4.4"></script>
+  <script src="js/lib/chart.umd.min.js?v=4.4"></script>
+  <script src="js/lib/jspdf.umd.min.js?v=4.4"></script>
+  <script src="js/lib/html2canvas.min.js?v=4.4"></script>
+  <script src="js/lib/jspdf.plugin.autotable.min.js?v=4.4"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -22,11 +22,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NOVYRA">
-  <link rel="manifest" href="manifest.json?v=4.3">
+  <link rel="manifest" href="manifest.json?v=4.4">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <title>NOVYRA</title>
-  <link rel="stylesheet" href="css/styles.css?v=4.3">
+  <link rel="stylesheet" href="css/styles.css?v=4.4">
 </head>
 
 <body>
@@ -45,7 +45,7 @@
       <div class="splash-tagline">
         <span>Mejora tu vida</span>
         <span class="splash-dot"></span>
-        <span class="splash-ver">v4.1</span>
+        <span class="splash-ver">v4.4</span>
       </div>
     </div>
     <div class="splash-bar-track">
@@ -138,7 +138,7 @@
       <div class="ob-topbar">
         <div class="ob-brand-pill">
           <span class="ob-brand-dot"></span>
-          <span>NOVYRA · v4.1</span>
+          <span>NOVYRA · v4.4</span>
         </div>
         <button type="button" class="ob-btn-skip-top" id="ob-skip-top-0" onclick="terminarOnboarding(false)">Omitir</button>
       </div>
@@ -914,7 +914,7 @@
 
       <!-- ACTIVOS -->
       <div class="card" data-extension="ext_investments">
-        <h3 id="L-fn-activos"></h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg><span id="L-fn-activos"></span></h3>
         <div id="listaActivos"></div>
         <div class="divider"></div>
         <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapActivo', this)">
@@ -941,7 +941,7 @@
 
       <!-- FLUJO DE CAJA -->
       <div class="card">
-        <h3 id="L-fn-flujoCaja"></h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span id="L-fn-flujoCaja"></span></h3>
         <div class="flujo-resumen-grid" id="flujoResumenGrid"></div>
         <div id="flujoMesesLista"></div>
         <div id="flujoProyeccion" style="margin-top:12px;"></div>
@@ -949,7 +949,7 @@
 
       <!-- INGRESOS MENSUALES -->
       <div class="card">
-        <h3 id="L-fn-ingresos"></h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span id="L-fn-ingresos"></span></h3>
         <p style="font-size:12px;color:var(--hint);margin:0 0 10px;" id="L-fn-ingresosDesc"></p>
         <div id="listaIngresos"></div>
         <div class="divider"></div>
@@ -1140,7 +1140,7 @@
               <span class="settings-exec-hero-sub">Centro de Control · NOVYRA Titanium OS</span>
             </div>
           </div>
-          <span class="settings-version-pill">v4.3 PRO</span>
+          <span class="settings-version-pill">v4.4 PRO</span>
         </div>
 
         <!-- ========================================================== -->
@@ -1591,7 +1591,7 @@
 
         <!-- PIE DE SISTEMA EJECUTIVO -->
         <div class="settings-system-footer">
-          <div class="settings-system-brand">NOVYRA v4.3 · Titanium OS</div>
+          <div class="settings-system-brand">NOVYRA v4.4 · Titanium OS</div>
           <div class="settings-system-meta">Arquitectura Modular Zero-Latency · Escudo OWASP MASVS L2 · AES-256</div>
         </div>
 
@@ -1704,7 +1704,7 @@
 
       <div class="drawer-footer">
         <span>© 2026 NOVYRA</span>
-        <span class="version-badge">v4.1</span>
+        <span class="version-badge">v4.4</span>
       </div>
     </div>
 
@@ -1741,19 +1741,16 @@
     <div id="toast"></div>
 
     <!-- FOOTER -->
-    <footer style="text-align:center;padding:20px 16px 100px;border-top:1px solid var(--border);margin-top:8px;">
-      <a id="btnDescargarApk" href="../downloads/NOVYRA.apk" download="NOVYRA.apk"
-        style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:16px;box-shadow:0 4px 14px rgba(34,197,94,.3);">
+    <footer class="app-main-footer">
+      <a id="btnDescargarApk" class="btn-footer-apk" href="../downloads/NOVYRA.apk" download="NOVYRA.apk">
         <i data-lucide="download" style="width:16px;height:16px;"></i> <span id="L-footerDescargarApk">Descargar para Android</span>
       </a>
-      <p style="font-size:12px;color:var(--hint);margin:0 0 8px;">© 2026 NOVYRA · Cristian Gil</p>
-      <div style="display:flex;justify-content:center;gap:16px;">
+      <p class="app-footer-copy">© 2026 NOVYRA · Cristian Gil</p>
+      <div class="app-footer-legal-links">
         <span id="L-footerTerminos" onclick="abrirModal('terminos')"
-          style="font-size:12px;color:var(--verde);cursor:pointer;text-decoration:underline;">Términos y
-          condiciones</span>
+          class="app-footer-legal-link">Términos y condiciones</span>
         <span id="L-footerPrivacidad" onclick="abrirModal('privacidad')"
-          style="font-size:12px;color:var(--verde);cursor:pointer;text-decoration:underline;">Política de
-          privacidad</span>
+          class="app-footer-legal-link">Política de privacidad</span>
       </div>
     </footer>
 
@@ -2640,27 +2637,27 @@
   </div>
 
   <!-- SCRIPT MODULES EN ORDEN CORRECTO -->
-  <script src="js/config.js?v=4.3"></script>
-  <script src="js/state.js?v=4.3"></script>
-  <script src="js/security.js?v=4.3"></script>
-  <script src="js/features/extensions-manager.js?v=4.3"></script>
-  <script src="js/novi-ai.js?v=4.3"></script>
-  <script src="js/drive-sync.js?v=4.3"></script>
-  <script src="js/services/ocrService.js?v=4.3"></script>
-  <script src="js/services/notification-parser.js?v=4.3"></script>
-  <script src="js/features/accounts-credit.js?v=4.3"></script>
-  <script src="js/finances-debts.js?v=4.3"></script>
-  <script src="js/features/budget.js?v=4.3"></script>
-  <script src="js/features/gamification.js?v=4.3"></script>
-  <script src="js/features/reports.js?v=4.3"></script>
-  <script src="js/features/universalImporter.js?v=4.3"></script>
-  <script src="js/features/quickInputNLP.js?v=4.3"></script>
-  <script src="js/features/sharedExpenses.js?v=4.3"></script>
-  <script src="js/features/investments-networth.js?v=4.3"></script>
-  <script src="js/features/voiceExpenseLogger.js?v=4.3"></script>
-  <script src="js/features/subscriptionsRadar.js?v=4.3"></script>
-  <script src="js/features/financialPredictor.js?v=4.3"></script>
-  <script src="js/app-core.js?v=4.3"></script>
+  <script src="js/config.js?v=4.4"></script>
+  <script src="js/state.js?v=4.4"></script>
+  <script src="js/security.js?v=4.4"></script>
+  <script src="js/features/extensions-manager.js?v=4.4"></script>
+  <script src="js/novi-ai.js?v=4.4"></script>
+  <script src="js/drive-sync.js?v=4.4"></script>
+  <script src="js/services/ocrService.js?v=4.4"></script>
+  <script src="js/services/notification-parser.js?v=4.4"></script>
+  <script src="js/features/accounts-credit.js?v=4.4"></script>
+  <script src="js/finances-debts.js?v=4.4"></script>
+  <script src="js/features/budget.js?v=4.4"></script>
+  <script src="js/features/gamification.js?v=4.4"></script>
+  <script src="js/features/reports.js?v=4.4"></script>
+  <script src="js/features/universalImporter.js?v=4.4"></script>
+  <script src="js/features/quickInputNLP.js?v=4.4"></script>
+  <script src="js/features/sharedExpenses.js?v=4.4"></script>
+  <script src="js/features/investments-networth.js?v=4.4"></script>
+  <script src="js/features/voiceExpenseLogger.js?v=4.4"></script>
+  <script src="js/features/subscriptionsRadar.js?v=4.4"></script>
+  <script src="js/features/financialPredictor.js?v=4.4"></script>
+  <script src="js/app-core.js?v=4.4"></script>
 </body>
 
 </html>
