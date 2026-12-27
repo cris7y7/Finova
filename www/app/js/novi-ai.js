@@ -14,7 +14,7 @@ function obtenerIaProxyUrl() {
   if (p.startsWith("http") && !esLocal) {
     return "/api/ia";
   }
-  return "https://novyranet.vercel.app/api/ia";
+  return "https://novyra-eight.vercel.app/api/ia";
 }
 
 function obtenerConfigProveedorIA() {
@@ -47,7 +47,7 @@ function obtenerConfigProveedorIA() {
 }
 window.obtenerConfigProveedorIA = obtenerConfigProveedorIA;
 
-async function fetchConTimeoutIA(url, payload, timeoutMs = 14000) {
+async function fetchConTimeoutIA(url, payload, timeoutMs = 26000) {
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
@@ -108,19 +108,31 @@ function sanitizarPayloadMensajesPII(payload) {
   });
 }
 
-async function fetchIaProxy(payload, timeoutMs = 14000) {
+async function fetchIaProxy(payload, timeoutMs = 26000) {
   const safePayload = sanitizarPayloadMensajesPII(payload);
-  let url = obtenerIaProxyUrl();
+  const primaryUrl = obtenerIaProxyUrl();
+  const secondaryUrls = [
+    "https://novyra-eight.vercel.app/api/ia",
+    "https://novyranet.vercel.app/api/ia"
+  ].filter(u => u !== primaryUrl);
+
   try {
-    let res = await fetchConTimeoutIA(url, safePayload, timeoutMs);
-    if (!res.ok && url !== "https://novyranet.vercel.app/api/ia") {
-      url = "https://novyranet.vercel.app/api/ia";
-      res = await fetchConTimeoutIA(url, safePayload, timeoutMs);
+    let res = await fetchConTimeoutIA(primaryUrl, safePayload, timeoutMs);
+    if (res && res.ok) return res;
+
+    for (const altUrl of secondaryUrls) {
+      try {
+        res = await fetchConTimeoutIA(altUrl, safePayload, Math.min(timeoutMs, 20000));
+        if (res && res.ok) return res;
+      } catch (eAlt) {}
     }
     return res;
   } catch (e) {
-    if (url !== "https://novyranet.vercel.app/api/ia") {
-      return await fetchConTimeoutIA("https://novyranet.vercel.app/api/ia", safePayload, timeoutMs);
+    for (const altUrl of secondaryUrls) {
+      try {
+        const resAlt = await fetchConTimeoutIA(altUrl, safePayload, Math.min(timeoutMs, 20000));
+        if (resAlt && resAlt.ok) return resAlt;
+      } catch (eAlt) {}
     }
     throw e;
   }
@@ -133,14 +145,20 @@ function prepararMensajesParaProxy(mensajes) {
   if (!Array.isArray(mensajes) || mensajes.length === 0) return [];
   const limpios = mensajes
     .filter(m => m && typeof m === "object" && ["system", "user", "assistant"].includes(m.role))
-    .map(m => ({
-      role: m.role,
-      content: Array.isArray(m.content)
-        ? m.content.map(part => (part && part.type === "text" && typeof part.text === "string")
-            ? Object.assign({}, part, { text: enmascararPII(part.text) })
+    .map(m => {
+      if (Array.isArray(m.content)) {
+        const parts = m.content
+          .map(part => (part && part.type === "text" && typeof part.text === "string")
+            ? Object.assign({}, part, { text: enmascararPII(part.text).slice(0, 7500) })
             : part)
-        : enmascararPII(String(m.content || "").trim()).slice(0, 7600)
-    }))
+          .filter(Boolean);
+        return { role: m.role, content: parts };
+      }
+      // Límite estricto <= 7500 para system y <= 2400 por turno de chat (evita HTTP 400 en /api/ia <= 8000 chars)
+      const maxLen = m.role === "system" ? 7500 : 2400;
+      const textoLimpio = enmascararPII(String(m.content || "").trim()).slice(0, maxLen);
+      return { role: m.role, content: textoLimpio };
+    })
     .filter(m => Array.isArray(m.content) ? m.content.length > 0 : m.content.length > 0);
 
   if (limpios.length === 0) return [];
@@ -261,7 +279,7 @@ async function llamarGemini(mensajes, opciones = {}) {
 
   const cfg = obtenerConfigProveedorIA();
   const temp = typeof opciones.temperature === "number" ? opciones.temperature : cfg.temperature;
-  const timeoutMs = opciones.timeoutMs || 14000;
+  const timeoutMs = opciones.timeoutMs || 26000;
 
   try {
     if (cfg.apiKey) {
@@ -284,7 +302,8 @@ async function llamarGemini(mensajes, opciones = {}) {
     const res = await fetchIaProxy(proxyPayload, timeoutMs);
     if (res && res.ok) {
       const data = await res.json().catch(() => null);
-      let textoRemoto = data?.choices?.[0]?.message?.content || "";
+      const msgObj = data?.choices?.[0]?.message || {};
+      let textoRemoto = msgObj.content || "";
       if (typeof limpiarRazonamientoInternoIA === "function") {
         textoRemoto = limpiarRazonamientoInternoIA(textoRemoto);
       }
@@ -298,7 +317,7 @@ async function llamarGemini(mensajes, opciones = {}) {
     console.warn("Proxy IA no disponible o timeout, activando motor local:", err?.message || err);
   }
 
-  // Fallback determinista instantáneo Zero-Downtime cuando el proxy o la red fallan
+  // Fallback local ESTRICTAMENTE reservado para modo offline (!navigator.onLine) o error real de API
   if (typeof generarRespuestaLocalInteligente === "function") {
     return generarRespuestaLocalInteligente(msgsNormalizados);
   }
@@ -512,8 +531,11 @@ function limpiarRazonamientoInternoIA(texto) {
   if (typeof texto !== "string") return "";
   let limpio = texto;
 
-  // 1. Eliminar bloques <think>...</think> (modelos con reasoning como DeepSeek R1)
+  // 1. Eliminar bloques <think>...</think> (cerrados o truncados al inicio)
   limpio = limpio.replace(/<think>[\s\S]*?<\/think>/gi, "");
+  if (/<think>/i.test(limpio) && !/<\/think>/i.test(limpio)) {
+    limpio = limpio.replace(/<think>[\s\S]*$/gi, "");
+  }
 
   // 2. Eliminar borradores analíticos en inglés tipo:
   // "1. Analyze the User's Request: ... 2. Determine ... "
@@ -1771,7 +1793,7 @@ function generarRespuestaLocalInteligente(mensajes) {
       "\n\nPuedes filtrarlos en 1 toque usando el chip **Duplicados** en la pestaña Historial.";
   }
 
-  if (txt.includes("recorte") || txt.includes("ahorrar") || txt.includes("consejo")) {
+  if (/recort|ahorrar|consejo|como\s+voy|c[oó]mo\s+voy|resumen|este\s+mes/i.test(txt)) {
     const porCat = {};
     (Array.isArray(window.gastos) ? window.gastos : []).forEach(function(g) {
       const f = new Date(g.fecha);
@@ -1780,21 +1802,21 @@ function generarRespuestaLocalInteligente(mensajes) {
         porCat[c] = (porCat[c] || 0) + (Number(g.monto) || 0);
       }
     });
-    const top = Object.entries(porCat).sort(function(a, b) { return b[1] - a[1]; })[0];
+    const topCats = Object.entries(porCat).sort(function(a, b) { return b[1] - a[1]; });
+    const top = topCats[0];
+    const pctPres = ingBase > 0 ? " (" + Math.round((totalGastosMes / ingBase) * 100) + "% de tu presupuesto de **" + fmt(ingBase) + "**)" : "";
     if (top) {
-      const ahorroPotencial = Math.round(top[1] * 0.15);
-      return "**PLAN DE RECORTE INTELIGENTE**\n" +
-        "• Tu mayor foco de gasto este mes es **" + top[0] + "** con **" + fmt(top[1]) + "**.\n" +
-        "• Un ajuste táctico del 15% en esa categoría libera **" + fmt(ahorroPotencial) + "** inmediatos sin afectar tus gastos esenciales.";
+      const ahorroPotencial = Math.round(top[1] * 0.2);
+      return "Llevas **" + fmt(totalGastosMes) + "** gastados este mes" + pctPres + " y cuentas con **" + fmt(dispReal) + "** disponibles (**" + fmt(seguroHoy) + "/día** seguros por " + diasRestantes + " días).\n\n" +
+        "- **Foco principal de recorte:** **" + top[0] + "** acumula **" + fmt(top[1]) + "**; bajarlo un 20% te libera **" + fmt(ahorroPotencial) + "** este mes.\n" +
+        "- **Tope diario sugerido:** Mantente bajo **" + fmt(seguroHoy) + "/día** para cerrar sin sobregiro.";
     }
+    return "Llevas **" + fmt(totalGastosMes) + "** gastados este mes" + pctPres + " con **" + fmt(dispReal) + "** disponibles (**" + fmt(seguroHoy) + "/día** seguros durante los próximos " + diasRestantes + " días).";
   }
 
-  // Respuesta ejecutiva general
-  return "**ANÁLISIS FINANCIERO EJECUTIVO (NOVI AI)**\n" +
-    "• Liquidez disponible: **" + fmt(dispReal) + "**\n" +
-    "• Gasto mensual acumulado: **" + fmt(totalGastosMes) + "**\n" +
-    "• Capacidad diaria segura: **" + fmt(seguroHoy) + "/día** (" + diasRestantes + " días restantes)\n\n" +
-    "Dime si deseas registrar un gasto (ej. *\"Almuerzo 18k por Nequi\"*), simular una compra o revisar tus deudas y metas.";
+  // Respuesta local de respaldo (solo cuando no hay internet o la API remota falla)
+  return "Tienes **" + fmt(dispReal) + "** disponibles, llevas **" + fmt(totalGastosMes) + "** gastados este mes y tu margen seguro es de **" + fmt(seguroHoy) + "/día** (" + diasRestantes + " días restantes).\n\n" +
+    "- Escríbeme un gasto para registrarlo en 1 toque (ej. `Almuerzo 18k por Nequi`) o pregúntame si te alcanza para una compra.";
 }
 
 function generarMiniTarjetaDiagnosticoIA() {
