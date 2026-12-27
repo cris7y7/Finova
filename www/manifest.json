@@ -1,5 +1,5 @@
 {
-  "name": "NOVYRA — Inteligencia Financiera Privada",
+  "name": "NOVYRA",
   "short_name": "NOVYRA",
   "description": "Suite financiera privada con NOVI AI, Vision-OCR 2.0, cifrado local AES-256 y sincronización con Google Drive.",
   "start_url": "/app/",
@@ -12,40 +12,10 @@
   "categories": ["finance", "productivity"],
   "icons": [
     {
-      "src": "icons/icon-48.png",
-      "type": "image/png",
-      "sizes": "48x48",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-72.png",
-      "type": "image/png",
-      "sizes": "72x72",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-96.png",
-      "type": "image/png",
-      "sizes": "96x96",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-128.png",
-      "type": "image/png",
-      "sizes": "128x128",
-      "purpose": "any"
-    },
-    {
       "src": "icons/icon-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
-    },
-    {
-      "src": "icons/icon-256.png",
-      "type": "image/png",
-      "sizes": "256x256",
-      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",

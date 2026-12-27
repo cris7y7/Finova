@@ -1,10 +1,10 @@
 // ══════════════════════════════════════════════════════════════════════════
-// NOVYRA PWA SERVICE WORKER — CACHE ENGINE v4.4
+// NOVYRA PWA SERVICE WORKER — CACHE ENGINE v4.5
 // Estrategia: Network-First para HTML/JS/CSS con fallback offline limpio
-// y purga automática de cualquier caché anterior a novyra-v4.4.
+// y purga automática de cualquier caché anterior a novyra-v4.5.
 // ══════════════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = "novyra-v4.4";
+const CACHE_NAME = "novyra-v4.5";
 
 const PRECACHE_ASSETS = [
   "./",

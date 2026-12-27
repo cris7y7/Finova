@@ -1,9 +1,9 @@
 // ══════════════════════════════════════════════════════════════════════════
-// NOVYRA ROOT SERVICE WORKER — CACHE ENGINE v4.4
+// NOVYRA ROOT SERVICE WORKER — CACHE ENGINE v4.5
 // Purga cachés heredados y delega/protege shell raíz + /app/ con Network-First
 // ══════════════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = "novyra-v4.4";
+const CACHE_NAME = "novyra-v4.5";
 
 const ROOT_PRECACHE = [
   "/",

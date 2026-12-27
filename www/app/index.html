@@ -4,7 +4,8 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor: https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' capacitor: https: wss: data: blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' https://accounts.google.com https://content.googleapis.com; manifest-src 'self'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self' capacitor: https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' capacitor: https: wss: data: blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' https://accounts.google.com https://content.googleapis.com; manifest-src 'self'; object-src 'none'; base-uri 'self';">
 
   <script src="js/icons.js?v=4.4"></script>
   <script src="js/lib/lucide.min.js?v=4.4"></script>
@@ -23,8 +24,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NOVYRA">
   <link rel="manifest" href="manifest.json?v=4.4">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
   <title>NOVYRA</title>
   <link rel="stylesheet" href="css/styles.css?v=4.4">
 </head>
@@ -35,7 +36,8 @@
   <div id="splashScreen">
     <div class="splash-container" id="splashLogo">
       <div class="splash-icon-wrapper">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
           <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
           <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
@@ -56,10 +58,14 @@
   <!-- PIN LOCK (SEGURIDAD DE GRADO BANCARIO CON RECUPERACIÓN CRIPTOGRÁFICA) -->
   <div id="pinLock" style="display:none;">
     <button id="btnPinCerrar" class="pin-close-btn" onclick="ocultarPinLock()" style="display:none;">✕</button>
-    
+
     <div id="pinTecladoContenedor" class="pin-keypad-shell">
       <div class="pin-shield-badge">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
       </div>
       <div class="pin-logo">NOVYRA</div>
       <div class="pin-titulo" id="pinTitulo">Ingresa tu PIN</div>
@@ -99,24 +105,34 @@
     <!-- FORMULARIO DE RECUPERACIÓN CON CLAVE DE 8 DÍGITOS -->
     <div id="pinRecuperacionContenedor" class="pin-recovery-card" style="display:none;">
       <div class="pin-shield-badge" style="margin:0 auto 12px;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L11 9l-1.5-1.5L8 9l-1.5-1.5L5 9l-1.5-1.5L2 9l2 2 1.5-1.5L7 11l1.5-1.5L10 11l1.5-1.5L13 11l5-5"/><circle cx="15.5" cy="8.5" r="5.5"/></svg>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5L11 9l-1.5-1.5L8 9l-1.5-1.5L5 9l-1.5-1.5L2 9l2 2 1.5-1.5L7 11l1.5-1.5L10 11l1.5-1.5L13 11l5-5" />
+          <circle cx="15.5" cy="8.5" r="5.5" />
+        </svg>
       </div>
-      <div id="L-pinRecupTitulo" style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px;">Recuperación de Emergencia</div>
+      <div id="L-pinRecupTitulo" style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px;">
+        Recuperación de Emergencia</div>
       <p id="L-pinRecupDesc" style="font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.5;">
         Ingresa la <strong>Clave de Respaldo de 8 dígitos</strong> que guardaste al configurar tu PIN.
       </p>
 
       <div style="margin-bottom:12px;">
-        <input type="text" id="inputCodigoRecuperacion" class="pin-recovery-input" placeholder="••••  ••••" maxlength="11" oninput="formatearInputRecuperacion(this)">
+        <input type="text" id="inputCodigoRecuperacion" class="pin-recovery-input" placeholder="••••  ••••"
+          maxlength="11" oninput="formatearInputRecuperacion(this)">
       </div>
 
-      <div id="msgErrorRecuperacion" style="font-size:11.5px;color:#ef4444;font-weight:700;margin-bottom:12px;min-height:16px;"></div>
+      <div id="msgErrorRecuperacion"
+        style="font-size:11.5px;color:#ef4444;font-weight:700;margin-bottom:12px;min-height:16px;"></div>
 
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button id="btnValidarRecuperacion" onclick="ejecutarRecuperacionConCodigo()" style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;">
+        <button id="btnValidarRecuperacion" onclick="ejecutarRecuperacionConCodigo()"
+          style="width:100%;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;">
           <span id="L-btnValidarRecuperacion">Validar y Restablecer PIN</span>
         </button>
-        <button onclick="ocultarFormularioRecuperacion()" class="btn-gris" style="width:100%;margin:0;padding:10px;font-size:12px;border-radius:12px;">
+        <button onclick="ocultarFormularioRecuperacion()" class="btn-gris"
+          style="width:100%;margin:0;padding:10px;font-size:12px;border-radius:12px;">
           <span id="L-btnVolverTecladoPin">Volver al Teclado PIN</span>
         </button>
       </div>
@@ -140,11 +156,13 @@
           <span class="ob-brand-dot"></span>
           <span>NOVYRA · v4.4</span>
         </div>
-        <button type="button" class="ob-btn-skip-top" id="ob-skip-top-0" onclick="terminarOnboarding(false)">Omitir</button>
+        <button type="button" class="ob-btn-skip-top" id="ob-skip-top-0"
+          onclick="terminarOnboarding(false)">Omitir</button>
       </div>
 
       <div class="ob-hero-emblem">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
           <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
           <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
@@ -152,34 +170,49 @@
       </div>
 
       <div class="ob-titulo" id="ob-titulo-0">Bienvenido a NOVYRA</div>
-      <div class="ob-desc" id="ob-desc-0">Arquitectura financiera inteligente con IA, automatización bancaria y privacidad total.</div>
+      <div class="ob-desc" id="ob-desc-0">Arquitectura financiera inteligente con IA, automatización bancaria y
+        privacidad total.</div>
 
       <div class="ob-features">
         <div class="ob-feat-item">
           <div class="ob-feat-icon ob-ico-emerald">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
           </div>
           <div class="ob-feat-text">
             <strong id="ob-feat1-title">Radar Bancario &amp; Billeteras Espejo</strong>
-            <span id="ob-feat1-desc">Detecta tus compras al instante en Nequi, Bancolombia, Nu y más, sin pedirte claves ni números de tarjeta.</span>
+            <span id="ob-feat1-desc">Detecta tus compras al instante en Nequi, Bancolombia, Nu y más, sin pedirte claves
+              ni números de tarjeta.</span>
           </div>
         </div>
         <div class="ob-feat-item">
           <div class="ob-feat-icon ob-ico-sky">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            </svg>
           </div>
           <div class="ob-feat-text">
             <strong id="ob-feat2-title">Vision-OCR 2.0, Voz y NOVI AI</strong>
-            <span id="ob-feat2-desc">Escanea tirillas y comprobantes en 1 toque, dicta gastos ('Almuerzo 20k') o conversa con tu copiloto IA.</span>
+            <span id="ob-feat2-desc">Escanea tirillas y comprobantes en 1 toque, dicta gastos ('Almuerzo 20k') o
+              conversa con tu copiloto IA.</span>
           </div>
         </div>
         <div class="ob-feat-item">
           <div class="ob-feat-icon ob-ico-violet">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
           </div>
           <div class="ob-feat-text">
             <strong id="ob-feat3-title">Bóveda Cero-Conocimiento AES-256</strong>
-            <span id="ob-feat3-desc">Tus datos viven cifrados en tu dispositivo con respaldo privado opcional en tu propio Google Drive.</span>
+            <span id="ob-feat3-desc">Tus datos viven cifrados en tu dispositivo con respaldo privado opcional en tu
+              propio Google Drive.</span>
           </div>
         </div>
       </div>
@@ -190,7 +223,8 @@
       </div>
 
       <div class="ob-btns">
-        <button type="button" class="ob-btn-primary" onclick="obGoTo(1)"><span id="ob-btn-0">Configurar mi espacio →</span></button>
+        <button type="button" class="ob-btn-primary" onclick="obGoTo(1)"><span id="ob-btn-0">Configurar mi espacio
+            →</span></button>
       </div>
     </div>
 
@@ -198,15 +232,21 @@
     <div class="ob-step" id="ob-1">
       <div class="ob-topbar">
         <button type="button" class="ob-btn-back" id="ob-back-1" onclick="obGoTo(0)">← Volver</button>
-        <button type="button" class="ob-btn-skip-top" id="ob-skip-top-1" onclick="terminarOnboarding(false)">Omitir</button>
+        <button type="button" class="ob-btn-skip-top" id="ob-skip-top-1"
+          onclick="terminarOnboarding(false)">Omitir</button>
       </div>
 
       <div class="ob-hero-emblem ob-emblem-sm">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
       </div>
 
       <div class="ob-titulo" id="ob-titulo-1">Personaliza tu experiencia</div>
-      <div class="ob-desc ob-desc-compact" id="ob-desc-1">Elige tu divisa base y el nivel de herramientas con el que deseas iniciar.</div>
+      <div class="ob-desc ob-desc-compact" id="ob-desc-1">Elige tu divisa base y el nivel de herramientas con el que
+        deseas iniciar.</div>
 
       <div class="ob-section-kicker" id="ob-currency-label">MONEDA PRINCIPAL</div>
       <div class="ob-currency-grid">
@@ -258,9 +298,14 @@
       </div>
 
       <div class="ob-btns">
-        <button type="button" class="ob-btn-primary" onclick="terminarOnboarding(false)"><span id="ob-btn-1">Entrar a NOVYRA →</span></button>
+        <button type="button" class="ob-btn-primary" onclick="terminarOnboarding(false)"><span id="ob-btn-1">Entrar a
+            NOVYRA →</span></button>
         <button type="button" class="btn-gris ob-btn-tour" onclick="terminarOnboarding(true)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="10 8 16 12 10 16 10 8" />
+          </svg>
           <span id="ob-skip-1">Hacer recorrido interactivo (30s)</span>
         </button>
       </div>
@@ -284,7 +329,8 @@
       <div id="tutContenido"></div>
       <div class="tut-dots" id="tutDots"></div>
       <div class="tut-nav">
-        <button type="button" class="btn-gris tut-btn-prev" id="tutBtnAnt" onclick="tutNav(-1)" style="display:none;">← Anterior</button>
+        <button type="button" class="btn-gris tut-btn-prev" id="tutBtnAnt" onclick="tutNav(-1)" style="display:none;">←
+          Anterior</button>
         <button type="button" class="tut-btn-next" id="tutBtnSig" onclick="tutNav(1)">Siguiente →</button>
       </div>
     </div>
@@ -330,7 +376,12 @@
     <div class="sim-modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color:var(--verde);"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" style="color:var(--verde);">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
           <div>
             <div style="font-size:15px;font-weight:800;color:var(--text);" id="L-simTitulo">Simulador de Compra</div>
             <div style="font-size:11px;color:var(--verde);font-weight:700;" id="L-simSub">Evaluación NOVI AI</div>
@@ -350,7 +401,8 @@
       <input type="text" id="simConcepto" placeholder="Ej: Zapatillas deportivas, Reloj..." style="margin-top:2px;">
 
       <div class="form-sublabel" style="margin-top:10px;" id="L-simCuentaLabel">Cuenta o Tarjeta con que pagarías</div>
-      <select id="simCuenta" style="margin-top:2px;width:100%;padding:10px 12px;border-radius:12px;background:var(--input);border:1px solid var(--border);color:var(--text);font-size:13px;"></select>
+      <select id="simCuenta"
+        style="margin-top:2px;width:100%;padding:10px 12px;border-radius:12px;background:var(--input);border:1px solid var(--border);color:var(--text);font-size:13px;"></select>
 
       <button onclick="evaluarSimulacionCompra()"
         style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;">
@@ -368,7 +420,8 @@
     <!-- HEADER SIMÉTRICO MINIMALISTA (3 COLUMNAS: 48px 1fr 48px) -->
     <header class="app-header modern-app-header">
       <div class="header-left">
-        <button class="header-icon-btn" id="btnMenuDrawer" onclick="toggleDrawer()" title="Abrir Menú" aria-label="Abrir Menú">
+        <button class="header-icon-btn" id="btnMenuDrawer" onclick="toggleDrawer()" title="Abrir Menú"
+          aria-label="Abrir Menú">
           <i data-lucide="menu" style="width:20px;height:20px;"></i>
         </button>
       </div>
@@ -379,25 +432,42 @@
       </div>
 
       <div class="header-right">
-        <button class="header-icon-btn" id="btnHeaderToolsToggle" onclick="toggleHeaderTools()" title="Utilidades" aria-label="Herramientas">
+        <button class="header-icon-btn" id="btnHeaderToolsToggle" onclick="toggleHeaderTools()" title="Utilidades"
+          aria-label="Herramientas">
           <i data-lucide="sliders-horizontal" style="width:19px;height:19px;"></i>
         </button>
 
         <!-- CÁPSULA FLOTANTE COMPACTA DE HERRAMIENTAS RÁPIDAS -->
         <div id="headerToolsDropdown" class="header-tools-dropdown" style="display:none;">
-          <button id="btnHeaderExtensiones" onclick="irA('extensiones'); toggleHeaderTools(false);" class="header-tool-item" title="Extensiones (Hub)">
-            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <button id="btnHeaderExtensiones" onclick="irA('extensiones'); toggleHeaderTools(false);"
+            class="header-tool-item" title="Extensiones (Hub)">
+            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg></span>
             <span class="tool-item-label">Extensiones (Hub)</span>
           </button>
-          <button id="btnNotifRadar" onclick="abrirBandejaNotificacionesBancarias(); toggleHeaderTools(false);" class="header-tool-item" title="Atrapador de Notificaciones Bancarias">
-            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <button id="btnNotifRadar" onclick="abrirBandejaNotificacionesBancarias(); toggleHeaderTools(false);"
+            class="header-tool-item" title="Atrapador de Notificaciones Bancarias">
+            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg></span>
             <span class="tool-item-label">Radar Bancario</span>
           </button>
-          <button id="btnModoIncognito" onclick="toggleModoIncognito(); toggleHeaderTools(false);" class="header-tool-item" title="Modo Privacidad">
-            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <button id="btnModoIncognito" onclick="toggleModoIncognito(); toggleHeaderTools(false);"
+            class="header-tool-item" title="Modo Privacidad">
+            <span class="tool-item-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg></span>
             <span class="tool-item-label">Modo Privacidad</span>
           </button>
-          <div id="perfilActualBadge" class="version-badge header-profile-badge" onclick="irA('perfiles'); toggleHeaderTools(false);" style="display:none;"></div>
+          <div id="perfilActualBadge" class="version-badge header-profile-badge"
+            onclick="irA('perfiles'); toggleHeaderTools(false);" style="display:none;"></div>
         </div>
       </div>
     </header>
@@ -408,7 +478,9 @@
       <!-- NIVEL 1: RESUMEN PRINCIPAL (BENTO GRID SOBRIO SIN EMOJIS) -->
       <div class="card bento-resumen-container">
         <div class="bento-resumen-header">
-          <h3 id="L-h-resumen" style="margin:0;font-size:14px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;"></h3>
+          <h3 id="L-h-resumen"
+            style="margin:0;font-size:14px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#94a3b8;">
+          </h3>
           <button onclick="compartirResumen()" class="btn-resumen-share" title="Compartir Resumen">
             <i data-lucide="share-2" style="width:13px;height:13px;"></i>
             <span id="L-btnCompartir">Compartir</span>
@@ -439,16 +511,40 @@
       <!-- NIVEL 2: ACCIONES PRINCIPALES UNIFORMES Y SIMÉTRICAS -->
       <div class="hero-actions-container">
         <button onclick="abrirBottomSheetGasto()" class="btn-hero-full">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" />
+          </svg>
           <span id="L-h-registro-btn">Registrar Nuevo Gasto</span>
         </button>
         <div class="hero-actions-row">
           <button onclick="abrirCamara()" class="btn-action-twin" title="Escanear Recibo con OCR">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+            </svg>
             <span>Escanear Recibo</span>
           </button>
-          <button onclick="abrirSimuladorCompra()" class="btn-action-twin" data-extension="ext_simulator" title="Simulador de Compra">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <button onclick="abrirSimuladorCompra()" class="btn-action-twin" data-extension="ext_simulator"
+            title="Simulador de Compra">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14" />
+              <line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" />
+              <line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="17" y1="16" x2="23" y2="16" />
+            </svg>
             <span>Simular Compra</span>
           </button>
         </div>
@@ -457,14 +553,20 @@
       <!-- NIVEL 3: BARRA SMART QUICK ENTRY (NLP & TAGS CAPSULE) -->
       <div class="card nlp-quick-capsule">
         <div class="nlp-input-row">
-          <span class="nlp-flash-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-          <input type="text" id="inputQuickNLP"
-            placeholder="Ej: Almuerzo 15k, Uber 18k..."
-            class="nlp-quick-input"
+          <span class="nlp-flash-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg></span>
+          <input type="text" id="inputQuickNLP" placeholder="Ej: Almuerzo 15k, Uber 18k..." class="nlp-quick-input"
             oninput="actualizarPreviewNLP(this.value)" onkeydown="if(event.key==='Enter') ejecutarEntradaRapidaNLP()">
-          <button onclick="VoiceExpenseLogger.iniciarEscuchaVoz()" class="nlp-btn-mic"
-            title="Dictar gasto por voz">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <button onclick="VoiceExpenseLogger.iniciarEscuchaVoz()" class="nlp-btn-mic" title="Dictar gasto por voz">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
           </button>
           <button onclick="ejecutarEntradaRapidaNLP()" class="nlp-btn-submit">
             <span>+</span> <span id="L-btnQuickNLP">Anotar</span>
@@ -475,13 +577,20 @@
 
         <!-- CHIPS DE ETIQUETAS / HASHTAGS RÁPIDOS EN DRAWER COLAPSABLE -->
         <div class="nlp-tags-drawer">
-          <span style="font-size:10.5px;color:var(--muted);flex-shrink:0;margin-right:2px;" id="L-tagsLabel">#Tags:</span>
-          <button id="L-tagVacaciones" onclick="insertarHashtagQuickNLP('#Vacaciones')" class="btn-sm btn-gris nlp-tag-chip tag-vacaciones">#Vacaciones</button>
-          <button id="L-tagTrabajo" onclick="insertarHashtagQuickNLP('#Trabajo')" class="btn-sm btn-gris nlp-tag-chip tag-trabajo">#Trabajo</button>
-          <button id="L-tagHogar" onclick="insertarHashtagQuickNLP('#Hogar')" class="btn-sm btn-gris nlp-tag-chip tag-hogar">#Hogar</button>
-          <button id="L-tagPareja" onclick="insertarHashtagQuickNLP('#Pareja')" class="btn-sm btn-gris nlp-tag-chip tag-pareja">#Pareja</button>
-          <button id="L-tagSalud" onclick="insertarHashtagQuickNLP('#Salud')" class="btn-sm btn-gris nlp-tag-chip tag-salud">#Salud</button>
-          <button id="L-tagProyecto" onclick="insertarHashtagQuickNLP('#Proyecto')" class="btn-sm btn-gris nlp-tag-chip tag-proyecto">#Proyecto</button>
+          <span style="font-size:10.5px;color:var(--muted);flex-shrink:0;margin-right:2px;"
+            id="L-tagsLabel">#Tags:</span>
+          <button id="L-tagVacaciones" onclick="insertarHashtagQuickNLP('#Vacaciones')"
+            class="btn-sm btn-gris nlp-tag-chip tag-vacaciones">#Vacaciones</button>
+          <button id="L-tagTrabajo" onclick="insertarHashtagQuickNLP('#Trabajo')"
+            class="btn-sm btn-gris nlp-tag-chip tag-trabajo">#Trabajo</button>
+          <button id="L-tagHogar" onclick="insertarHashtagQuickNLP('#Hogar')"
+            class="btn-sm btn-gris nlp-tag-chip tag-hogar">#Hogar</button>
+          <button id="L-tagPareja" onclick="insertarHashtagQuickNLP('#Pareja')"
+            class="btn-sm btn-gris nlp-tag-chip tag-pareja">#Pareja</button>
+          <button id="L-tagSalud" onclick="insertarHashtagQuickNLP('#Salud')"
+            class="btn-sm btn-gris nlp-tag-chip tag-salud">#Salud</button>
+          <button id="L-tagProyecto" onclick="insertarHashtagQuickNLP('#Proyecto')"
+            class="btn-sm btn-gris nlp-tag-chip tag-proyecto">#Proyecto</button>
         </div>
       </div>
 
@@ -603,10 +712,15 @@
         </div>
       </div>
 
-      <button type="button" id="btnTutorialInicio" class="home-tutorial-banner btn-tutorial-pill" onclick="abrirTutorial()">
+      <button type="button" id="btnTutorialInicio" class="home-tutorial-banner btn-tutorial-pill"
+        onclick="abrirTutorial()">
         <span class="home-tut-left">
           <span class="home-tut-icon">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="10 8 16 12 10 16 10 8" />
+            </svg>
           </span>
           <span id="L-verTutorial">Recorrido interactivo de NOVYRA (30s)</span>
         </span>
@@ -619,7 +733,11 @@
       <div class="card">
         <h3 id="L-h-historial"></h3>
         <div class="buscar-wrap">
-          <span class="buscar-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <span class="buscar-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg></span>
           <input type="text" id="buscarInput" oninput="mostrar()" style="padding-left:36px;margin-top:0;">
           <button class="buscar-clear" onclick="limpiarBuscar()">✕</button>
         </div>
@@ -628,9 +746,26 @@
           <select id="filtroCat" onchange="mostrar()" style="margin-top:0;flex:1;"></select>
         </div>
         <div class="orden-row">
-          <span class="tag sel" id="ord-fecha" onclick="setOrden('fecha')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="L-ordFecha"></span></span>
-          <span class="tag" id="ord-monto" onclick="setOrden('monto')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span id="L-ordMonto"></span></span>
-          <span class="tag" id="ord-cat" onclick="setOrden('cat')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span id="L-ordCat"></span></span>
+          <span class="tag sel" id="ord-fecha" onclick="setOrden('fecha')"><svg width="13" height="13"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg><span id="L-ordFecha"></span></span>
+          <span class="tag" id="ord-monto" onclick="setOrden('monto')"><svg width="13" height="13" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              style="vertical-align:-2px;margin-right:3px;">
+              <line x1="12" y1="1" x2="12" y2="23" />
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg><span id="L-ordMonto"></span></span>
+          <span class="tag" id="ord-cat" onclick="setOrden('cat')"><svg width="13" height="13" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              style="vertical-align:-2px;margin-right:3px;">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+              <line x1="7" y1="7" x2="7.01" y2="7" />
+            </svg><span id="L-ordCat"></span></span>
         </div>
         <div id="lista" style="margin-top:4px;"></div>
       </div>
@@ -673,12 +808,23 @@
 
     <!-- TENDENCIAS -->
     <div class="seccion" id="sec-trends">
-      <div class="card" style="background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(6,182,212,0.04));border:1px solid rgba(34,197,94,0.25);">
+      <div class="card"
+        style="background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(6,182,212,0.04));border:1px solid rgba(34,197,94,0.25);">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-          <div style="width:38px;height:38px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;color:var(--verde);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div
+            style="width:38px;height:38px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;color:var(--verde);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </div>
           <div>
-            <div style="font-size:14px;font-weight:800;color:var(--text);" id="L-reportesCardTitulo">Centro de Reportes &amp; Contabilidad</div>
-            <div style="font-size:11px;color:var(--muted);" id="L-reportesCardSub">Informes ejecutivos PDF a 300 DPI y exportación Excel multi-campo</div>
+            <div style="font-size:14px;font-weight:800;color:var(--text);" id="L-reportesCardTitulo">Centro de Reportes
+              &amp; Contabilidad</div>
+            <div style="font-size:11px;color:var(--muted);" id="L-reportesCardSub">Informes ejecutivos PDF a 300 DPI y
+              exportación Excel multi-campo</div>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px;">
@@ -748,7 +894,8 @@
           <span id="L-btnToggleDeuda">+ Registrar deuda o préstamo</span>
         </button>
         <div id="formWrapDeuda" style="display:none;margin-top:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="L-nuevaDeudaTitle"></div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="L-nuevaDeudaTitle">
+          </div>
           <input type="text" id="deudaNombre">
           <div class="input-row">
             <input type="number" id="deudaMonto">
@@ -804,26 +951,36 @@
     <!-- CUENTAS Y TARJETAS DE CRÉDITO -->
     <div class="seccion" id="sec-cuentas">
       <div class="card">
-        <h3><i data-lucide="credit-card" style="width:18px;height:18px;color:var(--verde);"></i> <span id="L-cuentasHeaderTitulo">Billeteras &amp; Tarjetas Espejo Inteligentes</span></h3>
-        
+        <h3><i data-lucide="credit-card" style="width:18px;height:18px;color:var(--verde);"></i> <span
+            id="L-cuentasHeaderTitulo">Billeteras &amp; Tarjetas Espejo Inteligentes</span></h3>
+
         <!-- SELLO ZERO-KNOWLEDGE VISIBLE -->
-        <div class="sello-privacidad-banner" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;">
-          
+        <div class="sello-privacidad-banner"
+          style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:14px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;">
+
           <div style="font-size:11.5px;color:#d1fae5;line-height:1.45;">
-            <strong style="color:#10b981;display:block;margin-bottom:2px;" id="L-cuentasSelloTitulo">100% Privado y Seguro (Zero-Knowledge)</strong>
-            <span id="L-cuentasSelloDesc">NOVYRA NUNCA te pedirá los 16 dígitos de tu tarjeta, CVV ni claves bancarias. Tus cuentas funcionan como un espejo inteligente que se actualiza con tus registros o con las notificaciones de tu banco.</span>
+            <strong style="color:#10b981;display:block;margin-bottom:2px;" id="L-cuentasSelloTitulo">100% Privado y
+              Seguro (Zero-Knowledge)</strong>
+            <span id="L-cuentasSelloDesc">NOVYRA NUNCA te pedirá los 16 dígitos de tu tarjeta, CVV ni claves bancarias.
+              Tus cuentas funcionan como un espejo inteligente que se actualiza con tus registros o con las
+              notificaciones de tu banco.</span>
           </div>
         </div>
 
         <div id="resumenCuentasBox" class="stats-grid" style="margin-bottom:14px;"></div>
         <div id="cuentasGrid" style="display:flex;flex-direction:column;gap:10px;"></div>
-        
+
         <!-- ESTADO VACÍO DE TARJETAS DE CRÉDITO (PROGRESSIVE DISCLOSURE) -->
         <div id="emptyStateCreditCards" class="card-empty-dashed" onclick="abrirModalTarjeta()" style="display:none;">
-          <div class="empty-icon-wrap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <div class="empty-icon-wrap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+              <line x1="1" y1="10" x2="23" y2="10" />
+            </svg></div>
           <div class="empty-text-wrap">
             <h4 class="empty-title" id="L-tcVacioTitulo">Aún no tienes Tarjetas de Crédito</h4>
-            <p class="empty-desc" id="L-tcVacioDesc">Controla tus cupos disponibles, fechas de corte y simula cuotas sin sorpresas.</p>
+            <p class="empty-desc" id="L-tcVacioDesc">Controla tus cupos disponibles, fechas de corte y simula cuotas sin
+              sorpresas.</p>
           </div>
           <button type="button" class="btn-dashed-action">
             <span class="plus-sign">+</span> <span id="L-tcVacioBtn">Agregar Nueva Tarjeta</span>
@@ -838,7 +995,7 @@
           </button>
           <button onclick="abrirModalTarjeta()" class="btn-primary"
             style="margin:0;padding:12px;font-size:13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;border:none;">
-            
+
             <span id="L-btnNuevaTC">+ Tarjeta Crédito</span>
           </button>
         </div>
@@ -900,21 +1057,40 @@
         <div class="fn-amount" id="fnValorNetoAmount">—</div>
         <div class="fn-sub" id="fnValorNetoSub"></div>
         <div class="fn-badges">
-          <div class="fn-badge azul"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg><span id="fnTotalActivos">$0</span></div>
-          <div class="fn-badge rojo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg><span id="fnTotalPasivos">$0</span></div>
+          <div class="fn-badge azul"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              style="vertical-align:-2px;margin-right:4px;">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+            </svg><span id="fnTotalActivos">$0</span></div>
+          <div class="fn-badge rojo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              style="vertical-align:-2px;margin-right:4px;">
+              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
+              <polyline points="17 18 23 18 23 12" />
+            </svg><span id="fnTotalPasivos">$0</span></div>
         </div>
       </div>
 
       <!-- ACCESO RÁPIDO A PORTAFOLIO DE INVERSIONES & PATRIMONIO -->
       <button class="btn-primary" data-extension="ext_investments" onclick="irA('patrimonio')"
         style="width:100%;margin:0 0 14px;padding:13px 16px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(14,19,32,0.95));border:1px solid rgba(34,197,94,0.35);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,0.25);">
-        
+
         <span id="L-btnAbrirPortafolio">Abrir Portafolio de Inversiones &amp; Interés Compuesto</span>
       </button>
 
       <!-- ACTIVOS -->
       <div class="card" data-extension="ext_investments">
-        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg><span id="L-fn-activos"></span></h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="var(--verde)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="22" x2="21" y2="22" />
+            <line x1="6" y1="18" x2="6" y2="11" />
+            <line x1="10" y1="18" x2="10" y2="11" />
+            <line x1="14" y1="18" x2="14" y2="11" />
+            <line x1="18" y1="18" x2="18" y2="11" />
+            <polygon points="12 2 20 7 4 7" />
+          </svg><span id="L-fn-activos"></span></h3>
         <div id="listaActivos"></div>
         <div class="divider"></div>
         <button type="button" class="btn-toggle-form" onclick="toggleFormContainer('formWrapActivo', this)">
@@ -922,7 +1098,8 @@
         </button>
         <div id="formWrapActivo" style="display:none;margin-top:10px;">
           <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" id="L-fn-nuevoActivo"></div>
-          <input type="text" id="activoNombre" placeholder="Nombre (ej. CDT Nu, Ahorros, Inmueble)..." style="margin-top:0;">
+          <input type="text" id="activoNombre" placeholder="Nombre (ej. CDT Nu, Ahorros, Inmueble)..."
+            style="margin-top:0;">
           <div class="input-row">
             <input type="number" id="activoMonto" placeholder="Monto ($)" min="0">
             <select id="activoTipo" style="margin-top:10px;">
@@ -941,7 +1118,10 @@
 
       <!-- FLUJO DE CAJA -->
       <div class="card">
-        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span id="L-fn-flujoCaja"></span></h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg><span id="L-fn-flujoCaja"></span></h3>
         <div class="flujo-resumen-grid" id="flujoResumenGrid"></div>
         <div id="flujoMesesLista"></div>
         <div id="flujoProyeccion" style="margin-top:12px;"></div>
@@ -949,7 +1129,11 @@
 
       <!-- INGRESOS MENSUALES -->
       <div class="card">
-        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span id="L-fn-ingresos"></span></h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg><span id="L-fn-ingresos"></span></h3>
         <p style="font-size:12px;color:var(--hint);margin:0 0 10px;" id="L-fn-ingresosDesc"></p>
         <div id="listaIngresos"></div>
         <div class="divider"></div>
@@ -957,7 +1141,8 @@
           <span id="L-btnToggleIngreso">+ Agregar ingreso</span>
         </button>
         <div id="formWrapIngreso" style="display:none;margin-top:10px;">
-          <input type="text" id="ingresoNombre" placeholder="Nombre (ej. Salario, Arriendo, Freelance)..." style="margin-top:0;">
+          <input type="text" id="ingresoNombre" placeholder="Nombre (ej. Salario, Arriendo, Freelance)..."
+            style="margin-top:0;">
           <div class="input-row">
             <input type="number" id="ingresoMonto" placeholder="Monto ($)" min="0">
             <select id="ingresoFrecuencia" style="margin-top:10px;">
@@ -989,14 +1174,20 @@
         <div class="ext-hub-header">
           <div class="ext-hub-title-group">
             <div class="ext-hub-hero-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
             </div>
             <div>
               <div class="ext-hub-title-line">
                 <h2 class="ext-hub-title">NOVYRA Extension Hub</h2>
                 <span id="hubActiveCountBadge" class="ext-hub-active-badge">5/7 activas</span>
               </div>
-              <p class="ext-hub-subtitle">Personaliza tu espacio financiero activando solo los módulos que necesitas. Tus datos nunca se borran al desactivar una extensión.</p>
+              <p class="ext-hub-subtitle">Personaliza tu espacio financiero activando solo los módulos que necesitas.
+                Tus datos nunca se borran al desactivar una extensión.</p>
             </div>
           </div>
         </div>
@@ -1005,22 +1196,30 @@
         <div class="ext-hub-controls">
           <div class="ext-search-box">
             <span class="ext-search-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </span>
-            <input type="text" id="extSearchInput" class="ext-search-input" placeholder="Buscar extensión..." oninput="NovyraExtensions.renderHub(this.value)">
+            <input type="text" id="extSearchInput" class="ext-search-input" placeholder="Buscar extensión..."
+              oninput="NovyraExtensions.renderHub(this.value)">
           </div>
 
           <div class="ext-presets-label">Perfiles Rápidos (1-Tap):</div>
           <div class="ext-presets-row">
-            <button type="button" id="ext-preset-minimalista" class="ext-preset-chip" onclick="NovyraExtensions.applyPreset('minimalista')">
+            <button type="button" id="ext-preset-minimalista" class="ext-preset-chip"
+              onclick="NovyraExtensions.applyPreset('minimalista')">
               <span class="ext-preset-dot dot-minimal"></span>
               <span>Modo Minimalista</span>
             </button>
-            <button type="button" id="ext-preset-estandar" class="ext-preset-chip activo" onclick="NovyraExtensions.applyPreset('estandar')">
+            <button type="button" id="ext-preset-estandar" class="ext-preset-chip activo"
+              onclick="NovyraExtensions.applyPreset('estandar')">
               <span class="ext-preset-dot dot-standard"></span>
               <span>Modo Estándar</span>
             </button>
-            <button type="button" id="ext-preset-pro" class="ext-preset-chip" onclick="NovyraExtensions.applyPreset('pro')">
+            <button type="button" id="ext-preset-pro" class="ext-preset-chip"
+              onclick="NovyraExtensions.applyPreset('pro')">
               <span class="ext-preset-dot dot-pro"></span>
               <span>Modo Suite Completa (Pro)</span>
             </button>
@@ -1047,7 +1246,12 @@
             Coach Aliado
           </button>
           <button class="gemini-btn-predictivo" onclick="FinancialPredictor.togglePanelPredictivo()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg> <span>Panel Predictivo</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg> <span>Panel Predictivo</span>
           </button>
         </div>
 
@@ -1059,7 +1263,9 @@
               <span class="gemini-bot-badge">ANALISTA PRO</span>
             </div>
             <div class="gemini-bot-content">
-              ¡Hola! Soy NOVI AI, tu copiloto de inteligencia financiera ejecutiva. He sincronizado tus saldos bancarios en tiempo real, tu Burn Rate y tu salud predictiva. Puedes pedirme que anote un gasto, adjuntar la foto de una factura, o pedirme una estrategia financiera.
+              ¡Hola! Soy NOVI AI, tu copiloto de inteligencia financiera ejecutiva. He sincronizado tus saldos bancarios
+              en tiempo real, tu Burn Rate y tu salud predictiva. Puedes pedirme que anote un gasto, adjuntar la foto de
+              una factura, o pedirme una estrategia financiera.
             </div>
           </div>
         </div>
@@ -1067,29 +1273,53 @@
         <!-- 3. BASE INFERIOR: CHIPS DE SUGERENCIAS + CÁPSULA GEMINI -->
         <div class="gemini-bottom-bar">
           <div class="gemini-quick-chips">
-            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Llegaré con dinero a fin de mes o tengo riesgo de sobregiro?')">
+            <button class="gemini-quick-chip"
+              onclick="FinancialPredictor.enviarPreguntaRapida('¿Llegaré con dinero a fin de mes o tengo riesgo de sobregiro?')">
               ¿Llegaré a fin de mes?
             </button>
-            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('Audita mis gastos hormiga de este mes')">
+            <button class="gemini-quick-chip"
+              onclick="FinancialPredictor.enviarPreguntaRapida('Audita mis gastos hormiga de este mes')">
               Gastos hormiga
             </button>
-            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Cómo organizar mi sueldo con la regla 50/30/20?')">
+            <button class="gemini-quick-chip"
+              onclick="FinancialPredictor.enviarPreguntaRapida('¿Cómo organizar mi sueldo con la regla 50/30/20?')">
               Regla 50/30/20
             </button>
-            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Cuánto dinero seguro puedo gastar este fin de semana?')">
+            <button class="gemini-quick-chip"
+              onclick="FinancialPredictor.enviarPreguntaRapida('¿Cuánto dinero seguro puedo gastar este fin de semana?')">
               Presupuesto finde
             </button>
-            <button class="gemini-quick-chip" onclick="FinancialPredictor.enviarPreguntaRapida('¿Qué recorte inteligente puedo hacer hoy?')">
+            <button class="gemini-quick-chip"
+              onclick="FinancialPredictor.enviarPreguntaRapida('¿Qué recorte inteligente puedo hacer hoy?')">
               Recorte inteligente
             </button>
           </div>
 
           <div class="gemini-input-pill">
-            <input type="file" id="iaImgInput" accept="image/*" style="display:none;" onchange="procesarImagenChatIA(event)">
-            <input type="text" id="iaPrompt" placeholder="Pregúntale a NOVI..." onkeydown="if(event.key==='Enter')enviarPromptIA()">
-            <button id="btnAttachImageIA" class="gemini-pill-btn" onclick="abrirCamaraChatIA('iaImgInput')" title="Adjuntar foto o recibo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-            <button id="btnMicIA" class="gemini-pill-btn" onclick="iniciarDictadoVozIA()" title="Dictar por voz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
-            <button id="btnEnviarChatIA" class="gemini-send-btn" onclick="enviarPromptIA()" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+            <input type="file" id="iaImgInput" accept="image/*" style="display:none;"
+              onchange="procesarImagenChatIA(event)">
+            <input type="text" id="iaPrompt" placeholder="Pregúntale a NOVI..."
+              onkeydown="if(event.key==='Enter')enviarPromptIA()">
+            <button id="btnAttachImageIA" class="gemini-pill-btn" onclick="abrirCamaraChatIA('iaImgInput')"
+              title="Adjuntar foto o recibo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg></button>
+            <button id="btnMicIA" class="gemini-pill-btn" onclick="iniciarDictadoVozIA()" title="Dictar por voz"><svg
+                width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg></button>
+            <button id="btnEnviarChatIA" class="gemini-send-btn" onclick="enviarPromptIA()" aria-label="Enviar"><svg
+                width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg></button>
           </div>
         </div>
 
@@ -1100,7 +1330,7 @@
             <div class="gemini-drawer-handle"></div>
             <div class="gemini-drawer-header">
               <div style="display:flex;align-items:center;gap:8px;">
-                
+
                 <span style="font-size:15px;font-weight:900;color:var(--text);">Panel Predictivo & Métricas</span>
               </div>
               <button class="gemini-drawer-close" onclick="FinancialPredictor.togglePanelPredictivo(false)">✕</button>
@@ -1108,13 +1338,16 @@
 
             <!-- TABS DEL PANEL PREDICTIVO -->
             <div class="gemini-drawer-tabs">
-              <button class="gemini-drawer-tab activo" data-tab="health" onclick="FinancialPredictor.cambiarTabDrawer('health')">
+              <button class="gemini-drawer-tab activo" data-tab="health"
+                onclick="FinancialPredictor.cambiarTabDrawer('health')">
                 Health
               </button>
-              <button class="gemini-drawer-tab" data-tab="forecast" onclick="FinancialPredictor.cambiarTabDrawer('forecast')">
+              <button class="gemini-drawer-tab" data-tab="forecast"
+                onclick="FinancialPredictor.cambiarTabDrawer('forecast')">
                 Fin de Mes
               </button>
-              <button class="gemini-drawer-tab" data-tab="whatif" data-extension="ext_simulator" onclick="FinancialPredictor.cambiarTabDrawer('whatif')">
+              <button class="gemini-drawer-tab" data-tab="whatif" data-extension="ext_simulator"
+                onclick="FinancialPredictor.cambiarTabDrawer('whatif')">
                 What-If
               </button>
             </div>
@@ -1133,7 +1366,12 @@
         <div class="settings-exec-hero">
           <div class="settings-exec-hero-left">
             <div class="settings-exec-hero-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
             </div>
             <div>
               <h3 id="L-h-config" style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.02em;">Ajustes</h3>
@@ -1154,11 +1392,16 @@
           <div class="settings-card-block settings-drive-block">
             <div class="settings-row-top">
               <div class="settings-icon-box" style="color:#38bdf8;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                </svg>
               </div>
               <div style="flex:1;min-width:0;">
-                <div class="config-title" id="L-driveTitle" style="margin:0;font-size:14px;font-weight:800;">Respaldo en Google Drive</div>
-                <div style="font-size:11px;color:var(--hint);">Sincronización cifrada multi-dispositivo en tiempo real</div>
+                <div class="config-title" id="L-driveTitle" style="margin:0;font-size:14px;font-weight:800;">Respaldo en
+                  Google Drive</div>
+                <div style="font-size:11px;color:var(--hint);">Sincronización cifrada multi-dispositivo en tiempo real
+                </div>
               </div>
             </div>
             <div id="driveEstadoContenido" style="margin-top:10px;"></div>
@@ -1169,16 +1412,25 @@
           <div class="settings-card-block" style="border-top:1px solid var(--border);">
             <div class="settings-row-top" style="margin-bottom:10px;">
               <div class="settings-icon-box" style="color:#10b981;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
               </div>
               <div style="flex:1;min-width:0;">
-                <div class="config-title" id="L-h-perfiles" style="margin:0;font-size:14px;font-weight:800;">Perfiles Financieros</div>
-                <p style="font-size:11px;color:var(--hint);margin:2px 0 0 0;" id="L-perfilesDesc">Separa gastos personales, hogar o negocios</p>
+                <div class="config-title" id="L-h-perfiles" style="margin:0;font-size:14px;font-weight:800;">Perfiles
+                  Financieros</div>
+                <p style="font-size:11px;color:var(--hint);margin:2px 0 0 0;" id="L-perfilesDesc">Separa gastos
+                  personales, hogar o negocios</p>
               </div>
             </div>
             <div id="listaPerfiles"></div>
             <div class="settings-profile-creator">
-              <input type="text" id="nuevoPerfilNombre" placeholder="Nombre del nuevo perfil..." style="margin:0;flex:1.4;">
+              <input type="text" id="nuevoPerfilNombre" placeholder="Nombre del nuevo perfil..."
+                style="margin:0;flex:1.4;">
               <select id="nuevoPerfilEmoji" style="margin:0;flex:0.9;">
                 <option>Yo</option>
                 <option>Ella</option>
@@ -1203,8 +1455,14 @@
         <div class="settings-group-card">
           <!-- Fila 1: NOVYRA Extension Hub -->
           <div class="settings-nav-row" onclick="irA('extensiones')">
-            <div class="settings-icon-box" style="color:#10b981;border-color:rgba(16,185,129,0.28);background:rgba(16,185,129,0.08);">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <div class="settings-icon-box"
+              style="color:#10b981;border-color:rgba(16,185,129,0.28);background:rgba(16,185,129,0.08);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
             </div>
             <div class="settings-nav-body">
               <div class="settings-nav-title">NOVYRA Extension Hub</div>
@@ -1217,7 +1475,11 @@
           <!-- Fila 2: Configuración de NOVI AI & Voz -->
           <div class="settings-nav-row" onclick="irA('ia')">
             <div class="settings-icon-box" style="color:#38bdf8;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+              </svg>
             </div>
             <div class="settings-nav-body">
               <div class="settings-nav-title">Configuración de NOVI AI &amp; Voz</div>
@@ -1227,47 +1489,72 @@
           </div>
 
           <!-- Fila 3: Atrapador Bancario Automático + Controles Nativos -->
-          <div id="rowDetectorBancarioSetting" class="settings-nav-row native-feature-row" onclick="if(typeof manejarClickRadarBancarioAjustes==='function') manejarClickRadarBancarioAjustes(); else abrirBandejaNotificacionesBancarias();" style="border-bottom:none;">
+          <div id="rowDetectorBancarioSetting" class="settings-nav-row native-feature-row"
+            onclick="if(typeof manejarClickRadarBancarioAjustes==='function') manejarClickRadarBancarioAjustes(); else abrirBandejaNotificacionesBancarias();"
+            style="border-bottom:none;">
             <div class="settings-icon-box" style="color:#10b981;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
             </div>
             <div class="settings-nav-body">
               <div class="settings-nav-title" id="L-cfgDetectorTitulo">Atrapador Bancario Automático</div>
-              <div class="settings-nav-sub" id="L-cfgDetectorDesc">Radar en 2° plano para Nequi, Bancolombia, Nu, DaviPlata, BBVA y Gmail</div>
+              <div class="settings-nav-sub" id="L-cfgDetectorDesc">Radar en 2° plano para Nequi, Bancolombia, Nu,
+                DaviPlata, BBVA y Gmail</div>
             </div>
-            <a href="/downloads/NOVYRA.apk" download class="android-only-badge" onclick="event.stopPropagation();" title="Descargar APK para Android">Solo en App Android · APK</a>
+            <a href="/downloads/NOVYRA.apk" download class="android-only-badge" onclick="event.stopPropagation();"
+              title="Descargar APK para Android">Solo en App Android · APK</a>
             <span class="settings-chevron native-only-inline">›</span>
           </div>
 
           <div id="bloqueControlesNativosRadar" class="settings-card-block native-only-block" style="padding-top:4px;">
             <div class="settings-sub-row">
               <div style="flex:1;padding-right:10px;">
-                <strong style="font-size:13px;display:block;color:var(--text);" id="L-cfgAutoRegTitulo">Auto-Registro Instantáneo</strong>
-                <span style="font-size:11px;color:var(--hint);" id="L-cfgAutoRegSub">Guarda automáticamente los pagos detectados y fusiona recibos de correo (90s)</span>
+                <strong style="font-size:13px;display:block;color:var(--text);" id="L-cfgAutoRegTitulo">Auto-Registro
+                  Instantáneo</strong>
+                <span style="font-size:11px;color:var(--hint);" id="L-cfgAutoRegSub">Guarda automáticamente los pagos
+                  detectados y fusiona recibos de correo (90s)</span>
               </div>
               <input type="checkbox" id="toggleAutoNotifBancaria" onchange="toggleAutoNotifBancarias(this.checked)"
                 style="width:20px;height:20px;accent-color:var(--verde);cursor:pointer;flex-shrink:0;">
             </div>
             <div class="settings-grid-2" style="margin-top:10px;">
               <button class="btn-gris settings-action-btn" onclick="solicitarPermisoLectorNotificaciones()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
                 <span id="L-btnPermisosAndroid">Permisos Android</span>
               </button>
               <button class="btn-gris settings-action-btn" onclick="abrirBandejaNotificacionesBancarias()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
                 <span id="L-btnBandejaNotifs">Bandeja &amp; Historial</span>
               </button>
             </div>
             <div id="devBankTestingPanel" style="display:none;margin-top:8px;">
               <button class="btn-gris settings-action-btn" onclick="abrirSimuladorBancario()"
                 style="width:100%;border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.06);color:#c084fc;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
                 <span>Probar Notificaciones de Bancos (Nequi, Bancolombia...)</span>
               </button>
             </div>
             <button class="btn-gris settings-action-btn" onclick="solicitarExclusionBateriaApp()"
               style="width:100%;margin-top:8px;border-color:rgba(16,185,129,0.28);background:rgba(16,185,129,0.06);color:var(--verde);">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><polyline points="11 9 8 12 12 12 9 15"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect width="16" height="10" x="2" y="7" rx="2" ry="2" />
+                <line x1="22" x2="22" y1="11" y2="13" />
+                <polyline points="11 9 8 12 12 12 9 15" />
+              </svg>
               <span id="L-btnBateriaExclusion">Mantener activo en 2º plano (Sin límite de batería)</span>
             </button>
           </div>
@@ -1296,8 +1583,17 @@
 
           <!-- Paleta Color de Acento -->
           <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
-            <div class="config-title" style="font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <div class="config-title"
+              style="font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" />
+                <circle cx="17.5" cy="10.5" r=".5" />
+                <circle cx="8.5" cy="7.5" r=".5" />
+                <circle cx="6.5" cy="12.5" r=".5" />
+                <path
+                  d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+              </svg>
               <span id="L-grpColorAcento">Color de acento</span>
             </div>
             <div id="configPaletaContenido"></div>
@@ -1307,7 +1603,13 @@
           <div class="settings-row">
             <div class="settings-row-left">
               <div class="settings-icon-box" style="color:#38bdf8;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" x2="22" y1="12" y2="12" />
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
               </div>
               <div>
                 <div class="settings-nav-title" id="L-idiomaTitle">Idioma</div>
@@ -1324,25 +1626,39 @@
           <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
             <div class="settings-row-top" style="margin-bottom:10px;">
               <div class="settings-icon-box" style="color:#10b981;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" x2="12" y1="2" y2="22" />
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
               </div>
               <div style="flex:1;">
-                <div class="config-title" id="L-monedaTitle" style="margin:0;font-size:13.5px;font-weight:700;">Moneda Principal</div>
+                <div class="config-title" id="L-monedaTitle" style="margin:0;font-size:13.5px;font-weight:700;">Moneda
+                  Principal</div>
                 <div style="font-size:11px;color:var(--hint);">Divisa base y conversión TRM en vivo</div>
               </div>
             </div>
             <div class="option-grid-3">
-              <div class="option-btn" id="opt-COP" onclick="cambiarMoneda('COP')"><span style="font-size:11px;font-weight:700;">COP · Peso</span></div>
-              <div class="option-btn" id="opt-USD" onclick="cambiarMoneda('USD')"><span style="font-size:11px;font-weight:700;">USD · Dólar</span></div>
-              <div class="option-btn" id="opt-MXN" onclick="cambiarMoneda('MXN')"><span style="font-size:11px;font-weight:700;">MXN · Peso</span></div>
+              <div class="option-btn" id="opt-COP" onclick="cambiarMoneda('COP')"><span
+                  style="font-size:11px;font-weight:700;">COP · Peso</span></div>
+              <div class="option-btn" id="opt-USD" onclick="cambiarMoneda('USD')"><span
+                  style="font-size:11px;font-weight:700;">USD · Dólar</span></div>
+              <div class="option-btn" id="opt-MXN" onclick="cambiarMoneda('MXN')"><span
+                  style="font-size:11px;font-weight:700;">MXN · Peso</span></div>
             </div>
-            <div class="tasa-box" id="tasaBox" style="margin-top:8px;"><span class="spinner"></span><span id="L-cargando"></span></div>
+            <div class="tasa-box" id="tasaBox" style="margin-top:8px;"><span class="spinner"></span><span
+                id="L-cargando"></span></div>
           </div>
 
           <!-- Presupuesto Base y Alertas de Límite Diario -->
           <div class="settings-nav-row" onclick="irA('pres')">
             <div class="settings-icon-box" style="color:#f59e0b;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
             </div>
             <div class="settings-nav-body">
               <div class="settings-nav-title">Presupuesto Base y Límite Diario</div>
@@ -1353,29 +1669,35 @@
 
           <!-- Recordatorios y Alertas Inteligentes -->
           <div class="settings-card-block">
-            <div class="config-title" id="L-notifTitle" style="font-size:13px;font-weight:700;margin-bottom:6px;">Estado de Alertas Push</div>
+            <div class="config-title" id="L-notifTitle" style="font-size:13px;font-weight:700;margin-bottom:6px;">Estado
+              de Alertas Push</div>
             <div class="notif-estado">
               <div class="notif-dot gris" id="notifDot"></div>
               <span id="notifEstado" style="flex:1;font-size:12px;"></span>
             </div>
             <div class="settings-grid-2" style="margin-top:8px;">
-              <button onclick="activarNotificaciones()" class="settings-action-btn" style="margin:0;"><span id="L-btnActivarNotif">Activar alertas</span></button>
-              <button class="btn-gris settings-action-btn" onclick="probarNotificacion()" style="margin:0;"><span id="L-btnProbarNotif">Probar alerta</span></button>
+              <button onclick="activarNotificaciones()" class="settings-action-btn" style="margin:0;"><span
+                  id="L-btnActivarNotif">Activar alertas</span></button>
+              <button class="btn-gris settings-action-btn" onclick="probarNotificacion()" style="margin:0;"><span
+                  id="L-btnProbarNotif">Probar alerta</span></button>
             </div>
 
             <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-              <div class="config-title" id="L-recuerdoTitle" style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Recordatorio Diario</div>
+              <div class="config-title" id="L-recuerdoTitle"
+                style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Recordatorio Diario</div>
               <div style="font-size:11.5px;color:var(--hint);margin-bottom:6px;" id="L-recuerdoHoraLabel"></div>
               <div style="display:flex;gap:8px;align-items:center;">
                 <input type="time" id="recuerdoHora" style="flex:1;margin-top:0;" value="21:00">
-                <button onclick="guardarRecordatorioHora()" class="btn-sm settings-btn-inline" style="width:auto;margin:0;"><span id="L-recuerdoHoraBtn">Guardar</span></button>
+                <button onclick="guardarRecordatorioHora()" class="btn-sm settings-btn-inline"
+                  style="width:auto;margin:0;"><span id="L-recuerdoHoraBtn">Guardar</span></button>
               </div>
               <div class="notif-estado" style="margin-top:8px;">
                 <div class="notif-dot gris" id="recuerdoHoraDot"></div>
                 <span id="recuerdoHoraEstado" style="flex:1;font-size:11.5px;"></span>
               </div>
 
-              <div style="font-size:12px;color:var(--text);margin:12px 0 6px;font-weight:600;" id="L-recuerdo24hLabel"></div>
+              <div style="font-size:12px;color:var(--text);margin:12px 0 6px;font-weight:600;" id="L-recuerdo24hLabel">
+              </div>
               <div class="option-grid-2">
                 <div class="option-btn" id="opt-24h-on" onclick="toggle24h(true)"></div>
                 <div class="option-btn" id="opt-24h-off" onclick="toggle24h(false)"></div>
@@ -1387,7 +1709,8 @@
             </div>
 
             <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-              <div class="config-title" id="L-resumenSemanalTitle" style="font-size:12.5px;font-weight:700;margin-bottom:4px;"></div>
+              <div class="config-title" id="L-resumenSemanalTitle"
+                style="font-size:12.5px;font-weight:700;margin-bottom:4px;"></div>
               <div style="font-size:11.5px;color:var(--hint);margin-bottom:8px;" id="L-resumenSemanalDesc"></div>
               <div class="option-grid-2">
                 <div class="option-btn" id="opt-resumen-on" onclick="toggleResumenSemanal(true)"></div>
@@ -1409,32 +1732,46 @@
         </div>
         <div class="settings-group-card">
           <!-- Modo Privacidad (Ocultar saldos) -->
-          <div class="settings-row" onclick="if(typeof toggleModoIncognito==='function') toggleModoIncognito();" style="cursor:pointer;">
+          <div class="settings-row" onclick="if(typeof toggleModoIncognito==='function') toggleModoIncognito();"
+            style="cursor:pointer;">
             <div class="settings-row-left">
               <div class="settings-icon-box" style="color:#94a3b8;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" x2="22" y1="2" y2="22" />
+                </svg>
               </div>
               <div>
                 <div class="settings-nav-title">Modo Privacidad (Ocultar Saldos)</div>
-                <div class="settings-nav-sub">Enmascara cifras sensibles con <span style="font-family:monospace;">$ ••••••</span> en lugares públicos</div>
+                <div class="settings-nav-sub">Enmascara cifras sensibles con <span style="font-family:monospace;">$
+                    ••••••</span> en lugares públicos</div>
               </div>
             </div>
             <span class="settings-pill-action">Alternar</span>
           </div>
 
           <!-- Escudo Anti-Espionaje (FLAG_SECURE Nativo) -->
-          <div id="rowFlagSecureSetting" class="settings-row native-feature-row" onclick="if(typeof toggleFlagSecureApp==='function') toggleFlagSecureApp();" style="cursor:pointer;">
+          <div id="rowFlagSecureSetting" class="settings-row native-feature-row"
+            onclick="if(typeof toggleFlagSecureApp==='function') toggleFlagSecureApp();" style="cursor:pointer;">
             <div class="settings-row-left">
               <div class="settings-icon-box" style="color:#38bdf8;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
               </div>
               <div>
                 <div class="settings-nav-title">Escudo Anti-Espionaje (Bloquear Capturas)</div>
                 <div class="settings-nav-sub">Oculta la pantalla en multitarea y bloquea capturas</div>
               </div>
             </div>
-            <a href="/downloads/NOVYRA.apk" download class="android-only-badge" onclick="event.stopPropagation();" title="Descargar APK para Android">Solo en App Android</a>
-            <div id="flagSecureTrack" class="toggle-track native-only-inline" role="switch" aria-checked="false" aria-label="Escudo Anti-Espionaje">
+            <a href="/downloads/NOVYRA.apk" download class="android-only-badge" onclick="event.stopPropagation();"
+              title="Descargar APK para Android">Solo en App Android</a>
+            <div id="flagSecureTrack" class="toggle-track native-only-inline" role="switch" aria-checked="false"
+              aria-label="Escudo Anti-Espionaje">
               <div class="toggle-thumb"></div>
             </div>
           </div>
@@ -1443,18 +1780,26 @@
           <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
             <div class="settings-row-top" style="margin-bottom:10px;">
               <div class="settings-icon-box" style="color:#10b981;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
               </div>
               <div style="flex:1;">
-                <div class="config-title" id="L-cfgPinTitulo" style="margin:0;font-size:13.5px;font-weight:700;">Seguridad (PIN &amp; Cifrado AES-256)</div>
+                <div class="config-title" id="L-cfgPinTitulo" style="margin:0;font-size:13.5px;font-weight:700;">
+                  Seguridad (PIN &amp; Cifrado AES-256)</div>
                 <div style="font-size:11px;color:var(--hint);">Bloqueo criptográfico de bóveda local</div>
               </div>
             </div>
             <div id="configPinContenido">
-              <div class="info-box" style="margin-bottom:10px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
-                Protege NOVYRA con <strong>PIN de 4 dígitos</strong> y <strong>cifrado AES-256</strong>. Nadie podrá ver tus cuentas aunque presten tu teléfono.
+              <div class="info-box"
+                style="margin-bottom:10px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
+                Protege NOVYRA con <strong>PIN de 4 dígitos</strong> y <strong>cifrado AES-256</strong>. Nadie podrá ver
+                tus cuentas aunque presten tu teléfono.
               </div>
-              <button onclick="mostrarPinLock('set')" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
+              <button onclick="mostrarPinLock('set')"
+                style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;">
                 Activar PIN de Seguridad
               </button>
             </div>
@@ -1464,18 +1809,26 @@
           <div class="settings-card-block">
             <div class="settings-row-top" style="margin-bottom:10px;">
               <div class="settings-icon-box" style="color:#a855f7;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
               </div>
               <div style="flex:1;">
-                <div class="config-title" id="bioTitle" style="margin:0;font-size:13.5px;font-weight:700;">Biometría (Huella / Face ID)</div>
+                <div class="config-title" id="bioTitle" style="margin:0;font-size:13.5px;font-weight:700;">Biometría
+                  (Huella / Face ID)</div>
                 <div style="font-size:11px;color:var(--hint);">Autenticación biométrica instantánea</div>
               </div>
             </div>
             <div id="configBioContenido">
-              <div class="info-box" style="margin-bottom:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
-                Usa tu <strong>Huella Dactilar</strong>, <strong>Face ID</strong> o <strong>Windows Hello</strong> para desbloquear la app al instante sin digitar el PIN.
+              <div class="info-box"
+                style="margin-bottom:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;">
+                Usa tu <strong>Huella Dactilar</strong>, <strong>Face ID</strong> o <strong>Windows Hello</strong> para
+                desbloquear la app al instante sin digitar el PIN.
               </div>
-              <button onclick="toggleBiometria()" class="btn-primary" style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;">
+              <button onclick="toggleBiometria()" class="btn-primary"
+                style="width:100%;margin:0;padding:11px;font-size:12.5px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;">
                 Activar Desbloqueo Biométrico
               </button>
             </div>
@@ -1491,37 +1844,63 @@
         <div class="settings-group-card">
           <!-- Exportar e Importar en Grid 1fr 1fr -->
           <div class="settings-card-block" style="border-bottom:1px solid var(--border);">
-            <div class="config-title" id="L-exportTitle" style="font-size:13px;font-weight:700;margin-bottom:10px;">Exportación e Importación Rápida</div>
+            <div class="config-title" id="L-exportTitle" style="font-size:13px;font-weight:700;margin-bottom:10px;">
+              Exportación e Importación Rápida</div>
             <div class="settings-grid-2">
               <button onclick="exportarBackup()" class="settings-action-btn" style="margin:0;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
                 <span id="L-exportar">Backup JSON</span>
               </button>
               <button class="btn-gris settings-action-btn" onclick="exportarCSV()" style="margin:0;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" x2="8" y1="13" y2="13" />
+                  <line x1="16" x2="8" y1="17" y2="17" />
+                </svg>
                 <span id="L-exportarCSV">Exportar CSV / Excel</span>
               </button>
             </div>
 
             <!-- Migración Universal -->
             <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-              <div class="config-title" id="L-cfgMigrarTitulo" style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Migrar o Importar Datos</div>
+              <div class="config-title" id="L-cfgMigrarTitulo"
+                style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Migrar o Importar Datos</div>
               <div style="font-size:11.5px;color:var(--hint);margin-bottom:8px;line-height:1.45;" id="L-cfgMigrarDesc">
-                Importa desde <strong>Monefy, Wallet, 1Money, Spendee, Excel</strong> o extractos bancarios CSV con prevención de duplicados.
+                Importa desde <strong>Monefy, Wallet, 1Money, Spendee, Excel</strong> o extractos bancarios CSV con
+                prevención de duplicados.
               </div>
-              <button class="btn-azul settings-action-btn" onclick="UniversalImporter.abrirModal()" style="width:100%;margin:0;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <button class="btn-azul settings-action-btn" onclick="UniversalImporter.abrirModal()"
+                style="width:100%;margin:0;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
                 <span id="L-btnMigracionUniversal">Abrir Asistente de Migración Universal</span>
               </button>
             </div>
 
             <!-- Restaurar JSON -->
             <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-              <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;" id="L-restaurarJsonLabel">Restaurar Copia JSON (.json)</div>
+              <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;"
+                id="L-restaurarJsonLabel">Restaurar Copia JSON (.json)</div>
               <div class="settings-file-restore-stack">
                 <input type="file" id="archivoBackup" accept=".json">
                 <button class="btn-gris settings-action-btn" onclick="importarBackup()" style="width:100%;">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" x2="12" y1="3" y2="15" />
+                  </svg>
                   <span id="L-importar">Restaurar copia</span>
                 </button>
               </div>
@@ -1532,14 +1911,20 @@
           <div class="settings-row">
             <div class="settings-row-left">
               <div class="settings-icon-box" style="color:#38bdf8;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <line x1="12" x2="12.01" y1="17" y2="17" />
+                </svg>
               </div>
               <div>
                 <div class="settings-nav-title" id="L-tutTitle">Recorrido Interactivo</div>
                 <div class="settings-nav-sub">Guía rápida de funciones clave de NOVYRA</div>
               </div>
             </div>
-            <button type="button" class="btn-gris settings-btn-inline" onclick="abrirTutorial()" style="width:auto;margin:0;"><span id="L-tutBtn">Ver tutorial</span></button>
+            <button type="button" class="btn-gris settings-btn-inline" onclick="abrirTutorial()"
+              style="width:auto;margin:0;"><span id="L-tutBtn">Ver tutorial</span></button>
           </div>
         </div>
 
@@ -1552,16 +1937,30 @@
         <div class="settings-group-card">
           <div class="settings-card-block" style="border-top:none;">
             <div class="settings-row-top">
-              <div class="settings-icon-box" style="color:#f87171;border-color:rgba(239,68,68,0.22);background:rgba(239,68,68,0.06);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <div class="settings-icon-box"
+                style="color:#f87171;border-color:rgba(239,68,68,0.22);background:rgba(239,68,68,0.06);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
               </div>
               <div style="flex:1;min-width:0;">
-                <div class="config-title" id="L-peligroTitle" style="margin:0;font-size:13.5px;font-weight:800;color:var(--text);">Vaciar datos del perfil activo</div>
-                <div id="L-peligroSub" style="font-size:11px;color:var(--hint);margin-top:2px;line-height:1.4;">Borra los gastos, metas y presupuestos de este perfil sin afectar otros perfiles ni tus copias en Google Drive.</div>
+                <div class="config-title" id="L-peligroTitle"
+                  style="margin:0;font-size:13.5px;font-weight:800;color:var(--text);">Vaciar datos del perfil activo
+                </div>
+                <div id="L-peligroSub" style="font-size:11px;color:var(--hint);margin-top:2px;line-height:1.4;">Borra
+                  los gastos, metas y presupuestos de este perfil sin afectar otros perfiles ni tus copias en Google
+                  Drive.</div>
               </div>
             </div>
-            <button type="button" class="btn-gris settings-action-btn" onclick="confirmarReset()" style="width:100%;margin-top:10px !important;border-color:rgba(239,68,68,0.28);color:#f87171;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <button type="button" class="btn-gris settings-action-btn" onclick="confirmarReset()"
+              style="width:100%;margin-top:10px !important;border-color:rgba(239,68,68,0.28);color:#f87171;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
               <span id="L-resetBtn">Eliminar datos del perfil actual</span>
             </button>
           </div>
@@ -1576,15 +1975,27 @@
         <div class="zona-riesgo-card">
           <div class="settings-row-top">
             <div class="zona-riesgo-icon-box">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
             </div>
             <div style="flex:1;min-width:0;">
               <div class="zona-riesgo-title">Borrar todos los datos y dejar NOVYRA en cero</div>
-              <div class="zona-riesgo-sub">Elimina gastos, cuentas, metas, deudas, historial de IA y preferencias locales. Tus respaldos en Google Drive no se borran.</div>
+              <div class="zona-riesgo-sub">Elimina gastos, cuentas, metas, deudas, historial de IA y preferencias
+                locales. Tus respaldos en Google Drive no se borran.</div>
             </div>
           </div>
           <button type="button" class="btn-zona-riesgo settings-action-btn" onclick="abrirModalZonaRiesgo()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              <line x1="10" y1="11" x2="10" y2="17" />
+              <line x1="14" y1="11" x2="14" y2="17" />
+            </svg>
             <span>Restablecer aplicación de fábrica</span>
           </button>
         </div>
@@ -1620,7 +2031,12 @@
         <div class="drawer-item drawer-item-hub-featured" id="drawer-item-extensiones" onclick="irA('extensiones')">
           <div class="drawer-hub-left">
             <span class="drawer-hub-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
             </span>
             <span id="DL-extensiones">Extensiones (Hub)</span>
           </div>
@@ -1671,15 +2087,19 @@
             <i data-lucide="users"></i>
             <span id="DL-compartido">Pareja / Grupo</span>
           </div>
-          <div class="drawer-item" id="drawer-item-suscripciones" data-extension="ext_subscriptions" onclick="irA('suscripciones')">
+          <div class="drawer-item" id="drawer-item-suscripciones" data-extension="ext_subscriptions"
+            onclick="irA('suscripciones')">
             <i data-lucide="radio"></i>
             <span id="DL-suscripciones">Suscripciones</span>
           </div>
-          <div class="drawer-item" id="drawer-item-notifs" onclick="cerrarDrawer(); abrirBandejaNotificacionesBancarias();" style="color:var(--verde);grid-column:span 2;">
+          <div class="drawer-item" id="drawer-item-notifs"
+            onclick="cerrarDrawer(); abrirBandejaNotificacionesBancarias();"
+            style="color:var(--verde);grid-column:span 2;">
             <i data-lucide="zap"></i>
             <span id="DL-notifs">Atrapador Bancario</span>
           </div>
-          <div class="drawer-item" id="drawer-item-patrimonio" data-extension="ext_investments" onclick="irA('patrimonio')" style="display:none;">
+          <div class="drawer-item" id="drawer-item-patrimonio" data-extension="ext_investments"
+            onclick="irA('patrimonio')" style="display:none;">
             <i data-lucide="trending-up"></i>
             <span id="DL-patrimonio">Patrimonio &amp; Inversiones</span>
           </div>
@@ -1743,14 +2163,15 @@
     <!-- FOOTER -->
     <footer class="app-main-footer">
       <a id="btnDescargarApk" class="btn-footer-apk" href="../downloads/NOVYRA.apk" download="NOVYRA.apk">
-        <i data-lucide="download" style="width:16px;height:16px;"></i> <span id="L-footerDescargarApk">Descargar para Android</span>
+        <i data-lucide="download" style="width:16px;height:16px;"></i> <span id="L-footerDescargarApk">Descargar para
+          Android</span>
       </a>
       <p class="app-footer-copy">© 2026 NOVYRA · Cristian Gil</p>
       <div class="app-footer-legal-links">
-        <span id="L-footerTerminos" onclick="abrirModal('terminos')"
-          class="app-footer-legal-link">Términos y condiciones</span>
-        <span id="L-footerPrivacidad" onclick="abrirModal('privacidad')"
-          class="app-footer-legal-link">Política de privacidad</span>
+        <span id="L-footerTerminos" onclick="abrirModal('terminos')" class="app-footer-legal-link">Términos y
+          condiciones</span>
+        <span id="L-footerPrivacidad" onclick="abrirModal('privacidad')" class="app-footer-legal-link">Política de
+          privacidad</span>
       </div>
     </footer>
 
@@ -1846,10 +2267,19 @@
           <div class="foto-recibo-wrap">
             <div class="form-sublabel" id="L-fotoLabel">Foto del recibo (opcional)</div>
             <div class="foto-recibo-btns">
-              <button class="btn-gris" onclick="abrirCamara()" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span
-                  id="L-fotoCamara">Cámara</span></button>
-              <button class="btn-gris" onclick="abrirGaleria()" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span
-                  id="L-fotoGaleria">Galería</span></button>
+              <button class="btn-gris" onclick="abrirCamara()" type="button"><svg width="14" height="14"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg><span id="L-fotoCamara">Cámara</span></button>
+              <button class="btn-gris" onclick="abrirGaleria()" type="button"><svg width="14" height="14"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg><span id="L-fotoGaleria">Galería</span></button>
             </div>
             <input type="file" id="inputFoto" accept="image/*" style="display:none;" onchange="procesarFoto(event)">
             <input type="file" id="inputCamara" accept="image/*" capture="environment" style="display:none;"
@@ -1877,7 +2307,8 @@
     </button>
 
     <!-- BOTÓN FLOTANTE IA (DESACTIVADO EN FAVOR DE NOVI AI EN BARRA PRINCIPAL) -->
-    <button id="btnIAFlotante" class="btn-ia-flotante" onclick="toggleIAModal()" aria-label="Asistente NOVI AI" style="display:none !important;">
+    <button id="btnIAFlotante" class="btn-ia-flotante" onclick="toggleIAModal()" aria-label="Asistente NOVI AI"
+      style="display:none !important;">
       <i data-lucide="bot"></i>
       <span class="btn-ia-badge"></span>
     </button>
@@ -1927,12 +2358,25 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:flex-end;">
-          <input type="file" id="iaImgInput2" accept="image/*" style="display:none;" onchange="procesarImagenChatIA(event)">
-          <button onclick="abrirCamaraChatIA('iaImgInput2')" class="btn-gris" style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;cursor:pointer;" title="Adjuntar foto o recibo con Visión IA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-          <textarea id="iaChatInput2" placeholder="Pregúntame algo o 'Recuerda que...'..." rows="1" onkeydown="iaChatKeydown2(event)"
+          <input type="file" id="iaImgInput2" accept="image/*" style="display:none;"
+            onchange="procesarImagenChatIA(event)">
+          <button onclick="abrirCamaraChatIA('iaImgInput2')" class="btn-gris"
+            style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;cursor:pointer;"
+            title="Adjuntar foto o recibo con Visión IA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg></button>
+          <textarea id="iaChatInput2" placeholder="Pregúntame algo o 'Recuerda que...'..." rows="1"
+            onkeydown="iaChatKeydown2(event)"
             style="flex:1;margin:0;min-height:40px;max-height:100px;resize:none;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px;color:#e8edf2;font-size:13px;font-family:inherit;outline:none;"></textarea>
           <button onclick="enviarMensajeIA2()"
-            style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;font-size:16px;margin:0;padding:0;flex-shrink:0;box-shadow:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+            style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;border:none;cursor:pointer;font-size:16px;margin:0;padding:0;flex-shrink:0;box-shadow:none;"><svg
+              width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5" />
+              <polyline points="5 12 12 5 19 12" />
+            </svg></button>
         </div>
         <div style="font-size:10px;color:#3d4d5c;margin-top:6px;text-align:center;">Asistente Inteligente NOVYRA
         </div>
@@ -1957,29 +2401,40 @@
     <div
       style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-mncTitulo">Nueva Cuenta o Tarjeta Espejo</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-mncTitulo">Nueva Cuenta o Tarjeta Espejo
+        </div>
         <button class="tut-close" onclick="cerrarModalNuevaCuenta()">✕</button>
       </div>
 
       <!-- SELLO ZERO-KNOWLEDGE VISIBLE -->
-      <div class="sello-privacidad-banner" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
-        
+      <div class="sello-privacidad-banner"
+        style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
+
         <div style="font-size:11px;color:#d1fae5;line-height:1.4;">
           <strong style="color:#10b981;display:block;" id="L-mncSelloTitulo">100% Privado (Zero-Knowledge)</strong>
-          <span id="L-mncSelloDesc">NOVYRA nunca te pedirá claves, CVV ni los 16 dígitos de tu tarjeta. Funciona como un espejo inteligente.</span>
+          <span id="L-mncSelloDesc">NOVYRA nunca te pedirá claves, CVV ni los 16 dígitos de tu tarjeta. Funciona como un
+            espejo inteligente.</span>
         </div>
       </div>
 
       <!-- PRESETS RÁPIDOS 1 TOQUE -->
       <div class="presets-cuentas-wrap" style="margin-bottom:12px;">
-        <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;" id="L-mncPresetsLabel">Presets Rápidos a 1 Toque:</div>
+        <div
+          style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;"
+          id="L-mncPresetsLabel">Presets Rápidos a 1 Toque:</div>
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;" class="no-scrollbar">
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nequi', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Nequi</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bancolombia', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Bancolombia</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('daviplata', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">DaviPlata</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nubank', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">NuBank</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bbva', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">BBVA</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('efectivo', 'modalNuevaCuenta')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Efectivo</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nequi', 'modalNuevaCuenta')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Nequi</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bancolombia', 'modalNuevaCuenta')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Bancolombia</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('daviplata', 'modalNuevaCuenta')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">DaviPlata</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nubank', 'modalNuevaCuenta')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">NuBank</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bbva', 'modalNuevaCuenta')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">BBVA</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('efectivo', 'modalNuevaCuenta')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Efectivo</button>
         </div>
       </div>
 
@@ -2018,7 +2473,8 @@
       </div>
 
       <div style="margin-top:10px;">
-        <div class="form-sublabel" id="L-mncUltimos4Label">Últimos 4 dígitos (Opcional, para auto-detectar notificaciones)</div>
+        <div class="form-sublabel" id="L-mncUltimos4Label">Últimos 4 dígitos (Opcional, para auto-detectar
+          notificaciones)</div>
         <input type="text" id="cuentaUltimos4" maxlength="4" placeholder="Ej: 4821" style="margin-top:2px;">
       </div>
 
@@ -2042,7 +2498,8 @@
         <input type="number" id="tcTasa" placeholder="Ej. 2.2" step="0.1" min="0" style="margin-top:2px;">
       </div>
 
-      <button onclick="agregarCuenta()" style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;"><span id="L-btnGuardarCuenta">Guardar Cuenta</span></button>
+      <button onclick="agregarCuenta()" style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;"><span
+          id="L-btnGuardarCuenta">Guardar Cuenta</span></button>
     </div>
   </div>
 
@@ -2052,7 +2509,8 @@
     <div
       style="background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:24px;width:100%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-transfTitulo">Transferir entre Cuentas</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text);" id="L-transfTitulo">Transferir entre Cuentas
+        </div>
         <button class="tut-close" onclick="cerrarModalTransferencia()">✕</button>
       </div>
       <div class="form-sublabel" id="L-transfOrigenLabel">Cuenta Origen (Sale dinero)</div>
@@ -2065,7 +2523,8 @@
       <input type="number" id="transfMonto" placeholder="Ej. 50000" min="0" style="margin-top:2px;">
 
       <button onclick="realizarTransferenciaCuentas()"
-        style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;font-weight:800;"><span id="L-btnRealizarTransf">Realizar Transferencia</span></button>
+        style="margin-top:16px;padding:12px;font-size:14px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;font-weight:800;"><span
+          id="L-btnRealizarTransf">Realizar Transferencia</span></button>
     </div>
   </div>
 
@@ -2089,7 +2548,7 @@
   <div id="bannerNotifBancaria" class="notif-banner-detected" style="display:none;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <div style="display:flex;align-items:center;gap:8px;">
-        
+
         <div>
           <div style="font-size:14px;font-weight:800;color:#22c55e;" id="notifBannerBanco">Notificación Bancaria</div>
           <div style="font-size:11px;color:var(--hint);" id="notifBannerTime">Detectado automáticamente</div>
@@ -2118,12 +2577,18 @@
       style="background:#0b0f17;border:1px solid #1e293b;border-radius:18px;padding:22px;width:100%;max-width:450px;max-height:86vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.75);">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:38px;height:38px;border-radius:10px;background:#111722;border:1px solid #1e293b;display:flex;align-items:center;justify-content:center;color:#10b981;flex-shrink:0;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <div
+            style="width:38px;height:38px;border-radius:10px;background:#111722;border:1px solid #1e293b;display:flex;align-items:center;justify-content:center;color:#10b981;flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
           </div>
           <div>
-            <div style="font-size:15px;font-weight:800;color:var(--text);letter-spacing:-0.01em;" id="L-notifHistorialTitulo">Atrapador Bancario</div>
-            <div style="font-size:11px;color:#64748b;" id="L-notifHistorialSub">Deduplicación cruzada 90s · Normalizador POS</div>
+            <div style="font-size:15px;font-weight:800;color:var(--text);letter-spacing:-0.01em;"
+              id="L-notifHistorialTitulo">Atrapador Bancario</div>
+            <div style="font-size:11px;color:#64748b;" id="L-notifHistorialSub">Deduplicación cruzada 90s · Normalizador
+              POS</div>
           </div>
         </div>
         <button class="tut-close" onclick="cerrarModalNotifHistorial()">✕</button>
@@ -2132,7 +2597,10 @@
       <div style="margin-top:16px;text-align:center;border-top:1px solid #1e293b;padding-top:12px;">
         <button id="btnModoPruebaNotifs" class="btn-gris" onclick="abrirSimuladorBancario()"
           style="font-size:11px;padding:7px 14px;margin:0 auto;color:#94a3b8;background:#111722;border:1px solid #1e293b;border-radius:10px;display:inline-flex;align-items:center;gap:6px;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
           <span id="L-notifHistorialBtnPrueba">Simulador / Diagnóstico de Bancos</span>
         </button>
       </div>
@@ -2226,7 +2694,8 @@
         <input type="text" id="simCustomTexto" placeholder="Ej. Pago realizado por $50000 en Cine Colombia"
           style="margin-top:2px;font-size:12px;">
         <button onclick="ejecutarSimulacionPersonalizada()"
-          style="margin-top:8px;padding:10px;font-size:12px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-weight:800;width:100%;">Probar Texto Personalizado</button>
+          style="margin-top:8px;padding:10px;font-size:12px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-weight:800;width:100%;">Probar
+          Texto Personalizado</button>
       </div>
     </div>
   </div>
@@ -2240,10 +2709,20 @@
       <div
         style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:12px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;color:var(--verde);flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></div>
+          <div
+            style="width:36px;height:36px;border-radius:12px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;color:var(--verde);flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+              <line x1="8" y1="8" x2="16" y2="8" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+              <line x1="8" y1="16" x2="12" y2="16" />
+            </svg>
+          </div>
           <div>
             <h3 style="margin:0;font-size:15px;font-weight:800;color:#fff;" id="L-ocrTitulo">Escáner OCR de Recibo</h3>
-            <p style="margin:2px 0 0 0;font-size:11px;color:#94a3b8;" id="ocrEstadoTexto">Vision AI analizando recibo...</p>
+            <p style="margin:2px 0 0 0;font-size:11px;color:#94a3b8;" id="ocrEstadoTexto">Vision AI analizando recibo...
+            </p>
           </div>
         </div>
         <button onclick="cerrarModalOCR()"
@@ -2258,12 +2737,14 @@
       </div>
 
       <!-- TIMER INDICATOR & BOTÓN SALTAR / LLENAR RÁPIDO -->
-      <div id="ocrProgressWrap" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
+      <div id="ocrProgressWrap"
+        style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
         <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#94a3b8;">
           <span class="spinner" style="width:14px;height:14px;"></span>
           <span id="ocrTimerLabel">Analizando recibo con IA (0s)...</span>
         </div>
-        <button id="ocrBtnSaltar" type="button" onclick="saltarOCRManual()" style="width:auto;margin:0;padding:6px 12px;border-radius:10px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#cbd5e1;cursor:pointer;">
+        <button id="ocrBtnSaltar" type="button" onclick="saltarOCRManual()"
+          style="width:auto;margin:0;padding:6px 12px;border-radius:10px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#cbd5e1;cursor:pointer;">
           Saltar / Llenar rápido
         </button>
       </div>
@@ -2271,7 +2752,8 @@
       <!-- CARDS / EXTRACTED FORM FIELDS -->
       <div id="ocrFormFields" style="display:none;flex-direction:column;gap:10px;">
         <div>
-          <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrComercioLabel">Establecimiento /
+          <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;"
+            id="L-ocrComercioLabel">Establecimiento /
             Comercio</label>
           <input type="text" id="ocrComercioInput" class="form-input"
             style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;">
@@ -2279,13 +2761,15 @@
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrMontoLabel">Monto Total
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;"
+              id="L-ocrMontoLabel">Monto Total
               Pagado</label>
             <input type="number" id="ocrMontoInput" class="form-input"
               style="background:#131a2b;border:1px solid rgba(34,197,94,0.3);color:#22c55e;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:900;">
           </div>
           <div>
-            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrFechaLabel">Fecha de
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;"
+              id="L-ocrFechaLabel">Fecha de
               Compra</label>
             <input type="date" id="ocrFechaInput" class="form-input"
               style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;">
@@ -2294,7 +2778,8 @@
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrCatLabel">Categoría
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;"
+              id="L-ocrCatLabel">Categoría
               Sugerida</label>
             <select id="ocrCategoriaSelect" class="form-select"
               style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;">
@@ -2308,7 +2793,8 @@
             </select>
           </div>
           <div>
-            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;" id="L-ocrMetodoLabel">Método de
+            <label style="font-size:11px;color:#94a3b8;font-weight:600;display:block;margin-bottom:4px;"
+              id="L-ocrMetodoLabel">Método de
               Pago</label>
             <select id="ocrMetodoSelect" class="form-select"
               style="background:#131a2b;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;">
@@ -2325,7 +2811,8 @@
         <!-- DESGLOSE DE ÍTEMS -->
         <div id="ocrItemsContainer"
           style="display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:10px;margin-top:4px;">
-          <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;" id="L-ocrItemsTitulo">Detalle de artículos
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;" id="L-ocrItemsTitulo">Detalle de
+            artículos
             detectados:</div>
           <div id="ocrItemsList" style="font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;"></div>
         </div>
@@ -2333,7 +2820,8 @@
         <!-- BOTONES ACCIÓN 1-TAP -->
         <div style="display:flex;gap:10px;margin-top:10px;">
           <button onclick="cerrarModalOCR()" class="btn-outline"
-            style="flex:1;padding:10px;font-size:12px;border-radius:12px;"><span id="L-ocrBtnCancelar">Cancelar</span></button>
+            style="flex:1;padding:10px;font-size:12px;border-radius:12px;"><span
+              id="L-ocrBtnCancelar">Cancelar</span></button>
           <button onclick="confirmarYGuardarGastoOCR()" class="btn-primary"
             style="flex:2;padding:10px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 4px 12px rgba(0,0,0,0.2);">
             <span id="L-ocrBtnConfirmar">Confirmar y Registrar</span>
@@ -2351,19 +2839,28 @@
       style="background:#0d1322;border:1px solid rgba(255,255,255,0.1);border-radius:24px;width:100%;max-width:380px;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div style="font-size:16px;font-weight:900;color:#fff;" id="abonarMetaNombre">Abonar a Meta</div>
-        <button onclick="cerrarModalAbonar()" class="tut-close" style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#94a3b8;">✕</button>
+        <button onclick="cerrarModalAbonar()" class="tut-close"
+          style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#94a3b8;">✕</button>
       </div>
       <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;" id="abonarMetaProgreso">Progreso de tu meta</p>
-      
-      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarMontoLabel">Monto a Abonar ($)</label>
-      <input type="number" id="abonarMonto" placeholder="0" min="1" style="width:100%;margin:0 0 12px;font-size:15px;font-weight:800;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:10px 14px;">
-      
-      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarCuentaLabel">Descontar de Cuenta (Opcional)</label>
-      <select id="abonarMetaCuentaSel" style="width:100%;margin:0 0 16px;font-size:12px;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;"></select>
-      
+
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;"
+        id="L-abonarMontoLabel">Monto a Abonar ($)</label>
+      <input type="number" id="abonarMonto" placeholder="0" min="1"
+        style="width:100%;margin:0 0 12px;font-size:15px;font-weight:800;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:10px 14px;">
+
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;"
+        id="L-abonarCuentaLabel">Descontar de Cuenta (Opcional)</label>
+      <select id="abonarMetaCuentaSel"
+        style="width:100%;margin:0 0 16px;font-size:12px;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;"></select>
+
       <div style="display:flex;gap:10px;">
-        <button onclick="cerrarModalAbonar()" class="btn-gris" style="flex:1;margin:0;padding:12px;font-size:13px;border-radius:12px;"><span id="L-abonarMetaBtnCancelar">Cancelar</span></button>
-        <button onclick="confirmarAbono()" class="btn-primary" style="flex:1;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;"><span id="L-abonarMetaBtnConfirmar">Confirmar</span></button>
+        <button onclick="cerrarModalAbonar()" class="btn-gris"
+          style="flex:1;margin:0;padding:12px;font-size:13px;border-radius:12px;"><span
+            id="L-abonarMetaBtnCancelar">Cancelar</span></button>
+        <button onclick="confirmarAbono()" class="btn-primary"
+          style="flex:1;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;"><span
+            id="L-abonarMetaBtnConfirmar">Confirmar</span></button>
       </div>
     </div>
   </div>
@@ -2375,24 +2872,36 @@
       style="background:#0d1322;border:1px solid rgba(255,255,255,0.1);border-radius:24px;width:100%;max-width:380px;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div style="font-size:16px;font-weight:900;color:#fff;" id="abonarDeudaNombre">Abonar a Deuda</div>
-        <button onclick="cerrarModalAbonarDeuda()" class="tut-close" style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#94a3b8;">✕</button>
+        <button onclick="cerrarModalAbonarDeuda()" class="tut-close"
+          style="background:rgba(255,255,255,0.06);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#94a3b8;">✕</button>
       </div>
       <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;" id="abonarDeudaProgreso">Saldo pendiente</p>
-      
-      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarDeudaMontoLabel">Monto del Abono ($)</label>
-      <input type="number" id="abonarDeudaMonto" placeholder="0" min="1" style="width:100%;margin:0 0 12px;font-size:15px;font-weight:800;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:10px 14px;">
-      
-      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;" id="L-abonarDeudaCuentaLabel">Descontar de Cuenta</label>
-      <select id="abonarDeudaCuentaSel" style="width:100%;margin:0 0 12px;font-size:12px;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;"></select>
 
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px;">
-        <input type="checkbox" id="abonarDeudaRegistrarGasto" checked style="width:18px;height:18px;accent-color:var(--verde);cursor:pointer;margin:0;">
-        <label for="abonarDeudaRegistrarGasto" style="font-size:12px;color:#cbd5e1;cursor:pointer;margin:0;" id="L-abonarDeudaCheckLabel">Registrar abono como gasto en el historial</label>
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;"
+        id="L-abonarDeudaMontoLabel">Monto del Abono ($)</label>
+      <input type="number" id="abonarDeudaMonto" placeholder="0" min="1"
+        style="width:100%;margin:0 0 12px;font-size:15px;font-weight:800;background:#131a2b;color:#22c55e;border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:10px 14px;">
+
+      <label style="font-size:11px;font-weight:700;color:#cbd5e1;display:block;margin-bottom:4px;"
+        id="L-abonarDeudaCuentaLabel">Descontar de Cuenta</label>
+      <select id="abonarDeudaCuentaSel"
+        style="width:100%;margin:0 0 12px;font-size:12px;background:#131a2b;color:#fff;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;"></select>
+
+      <div
+        style="display:flex;align-items:center;gap:8px;margin-bottom:16px;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px;">
+        <input type="checkbox" id="abonarDeudaRegistrarGasto" checked
+          style="width:18px;height:18px;accent-color:var(--verde);cursor:pointer;margin:0;">
+        <label for="abonarDeudaRegistrarGasto" style="font-size:12px;color:#cbd5e1;cursor:pointer;margin:0;"
+          id="L-abonarDeudaCheckLabel">Registrar abono como gasto en el historial</label>
       </div>
-      
+
       <div style="display:flex;gap:10px;">
-        <button onclick="cerrarModalAbonarDeuda()" class="btn-gris" style="flex:1;margin:0;padding:12px;font-size:13px;border-radius:12px;"><span id="L-abonarDeudaBtnCancelar">Cancelar</span></button>
-        <button onclick="confirmarAbonoDeuda()" class="btn-primary" style="flex:1;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;"><span id="L-abonarDeudaBtnConfirmar">Registrar Abono</span></button>
+        <button onclick="cerrarModalAbonarDeuda()" class="btn-gris"
+          style="flex:1;margin:0;padding:12px;font-size:13px;border-radius:12px;"><span
+            id="L-abonarDeudaBtnCancelar">Cancelar</span></button>
+        <button onclick="confirmarAbonoDeuda()" class="btn-primary"
+          style="flex:1;margin:0;padding:12px;font-size:13px;font-weight:800;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#022c16;"><span
+            id="L-abonarDeudaBtnConfirmar">Registrar Abono</span></button>
       </div>
     </div>
   </div>
@@ -2400,7 +2909,7 @@
   <!-- MODAL ONBOARDING DE TARJETAS DE CRÉDITO (GLASSMORPHISM & VOICE LOGGER) -->
   <div id="modalOnboardingTC" class="modal-glass-overlay" style="display: none;">
     <div class="modal-glass-card">
-      
+
       <!-- CABECERA -->
       <div class="modal-glass-header">
         <div>
@@ -2411,22 +2920,32 @@
       </div>
 
       <!-- SELLO ZERO-KNOWLEDGE VISIBLE -->
-      <div class="sello-privacidad-banner" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
-        
+      <div class="sello-privacidad-banner"
+        style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;">
+
         <div style="font-size:11px;color:#d1fae5;line-height:1.4;">
-          <strong style="color:#10b981;display:block;" id="L-tcOnboardingSelloTitulo">100% Privado (Zero-Knowledge)</strong>
-          <span id="L-tcOnboardingSelloDesc">Sin claves, CVV ni los 16 dígitos. NOVYRA solo refleja tu cupo y se sincroniza con alertas de compra.</span>
+          <strong style="color:#10b981;display:block;" id="L-tcOnboardingSelloTitulo">100% Privado
+            (Zero-Knowledge)</strong>
+          <span id="L-tcOnboardingSelloDesc">Sin claves, CVV ni los 16 dígitos. NOVYRA solo refleja tu cupo y se
+            sincroniza con alertas de compra.</span>
         </div>
       </div>
 
       <!-- PRESETS RÁPIDOS 1 TOQUE -->
       <div class="presets-cuentas-wrap" style="margin-bottom:12px;">
-        <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;" id="L-tcPresetsLabel">Presets Rápidos a 1 Toque:</div>
+        <div
+          style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;"
+          id="L-tcPresetsLabel">Presets Rápidos a 1 Toque:</div>
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;" class="no-scrollbar">
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nubank', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">NuBank</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bancolombia', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Bancolombia</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bbva', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">BBVA</button>
-          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('daviplata', 'modalOnboardingTC')" style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Davivienda</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('nubank', 'modalOnboardingTC')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">NuBank</button>
+          <button type="button" class="btn-gris btn-sm"
+            onclick="aplicarPresetCuenta('bancolombia', 'modalOnboardingTC')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Bancolombia</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('bbva', 'modalOnboardingTC')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">BBVA</button>
+          <button type="button" class="btn-gris btn-sm" onclick="aplicarPresetCuenta('daviplata', 'modalOnboardingTC')"
+            style="padding:5px 9px;font-size:11px;border-radius:10px;font-weight:700;margin:0;">Davivienda</button>
         </div>
       </div>
 
@@ -2442,45 +2961,27 @@
 
       <!-- FORMULARIO -->
       <form id="formTarjetaCredito" onsubmit="guardarTarjetaCredito(event)">
-        
+
         <!-- NOMBRE DE LA TARJETA -->
         <div class="form-group">
           <label for="tcNombre" class="form-label" id="L-tcNombreLabel">Nombre de la Tarjeta</label>
-          <input 
-            type="text" 
-            id="tcNombre" 
-            class="form-input" 
-            placeholder="Ej. NuBank, BBVA Visa, Bancolombia Black" 
-            required 
-            autocomplete="off"
-          />
+          <input type="text" id="tcNombre" class="form-input" placeholder="Ej. NuBank, BBVA Visa, Bancolombia Black"
+            required autocomplete="off" />
         </div>
 
         <!-- ÚLTIMOS 4 DÍGITOS (OPCIONAL) -->
         <div class="form-group">
-          <label for="tcUltimos4" class="form-label" id="L-tcUltimos4Label">Últimos 4 dígitos (Opcional, para auto-detectar notificaciones)</label>
-          <input 
-            type="text" 
-            id="tcUltimos4" 
-            class="form-input" 
-            maxlength="4" 
-            placeholder="Ej. 4821" 
-            autocomplete="off"
-          />
+          <label for="tcUltimos4" class="form-label" id="L-tcUltimos4Label">Últimos 4 dígitos (Opcional, para
+            auto-detectar notificaciones)</label>
+          <input type="text" id="tcUltimos4" class="form-input" maxlength="4" placeholder="Ej. 4821"
+            autocomplete="off" />
         </div>
 
         <!-- CUPO TOTAL CON MÁSCARA MONETARIA -->
         <div class="form-group">
           <label for="tcCupoVisual" class="form-label" id="L-tcCupoLabel">Cupo Total Aprobado</label>
-          <input 
-            type="text" 
-            id="tcCupoVisual" 
-            class="form-input input-currency" 
-            placeholder="$ 0" 
-            required 
-            autocomplete="off"
-            oninput="aplicarMascaraMoneda(this)"
-          />
+          <input type="text" id="tcCupoVisual" class="form-input input-currency" placeholder="$ 0" required
+            autocomplete="off" oninput="aplicarMascaraMoneda(this)" />
           <input type="hidden" id="tcCupoReal" value="0" />
         </div>
 
@@ -2526,7 +3027,7 @@
         <div class="form-group">
           <label class="form-label" id="L-tcColorLabel">Color del Plástico</label>
           <div class="color-radio-group">
-            
+
             <label class="color-radio-label" title="Negro Carbón">
               <input type="radio" name="tcColor" value="#0f172a" checked />
               <span class="color-swatch swatch-negro"></span>
@@ -2552,7 +3053,8 @@
 
         <!-- ACCIONES -->
         <div class="form-actions">
-          <button type="button" class="btn-cancel" onclick="cerrarModalTarjeta()"><span id="L-tcBtnCancelar">Cancelar</span></button>
+          <button type="button" class="btn-cancel" onclick="cerrarModalTarjeta()"><span
+              id="L-tcBtnCancelar">Cancelar</span></button>
           <button type="submit" class="btn-submit"><span id="L-tcBtnGuardar">Guardar Tarjeta</span></button>
         </div>
 
@@ -2561,39 +3063,40 @@
   </div>
 
   <!-- MODAL LIQUID GLASS: CONFIRMACIÓN DE ZONA DE RIESGO (DOBLE FRICCIÓN) -->
-  <div id="modalZonaRiesgoReset" class="modal-overlay" style="display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;padding:18px;">
+  <div id="modalZonaRiesgoReset" class="modal-overlay"
+    style="display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;padding:18px;">
     <div id="modalZonaRiesgoCard" class="modal-card liquid-glass zona-riesgo-modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="zona-riesgo-icon-box">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
           </div>
           <div>
             <div class="zona-riesgo-modal-title">Restablecimiento de Fábrica</div>
             <div class="zona-riesgo-modal-badge">Acción Irreversible</div>
           </div>
         </div>
-        <button type="button" class="btn-sm btn-gris card-icon-btn" onclick="cerrarModalZonaRiesgo()" aria-label="Cerrar">✕</button>
+        <button type="button" class="btn-sm btn-gris card-icon-btn" onclick="cerrarModalZonaRiesgo()"
+          aria-label="Cerrar">✕</button>
       </div>
 
       <p class="zona-riesgo-modal-desc">
-        Se borrarán permanentemente todos tus gastos, cuentas, metas, deudas, historial de NOVI AI, llaves locales y widget en este dispositivo. Tus copias en Google Drive permanecerán intactas.
+        Se borrarán permanentemente todos tus gastos, cuentas, metas, deudas, historial de NOVI AI, llaves locales y
+        widget en este dispositivo. Tus copias en Google Drive permanecerán intactas.
       </p>
 
       <div style="margin-bottom:12px;">
         <label for="inputConfirmarBorrarFabrica" class="zona-riesgo-label">
           Para continuar, escribe exactamente <strong>BORRAR</strong>:
         </label>
-        <input
-          type="text"
-          id="inputConfirmarBorrarFabrica"
-          class="zona-riesgo-input"
-          placeholder="BORRAR"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          oninput="validarInputZonaRiesgo(this.value)"
-        >
+        <input type="text" id="inputConfirmarBorrarFabrica" class="zona-riesgo-input" placeholder="BORRAR"
+          autocomplete="off" autocapitalize="characters" spellcheck="false"
+          oninput="validarInputZonaRiesgo(this.value)">
       </div>
 
       <div id="grupoPinZonaRiesgo" style="display:none;margin-bottom:14px;">
@@ -2601,35 +3104,25 @@
           Seguridad activa: ingresa tu <strong>PIN de 4 dígitos</strong> (o usa biometría):
         </label>
         <div style="display:flex;gap:8px;align-items:center;">
-          <input
-            type="password"
-            id="inputPinZonaRiesgo"
-            class="zona-riesgo-input"
-            placeholder="••••"
-            maxlength="4"
-            inputmode="numeric"
-            autocomplete="off"
-            style="margin:0;flex:1;letter-spacing:0.35em;text-align:center;"
-          >
-          <button type="button" id="btnBioZonaRiesgo" class="btn-gris" onclick="autenticarBiometriaZonaRiesgo()" style="display:none;width:auto;margin:0;padding:10px 12px;font-size:11.5px;border-radius:12px;white-space:nowrap;">
+          <input type="password" id="inputPinZonaRiesgo" class="zona-riesgo-input" placeholder="••••" maxlength="4"
+            inputmode="numeric" autocomplete="off" style="margin:0;flex:1;letter-spacing:0.35em;text-align:center;">
+          <button type="button" id="btnBioZonaRiesgo" class="btn-gris" onclick="autenticarBiometriaZonaRiesgo()"
+            style="display:none;width:auto;margin:0;padding:10px 12px;font-size:11.5px;border-radius:12px;white-space:nowrap;">
             Huella / Face ID
           </button>
         </div>
       </div>
 
-      <div id="msgErrorZonaRiesgo" style="display:none;font-size:11.5px;color:#f87171;font-weight:700;margin-bottom:10px;text-align:center;"></div>
+      <div id="msgErrorZonaRiesgo"
+        style="display:none;font-size:11.5px;color:#f87171;font-weight:700;margin-bottom:10px;text-align:center;"></div>
 
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button
-          type="button"
-          id="btnConfirmarBorradoTotal"
-          class="btn-zona-riesgo-confirm"
-          disabled
-          onclick="confirmarYEjecutarBorradoTotal()"
-        >
+        <button type="button" id="btnConfirmarBorradoTotal" class="btn-zona-riesgo-confirm" disabled
+          onclick="confirmarYEjecutarBorradoTotal()">
           Confirmar Borrado Total
         </button>
-        <button type="button" class="btn-gris" onclick="cerrarModalZonaRiesgo()" style="width:100%;margin:0;padding:11px;font-size:12.5px;border-radius:12px;">
+        <button type="button" class="btn-gris" onclick="cerrarModalZonaRiesgo()"
+          style="width:100%;margin:0;padding:11px;font-size:12.5px;border-radius:12px;">
           Cancelar y conservar mis datos
         </button>
       </div>

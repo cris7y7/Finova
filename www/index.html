@@ -7,6 +7,10 @@
   <title>NOVYRA — El Sistema Financiero Inteligente & Privado</title>
   <meta name="description"
     content="Controla tus finanzas personales con inteligencia artificial, sincronización automática de notificaciones bancarias (Nequi, Bancolombia, Nu), escáner OCR y privacidad local 100% gratuita.">
+  <meta name="theme-color" content="#0b0f17">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -21,7 +25,7 @@
       --card-alt: #0e192c;
       --card-glass: rgba(11, 19, 34, 0.72);
       --card-glass-hover: rgba(14, 25, 44, 0.85);
-      
+
       --verde-primary: #22c55e;
       --verde-light: #4ade80;
       --verde-glow: rgba(34, 197, 94, 0.25);
@@ -109,7 +113,7 @@
     .bg-grid-overlay {
       position: fixed;
       inset: 0;
-      background-image: 
+      background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       background-size: 48px 48px;
@@ -365,13 +369,29 @@
     }
 
     @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.8);
+      }
     }
 
     @keyframes heroBadgePulse {
-      0%, 100% { border-color: rgba(34, 197, 94, 0.25); }
-      50% { border-color: rgba(34, 197, 94, 0.5); }
+
+      0%,
+      100% {
+        border-color: rgba(34, 197, 94, 0.25);
+      }
+
+      50% {
+        border-color: rgba(34, 197, 94, 0.5);
+      }
     }
 
     .hero-h1 {
@@ -461,8 +481,15 @@
     }
 
     @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
     }
 
     .mockup-frame {
@@ -470,7 +497,7 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 28px;
       padding: 14px;
-      box-shadow: 
+      box-shadow:
         0 40px 100px -20px rgba(0, 0, 0, 0.9),
         0 0 60px rgba(34, 197, 94, 0.12);
       position: relative;
@@ -492,6 +519,7 @@
       .mockup-inner-screen {
         grid-template-columns: 1fr;
       }
+
       .mockup-floating-badge {
         display: none;
       }
@@ -604,13 +632,27 @@
     }
 
     /* Col spans */
-    .col-span-8 { grid-column: span 8; }
-    .col-span-4 { grid-column: span 4; }
-    .col-span-6 { grid-column: span 6; }
-    .col-span-12 { grid-column: span 12; }
+    .col-span-8 {
+      grid-column: span 8;
+    }
+
+    .col-span-4 {
+      grid-column: span 4;
+    }
+
+    .col-span-6 {
+      grid-column: span 6;
+    }
+
+    .col-span-12 {
+      grid-column: span 12;
+    }
 
     @media (max-width: 960px) {
-      .col-span-8, .col-span-4, .col-span-6 {
+
+      .col-span-8,
+      .col-span-4,
+      .col-span-6 {
         grid-column: span 12;
       }
     }
@@ -800,7 +842,8 @@
       backdrop-filter: blur(20px);
     }
 
-    .compare-table th, .compare-table td {
+    .compare-table th,
+    .compare-table td {
       padding: 18px 24px;
       text-align: left;
       border-bottom: 1px solid var(--border);
@@ -814,7 +857,8 @@
       background: rgba(255, 255, 255, 0.02);
     }
 
-    .compare-table th.highlight, .compare-table td.highlight {
+    .compare-table th.highlight,
+    .compare-table td.highlight {
       background: rgba(34, 197, 94, 0.06);
       color: #fff;
     }
@@ -963,54 +1007,67 @@
         border-radius: 16px;
         gap: 8px;
       }
+
       .nav-logo-text {
         font-size: 16px;
         letter-spacing: 1.2px;
       }
+
       .nav-links {
         display: none;
       }
+
       .nav-actions {
         gap: 6px;
         flex-shrink: 0;
       }
+
       .btn-nav-ghost {
         padding: 7px 9px;
         font-size: 12px;
         white-space: nowrap;
       }
+
       .btn-nav-primary {
         padding: 8px 11px;
         font-size: 12px;
         white-space: nowrap;
       }
+
       .hero {
         padding: 124px 16px 56px;
       }
+
       .final-cta-card {
         padding: 44px 18px;
       }
+
       footer {
         padding: 44px 18px 36px;
       }
+
       .footer-top {
         gap: 28px;
       }
+
       .footer-bottom {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
       }
+
       .compare-table {
         display: block;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
       }
+
       .compare-table th,
       .compare-table td {
         padding: 12px 10px;
         font-size: 12px;
       }
+
       .calc-result-display {
         padding: 24px 16px;
       }
@@ -1073,7 +1130,8 @@
     </h1>
 
     <p class="hero-p">
-      Captura automáticamente tus compras de <strong>Nequi, Bancolombia, Nu y Daviplata</strong> en segundo plano. Escanea facturas con OCR, dicta gastos por voz con IA y ahorra sin pagar suscripciones.
+      Captura automáticamente tus compras de <strong>Nequi, Bancolombia, Nu y Daviplata</strong> en segundo plano.
+      Escanea facturas con OCR, dicta gastos por voz con IA y ahorra sin pagar suscripciones.
     </p>
 
     <div class="hero-cta-group">
@@ -1108,7 +1166,8 @@
       <div class="mockup-floating-badge left">
         <div style="font-size:22px;">⚡</div>
         <div>
-          <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Detector Bancario</div>
+          <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Detector
+            Bancario</div>
           <div style="font-size:13.5px;font-weight:800;color:#fff;">Nequi: -$45.000 (Almuerzo)</div>
         </div>
       </div>
@@ -1117,27 +1176,33 @@
       <div class="mockup-floating-badge right">
         <div style="font-size:22px;">📈</div>
         <div>
-          <div style="font-size:11px;color:var(--verde-light);font-weight:700;text-transform:uppercase;">Meta de Ahorro</div>
+          <div style="font-size:11px;color:var(--verde-light);font-weight:700;text-transform:uppercase;">Meta de Ahorro
+          </div>
           <div style="font-size:13.5px;font-weight:800;color:#fff;">+28% Cumplido este mes</div>
         </div>
       </div>
 
       <div class="mockup-frame">
         <div class="mockup-inner-screen">
-          
+
           <!-- Left Column: Quick Profile & Subscriptions -->
           <div style="display:flex;flex-direction:column;gap:14px;">
             <!-- Profile Box -->
-            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;">
+            <div
+              style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
                 <div style="display:flex;align-items:center;gap:10px;">
-                  <div style="width:36px;height:36px;border-radius:10px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;">👤</div>
+                  <div
+                    style="width:36px;height:36px;border-radius:10px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;">
+                    👤</div>
                   <div>
                     <div style="font-size:13px;font-weight:800;">Cristian Gil</div>
                     <div style="font-size:11px;color:var(--verde-light);">Perfil Personal Activo</div>
                   </div>
                 </div>
-                <span style="font-size:11px;padding:3px 8px;background:rgba(34,197,94,0.15);color:var(--verde-light);border-radius:8px;font-weight:700;">Nivel 4 🏆</span>
+                <span
+                  style="font-size:11px;padding:3px 8px;background:rgba(34,197,94,0.15);color:var(--verde-light);border-radius:8px;font-weight:700;">Nivel
+                  4 🏆</span>
               </div>
               <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
                 <span>Presupuesto 50/30/20</span>
@@ -1146,17 +1211,21 @@
             </div>
 
             <!-- Radar Suscripciones Mini Widget -->
-            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;">
+            <div
+              style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">📡 Radar Suscripciones</span>
+                <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">📡 Radar
+                  Suscripciones</span>
                 <span style="font-size:11px;color:var(--cyan-accent);font-weight:700;">3 activas</span>
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:8px;">
+                <div
+                  style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:8px;">
                   <span>🟢 Spotify Premium</span>
                   <strong style="color:var(--verde-light);">$16.600</strong>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:8px;">
+                <div
+                  style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:8px;">
                   <span>🟣 Netflix 4K</span>
                   <strong style="color:var(--verde-light);">$44.900</strong>
                 </div>
@@ -1168,30 +1237,42 @@
           <div style="display:flex;flex-direction:column;gap:14px;">
             <!-- Stats Row -->
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
-                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Gastos Hoy</div>
+              <div
+                style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Gastos Hoy
+                </div>
                 <div style="font-size:20px;font-weight:900;color:#fff;margin-top:4px;">$ 45.000</div>
               </div>
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
-                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Límite Diario</div>
+              <div
+                style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Límite
+                  Diario</div>
                 <div style="font-size:20px;font-weight:900;color:var(--verde-light);margin-top:4px;">$ 120.000</div>
               </div>
-              <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
-                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Racha Activa</div>
+              <div
+                style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Racha
+                  Activa</div>
                 <div style="font-size:20px;font-weight:900;color:var(--amber-accent);margin-top:4px;">🔥 14 días</div>
               </div>
             </div>
 
             <!-- Novi AI Copilot Prompt -->
-            <div style="background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(6,182,212,0.05));border:1px solid rgba(34,197,94,0.3);border-radius:16px;padding:16px;display:flex;align-items:flex-start;gap:12px;">
-              <div style="width:36px;height:36px;border-radius:10px;background:rgba(34,197,94,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🧠</div>
+            <div
+              style="background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(6,182,212,0.05));border:1px solid rgba(34,197,94,0.3);border-radius:16px;padding:16px;display:flex;align-items:flex-start;gap:12px;">
+              <div
+                style="width:36px;height:36px;border-radius:10px;background:rgba(34,197,94,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+                🧠</div>
               <div style="font-size:12.5px;color:var(--text);line-height:1.5;">
-                <strong style="color:var(--verde-light);">NOVI AI Co-Pilot:</strong> "Vas un <strong>18% por debajo</strong> de tu presupuesto mensual. Si mantienes este ritmo, acumularás <strong>$450.000 COP extra</strong> para tu fondo de emergencia."
+                <strong style="color:var(--verde-light);">NOVI AI Co-Pilot:</strong> "Vas un <strong>18% por
+                  debajo</strong> de tu presupuesto mensual. Si mantienes este ritmo, acumularás <strong>$450.000 COP
+                  extra</strong> para tu fondo de emergencia."
               </div>
             </div>
 
             <!-- Quick Action Interactive Preview -->
-            <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:12px 16px;font-size:12px;color:var(--text-muted);">
+            <div
+              style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:14px;padding:12px 16px;font-size:12px;color:var(--text-muted);">
               <span>⚡ Dictado por voz: <em>"Cena 35k ayer"</em></span>
               <span style="color:var(--verde-light);font-weight:700;">Auto-categorizado en Comida ✓</span>
             </div>
@@ -1222,12 +1303,14 @@
   <section class="bento-section" id="funciones">
     <div class="bento-header fade-in-up">
       <div class="section-tag">Arquitectura Financiera</div>
-      <h2 class="section-title">Diseñado para quienes buscan<br><span class="gradient-green">perfección y velocidad</span></h2>
-      <p class="section-desc">Olvídate de anotar gastos manualmente en hojas de cálculo tediosas. NOVYRA automatiza tu vida financiera con elegancia.</p>
+      <h2 class="section-title">Diseñado para quienes buscan<br><span class="gradient-green">perfección y
+          velocidad</span></h2>
+      <p class="section-desc">Olvídate de anotar gastos manualmente en hojas de cálculo tediosas. NOVYRA automatiza tu
+        vida financiera con elegancia.</p>
     </div>
 
     <div class="bento-grid">
-      
+
       <!-- Bento 1: Radar Bancario (Large 8 cols) -->
       <div class="bento-card col-span-8 fade-in-up">
         <div>
@@ -1236,70 +1319,88 @@
           </div>
           <h3 class="bento-card-title">📡 Radar de Notificaciones en Segundo Plano</h3>
           <p class="bento-card-desc">
-            Cada vez que pagas con tu tarjeta, transfieres por Nequi o compras con QR, NOVYRA detecta la notificación del banco en <strong style="color:#fff;">menos de 0.1 segundos</strong>, extrae el monto exacto, comercio y categoría, y lo guarda en tu historial.
+            Cada vez que pagas con tu tarjeta, transfieres por Nequi o compras con QR, NOVYRA detecta la notificación
+            del banco en <strong style="color:#fff;">menos de 0.1 segundos</strong>, extrae el monto exacto, comercio y
+            categoría, y lo guarda en tu historial.
           </p>
         </div>
-        <div style="background:#060b13;border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+        <div
+          style="background:#060b13;border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">📲</div>
+            <div
+              style="width:40px;height:40px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">
+              📲</div>
             <div>
               <div style="font-size:13px;font-weight:800;color:#fff;">Notificación Bancaria Capturada</div>
               <div style="font-size:11px;color:var(--verde-light);">Bancolombia: Compra por $56.000 en Éxito</div>
             </div>
           </div>
-          <span style="font-size:11px;padding:4px 10px;background:rgba(34,197,94,0.2);color:var(--verde-light);border-radius:10px;font-weight:800;">AUTO-REGISTRADO</span>
+          <span
+            style="font-size:11px;padding:4px 10px;background:rgba(34,197,94,0.2);color:var(--verde-light);border-radius:10px;font-weight:800;">AUTO-REGISTRADO</span>
         </div>
       </div>
 
       <!-- Bento 2: NOVI AI (4 cols) -->
       <div class="bento-card col-span-4 fade-in-up">
         <div>
-          <div class="bento-icon-badge" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.25);color:var(--cyan-accent);">
+          <div class="bento-icon-badge"
+            style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.25);color:var(--cyan-accent);">
             <i data-lucide="brain-circuit" style="width:26px;height:26px;"></i>
           </div>
           <h3 class="bento-card-title">🧠 NOVI AI Asistente</h3>
           <p class="bento-card-desc">
-            Tu analista financiero personal disponible 24/7. Detecta patrones ocultos de gasto, predice desbalances a fin de mes y te da consejos accionables.
+            Tu analista financiero personal disponible 24/7. Detecta patrones ocultos de gasto, predice desbalances a
+            fin de mes y te da consejos accionables.
           </p>
         </div>
-        <div style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:14px;font-size:12px;color:var(--text-muted);">
-          <strong style="color:var(--cyan-accent);">💡 Sugerencia:</strong> "Reduciendo un 15% en salidas este fin de semana, cumplirás tu meta de viaje 2 semanas antes."
+        <div
+          style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:14px;font-size:12px;color:var(--text-muted);">
+          <strong style="color:var(--cyan-accent);">💡 Sugerencia:</strong> "Reduciendo un 15% en salidas este fin de
+          semana, cumplirás tu meta de viaje 2 semanas antes."
         </div>
       </div>
 
       <!-- Bento 3: OCR Recibos (4 cols) -->
       <div class="bento-card col-span-4 fade-in-up">
         <div>
-          <div class="bento-icon-badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25);color:var(--amber-accent);">
+          <div class="bento-icon-badge"
+            style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25);color:var(--amber-accent);">
             <i data-lucide="scan" style="width:26px;height:26px;"></i>
           </div>
           <h3 class="bento-card-title">🧾 Escáner OCR de Facturas</h3>
           <p class="bento-card-desc">
-            Toma una foto a cualquier recibo de supermercado o restaurante. La visión artificial extrae el comercio, fecha y total al instante.
+            Toma una foto a cualquier recibo de supermercado o restaurante. La visión artificial extrae el comercio,
+            fecha y total al instante.
           </p>
         </div>
-        <div style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;font-size:12px;">
-          <span style="color:var(--amber-accent);font-weight:700;">📸 Escaneo en 80ms sin subir datos a servidores</span>
+        <div
+          style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;font-size:12px;">
+          <span style="color:var(--amber-accent);font-weight:700;">📸 Escaneo en 80ms sin subir datos a
+            servidores</span>
         </div>
       </div>
 
       <!-- Bento 4: Smart NLP & Voz (8 cols) -->
       <div class="bento-card col-span-8 fade-in-up">
         <div>
-          <div class="bento-icon-badge" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.25);color:var(--purple-accent);">
+          <div class="bento-icon-badge"
+            style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.25);color:var(--purple-accent);">
             <i data-lucide="mic" style="width:26px;height:26px;"></i>
           </div>
           <h3 class="bento-card-title">🎙️ Registro Rápido por Lenguaje Natural & Voz</h3>
           <p class="bento-card-desc">
-            Pruébalo en vivo: Escribe o haz clic en cualquier ejemplo abajo para ver cómo el motor de Inteligencia Artificial de NOVYRA descompone cualquier frase en segundos.
+            Pruébalo en vivo: Escribe o haz clic en cualquier ejemplo abajo para ver cómo el motor de Inteligencia
+            Artificial de NOVYRA descompone cualquier frase en segundos.
           </p>
         </div>
 
         <!-- Interactive Playground -->
         <div class="nlp-simulator-card">
           <div class="nlp-input-row">
-            <input type="text" id="demoNlpInput" class="nlp-input-field" value="Almuerzo 32k tarjeta ayer" placeholder="Escribe algo como: 'Uber 18500 tarjeta hoy'...">
-            <button onclick="simularProcesamientoNLP()" class="btn-nav-primary" style="padding:10px 18px;font-size:13px;cursor:pointer;">
+            <input type="text" id="demoNlpInput" class="nlp-input-field" value="Almuerzo 32k tarjeta ayer"
+              placeholder="Escribe algo como: 'Uber 18500 tarjeta hoy'...">
+            <button onclick="simularProcesamientoNLP()" class="btn-nav-primary"
+              style="padding:10px 18px;font-size:13px;cursor:pointer;">
               <span>Analizar</span>
             </button>
           </div>
@@ -1310,7 +1411,8 @@
           </div>
           <div id="demoNlpResult" class="nlp-result-box">
             <div>
-              <strong style="color:#fff;">🍔 Concepto:</strong> Almuerzo • <strong style="color:#fff;">💳 Monto:</strong> $32.000 COP • <strong style="color:#fff;">🏷️ Cat:</strong> Comida
+              <strong style="color:#fff;">🍔 Concepto:</strong> Almuerzo • <strong style="color:#fff;">💳
+                Monto:</strong> $32.000 COP • <strong style="color:#fff;">🏷️ Cat:</strong> Comida
             </div>
             <span style="color:var(--verde-light);font-weight:800;">✓ Detectado</span>
           </div>
@@ -1326,10 +1428,12 @@
           </div>
           <h3 class="bento-card-title">🔄 Radar de Suscripciones & Gastos Hormiga</h3>
           <p class="bento-card-desc">
-            Vigila Spotify, Netflix, ChatGPT, iCloud y membresías. Te avisa días antes del cobro para que canceles a tiempo las que no uses y evites cobros sorpresa.
+            Vigila Spotify, Netflix, ChatGPT, iCloud y membresías. Te avisa días antes del cobro para que canceles a
+            tiempo las que no uses y evites cobros sorpresa.
           </p>
         </div>
-        <div style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+        <div
+          style="background:#060b13;border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
           <div>
             <div style="font-weight:800;color:#fff;">Próximo cobro: Netflix ($44.900)</div>
             <div style="font-size:11px;color:var(--text-muted);">Cobro automático en 4 días • Tarjeta Nu</div>
@@ -1341,18 +1445,26 @@
       <!-- Bento 6: Multi-Perfil & Privacidad (6 cols) -->
       <div class="bento-card col-span-6 fade-in-up">
         <div>
-          <div class="bento-icon-badge" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.25);color:var(--verde-light);">
+          <div class="bento-icon-badge"
+            style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.25);color:var(--verde-light);">
             <i data-lucide="users" style="width:26px;height:26px;"></i>
           </div>
           <h3 class="bento-card-title">👥 Sistema Multi-Perfil con Aislamiento Total</h3>
           <p class="bento-card-desc">
-            Separa tus finanzas Personales, de Trabajo y de Hogar con 1 toque. Cada perfil tiene sus propios presupuestos, monedas, etiquetas e historial 100% aislado.
+            Separa tus finanzas Personales, de Trabajo y de Hogar con 1 toque. Cada perfil tiene sus propios
+            presupuestos, monedas, etiquetas e historial 100% aislado.
           </p>
         </div>
         <div style="display:flex;gap:8px;">
-          <span style="flex:1;text-align:center;padding:10px;background:rgba(34,197,94,0.12);border:1px solid var(--border-green);border-radius:12px;font-size:12px;font-weight:700;color:var(--verde-light);">👤 Personal</span>
-          <span style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">💼 Negocio</span>
-          <span style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">🏡 Familia</span>
+          <span
+            style="flex:1;text-align:center;padding:10px;background:rgba(34,197,94,0.12);border:1px solid var(--border-green);border-radius:12px;font-size:12px;font-weight:700;color:var(--verde-light);">👤
+            Personal</span>
+          <span
+            style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">💼
+            Negocio</span>
+          <span
+            style="flex:1;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">🏡
+            Familia</span>
         </div>
       </div>
 
@@ -1366,7 +1478,8 @@
         <div class="section-tag">Calculadora de Impacto</div>
         <h2 class="section-title" style="font-size:36px;">¿Cuánto dinero estás perdiendo sin darte cuenta?</h2>
         <p style="color:var(--text-muted);font-size:15px;line-height:1.7;">
-          Los gastos hormiga no registrados y las suscripciones olvidadas consumen entre el <strong>12% y el 22%</strong> del ingreso mensual promedio.
+          Los gastos hormiga no registrados y las suscripciones olvidadas consumen entre el <strong>12% y el
+            22%</strong> del ingreso mensual promedio.
         </p>
 
         <div class="slider-container">
@@ -1374,8 +1487,10 @@
             <span style="font-size:13px;color:var(--text-muted);font-weight:700;">Tu ingreso mensual aproximado:</span>
             <span id="displayIngreso" style="font-size:18px;font-weight:900;color:#fff;">$ 3.500.000 COP</span>
           </div>
-          <input type="range" id="sliderIngreso" class="custom-range" min="1000000" max="15000000" step="250000" value="3500000" oninput="calcularAhorroPotencial(this.value)">
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-subtle);margin-top:6px;">
+          <input type="range" id="sliderIngreso" class="custom-range" min="1000000" max="15000000" step="250000"
+            value="3500000" oninput="calcularAhorroPotencial(this.value)">
+          <div
+            style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-subtle);margin-top:6px;">
             <span>$ 1.000.000</span>
             <span>$ 15.000.000</span>
           </div>
@@ -1383,12 +1498,15 @@
       </div>
 
       <div class="calc-result-display">
-        <div style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Ahorro Potencial Anual con NOVYRA</div>
+        <div
+          style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">
+          Ahorro Potencial Anual con NOVYRA</div>
         <div id="displayAhorroAnual" class="calc-saved-number">$ 6.720.000</div>
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">
           Dinero recuperado eliminando fugas de micro-gastos, comisiones y suscripciones invisibles.
         </p>
-        <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-nav-primary" style="padding:14px 28px;font-size:14px;">
+        <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-nav-primary"
+          style="padding:14px 28px;font-size:14px;">
           <span>Empezar a Ahorrar Ahora →</span>
         </a>
       </div>
@@ -1416,7 +1534,8 @@
         <tbody>
           <tr>
             <td><strong>Auto-Detección Bancaria en 2º plano</strong></td>
-            <td class="highlight"><span class="check-yes">✓ Automático (<0.1s)</span></td>
+            <td class="highlight"><span class="check-yes">✓ Automático (<0.1s)< /span>
+            </td>
             <td><span class="check-no">✕ Requiere $5-10/mes</span></td>
             <td><span class="check-no">✕ 100% Manual</span></td>
           </tr>
@@ -1476,7 +1595,9 @@
           <i data-lucide="chevron-down" class="faq-icon"></i>
         </div>
         <div class="faq-answer">
-          NOVYRA utiliza el servicio nativo de escucha de notificaciones de Android. Cuando tu banco (ej: Nequi, Bancolombia, Nu, DaviPlata) emite una alerta de pago, NOVYRA procesa el texto en tu propio procesador de forma local en menos de 0.1s, extrayendo el monto y comercio sin enviar ningún dato a servidores externos.
+          NOVYRA utiliza el servicio nativo de escucha de notificaciones de Android. Cuando tu banco (ej: Nequi,
+          Bancolombia, Nu, DaviPlata) emite una alerta de pago, NOVYRA procesa el texto en tu propio procesador de forma
+          local en menos de 0.1s, extrayendo el monto y comercio sin enviar ningún dato a servidores externos.
         </div>
       </div>
 
@@ -1486,7 +1607,9 @@
           <i data-lucide="chevron-down" class="faq-icon"></i>
         </div>
         <div class="faq-answer">
-          <strong>Absolutamente no.</strong> NOVYRA fue creada bajo una filosofía de privacidad total (Offline-First). Todos tus gastos, cuentas, presupuestos y notas están cifrados con el estándar militar AES-256 en el almacenamiento interno de tu propio dispositivo.
+          <strong>Absolutamente no.</strong> NOVYRA fue creada bajo una filosofía de privacidad total (Offline-First).
+          Todos tus gastos, cuentas, presupuestos y notas están cifrados con el estándar militar AES-256 en el
+          almacenamiento interno de tu propio dispositivo.
         </div>
       </div>
 
@@ -1496,7 +1619,8 @@
           <i data-lucide="chevron-down" class="faq-icon"></i>
         </div>
         <div class="faq-answer">
-          NOVYRA es 100% gratuita y sin anuncios molestos. Todas las herramientas de presupuestos, NOVI AI, escáner OCR, multi-perfil y radar bancario están disponibles sin límites.
+          NOVYRA es 100% gratuita y sin anuncios molestos. Todas las herramientas de presupuestos, NOVI AI, escáner OCR,
+          multi-perfil y radar bancario están disponibles sin límites.
         </div>
       </div>
 
@@ -1506,7 +1630,9 @@
           <i data-lucide="chevron-down" class="faq-icon"></i>
         </div>
         <div class="faq-answer">
-          NOVYRA incluye respaldo automático con 1 solo toque directamente en tu Google Drive personal o exportación de archivos JSON/Excel cifrados. Podrás restaurar todo tu historial financiero en segundos en cualquier dispositivo nuevo.
+          NOVYRA incluye respaldo automático con 1 solo toque directamente en tu Google Drive personal o exportación de
+          archivos JSON/Excel cifrados. Podrás restaurar todo tu historial financiero en segundos en cualquier
+          dispositivo nuevo.
         </div>
       </div>
 
@@ -1516,7 +1642,8 @@
           <i data-lucide="chevron-down" class="faq-icon"></i>
         </div>
         <div class="faq-answer">
-          Sí. Además de la aplicación nativa para Android, NOVYRA cuenta con una versión Web App (PWA) de alto rendimiento compatible con computadoras Mac/Windows, iPad y navegadores en iOS.
+          Sí. Además de la aplicación nativa para Android, NOVYRA cuenta con una versión Web App (PWA) de alto
+          rendimiento compatible con computadoras Mac/Windows, iPad y navegadores en iOS.
         </div>
       </div>
     </div>
@@ -1530,7 +1657,8 @@
         Tu libertad financiera comienza con <span class="gradient-green">el control diario</span>
       </h2>
       <p class="section-desc" style="margin-bottom:36px;">
-        Descarga la aplicación oficial para Android o pruébala directamente en tu navegador sin crear cuentas obligatorias.
+        Descarga la aplicación oficial para Android o pruébala directamente en tu navegador sin crear cuentas
+        obligatorias.
       </p>
       <div class="hero-cta-group" style="margin-bottom:0;">
         <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" class="btn-hero-primary">
@@ -1565,16 +1693,21 @@
 
       <div style="display:flex;gap:48px;flex-wrap:wrap;">
         <div>
-          <div style="font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Producto</div>
+          <div
+            style="font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">
+            Producto</div>
           <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
             <a href="#radar-bancario" style="color:var(--text-muted);text-decoration:none;">Radar Bancario</a>
             <a href="#funciones" style="color:var(--text-muted);text-decoration:none;">Funciones</a>
             <a href="./app/index.html" style="color:var(--text-muted);text-decoration:none;">Web App</a>
-            <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk" style="color:var(--text-muted);text-decoration:none;">Descargar APK</a>
+            <a href="./downloads/NOVYRA.apk" download="NOVYRA.apk"
+              style="color:var(--text-muted);text-decoration:none;">Descargar APK</a>
           </div>
         </div>
         <div>
-          <div style="font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Seguridad</div>
+          <div
+            style="font-size:12px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">
+            Seguridad</div>
           <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
             <span style="color:var(--text-muted);">Cifrado AES-256</span>
             <span style="color:var(--text-muted);">Offline First</span>
@@ -1648,7 +1781,7 @@
     function simularProcesamientoNLP() {
       const val = document.getElementById('demoNlpInput').value.toLowerCase();
       const res = document.getElementById('demoNlpResult');
-      
+
       let concepto = "Compra general";
       let monto = "$25.000 COP";
       let cat = "Otros";
