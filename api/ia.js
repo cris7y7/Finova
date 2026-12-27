@@ -28,6 +28,53 @@ function obtenerGeminiKeys() {
   return Array.from(keysSet);
 }
 
+function construirPayloadGeminiChat(messages, temperature) {
+  const systemParts = [];
+  const contents = [];
+
+  for (const m of messages) {
+    const text = typeof m.content === "string"
+      ? m.content.trim()
+      : Array.isArray(m.content)
+        ? m.content.map(p => (p && typeof p.text === "string" ? p.text : "")).join("\n").trim()
+        : "";
+    if (!text) continue;
+
+    if (m.role === "system") {
+      systemParts.push(text);
+      continue;
+    }
+
+    const geminiRole = m.role === "assistant" ? "model" : "user";
+    const prev = contents[contents.length - 1];
+    if (prev && prev.role === geminiRole) {
+      prev.parts[0].text += "\n\n" + text;
+    } else {
+      contents.push({ role: geminiRole, parts: [{ text }] });
+    }
+  }
+
+  if (contents.length === 0) {
+    contents.push({ role: "user", parts: [{ text: "Hola" }] });
+  } else if (contents[0].role !== "user") {
+    contents.unshift({ role: "user", parts: [{ text: "Contexto de conversación previa." }] });
+  }
+
+  const payload = {
+    contents,
+    generationConfig: {
+      temperature,
+      maxOutputTokens: 1200
+    }
+  };
+  if (systemParts.length > 0) {
+    payload.system_instruction = {
+      parts: [{ text: systemParts.join("\n\n") }]
+    };
+  }
+  return payload;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -207,34 +254,57 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "No hay proveedor de visión disponible." });
     }
 
-      return res.status(400).json({ error: "El servicio de OCR requiere configurar la variable OPENROUTER_API_KEY o GEMINI_API_KEY." });
-    }
+    // 2. Si es Chat o Reporte de Texto (Respetar proveedor configurado; Gemini usa gemini-2.5-flash con temperature 0.55)
+    const chatTemp = (typeof body.temperature === "number" && body.temperature >= 0 && body.temperature <= 1.5)
+      ? body.temperature
+      : 0.55;
+    const preferredProvider = typeof body.provider === "string" ? body.provider.toLowerCase().trim() : "";
+    const preferredGeminiModel = (typeof body.model === "string" && /^gemini-[a-z0-9.-]+$/i.test(body.model))
+      ? body.model
+      : "gemini-2.5-flash";
 
-    // 2. Si es Chat o Reporte de Texto (Usar OpenRouter / Groq / Gemini)
-    if (OPENROUTER_API_KEY) {
-      const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-          "HTTP-Referer": "https://novyra-eight.vercel.app",
-          "X-Title": "NOVYRA App"
-        },
-        body: JSON.stringify({
-          model: "openrouter/free",
-          messages: body.messages,
-          max_tokens: 1500,
-          temperature: 0.3
-        })
-      });
+    const tryGeminiChat = async () => {
+      if (geminiKeys.length === 0) return null;
+      const geminiPayload = construirPayloadGeminiChat(body.messages, chatTemp);
+      const modelsOrder = Array.from(new Set([preferredGeminiModel, "gemini-2.5-flash", "gemini-2.0-flash"]));
+      let lastStatus = 500;
+      let lastMsg = "Error en Gemini API";
 
-      if (orRes.ok) {
-        const data = await orRes.json();
-        return res.status(200).json(data);
+      for (const key of geminiKeys) {
+        for (const model of modelsOrder) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+            const geminiRes = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(geminiPayload)
+            });
+            const geminiData = await geminiRes.json().catch(() => ({}));
+            if (geminiRes.ok) {
+              const parts = geminiData.candidates?.[0]?.content?.parts || [];
+              const textOut = parts.map(p => p?.text || "").join("").trim();
+              if (textOut) {
+                workingModelCache = model;
+                return { ok: true, data: { choices: [{ message: { content: textOut } }] } };
+              }
+            } else {
+              lastStatus = geminiRes.status;
+              lastMsg = geminiData.error?.message || `HTTP ${geminiRes.status}`;
+              if (geminiRes.status === 429) break;
+            }
+          } catch (errGem) {
+            lastMsg = errGem.message || String(errGem);
+          }
+        }
       }
-    }
+      return { ok: false, status: lastStatus, error: lastMsg };
+    };
 
-    if (GROQ_API_KEY) {
+    const tryGroqChat = async () => {
+      if (!GROQ_API_KEY) return null;
+      const groqModel = (preferredProvider === "groq" && typeof body.model === "string" && body.model.trim())
+        ? body.model.trim()
+        : "llama-3.3-70b-versatile";
       const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -242,39 +312,72 @@ export default async function handler(req, res) {
           "Authorization": `Bearer ${GROQ_API_KEY}`
         },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
+          model: groqModel,
           messages: body.messages,
-          max_tokens: 1500,
-          temperature: 0.3
+          max_tokens: 1200,
+          temperature: chatTemp
         })
       });
-
-      const data = await groqRes.json();
-      if (groqRes.ok) {
-        return res.status(200).json(data);
+      const data = await groqRes.json().catch(() => ({}));
+      const textOut = data?.choices?.[0]?.message?.content || "";
+      if (groqRes.ok && textOut.trim()) {
+        return { ok: true, data };
       }
-      return res.status(groqRes.status).json({ error: data.error?.message || "Error en Groq API" });
+      return { ok: false, status: groqRes.status || 500, error: data.error?.message || "Error en Groq API" };
+    };
+
+    const tryOpenRouterChat = async () => {
+      if (!OPENROUTER_API_KEY) return null;
+      const orModel = (preferredProvider === "openrouter" && typeof body.model === "string" && body.model.trim())
+        ? body.model.trim()
+        : "openrouter/free";
+      const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+          "HTTP-Referer": req.headers?.referer || "https://novyra-eight.vercel.app",
+          "X-Title": "NOVYRA App"
+        },
+        body: JSON.stringify({
+          model: orModel,
+          messages: body.messages,
+          max_tokens: 1200,
+          temperature: chatTemp
+        })
+      });
+      const data = await orRes.json().catch(() => ({}));
+      const textOut = data?.choices?.[0]?.message?.content || "";
+      if (orRes.ok && textOut.trim()) {
+        return { ok: true, data };
+      }
+      return { ok: false, status: orRes.status || 500, error: data.error?.message || "Error en OpenRouter API" };
+    };
+
+    const runnerMap = {
+      gemini: tryGeminiChat,
+      groq: tryGroqChat,
+      openrouter: tryOpenRouterChat
+    };
+    const defaultOrder = ["gemini", "groq", "openrouter"];
+    const providerOrder = runnerMap[preferredProvider]
+      ? [preferredProvider, ...defaultOrder.filter(p => p !== preferredProvider)]
+      : (OPENROUTER_API_KEY && !geminiKeys.length && !GROQ_API_KEY)
+        ? ["openrouter"]
+        : ["openrouter", "groq", "gemini"];
+
+    let lastFailure = null;
+    for (const prov of providerOrder) {
+      const outcome = await runnerMap[prov]();
+      if (!outcome) continue;
+      if (outcome.ok) {
+        return res.status(200).json(outcome.data);
+      }
+      lastFailure = outcome;
     }
 
-    if (geminiKeys.length > 0) {
-      const textMsg = body.messages.map(m => `${m.role.toUpperCase()}: ${m.content}`).join("\n\n");
-      const model = workingModelCache || "gemini-2.0-flash";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKeys[0]}`;
-      const geminiRes = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: textMsg }] }]
-        })
-      });
-      const geminiData = await geminiRes.json();
-      if (geminiRes.ok) {
-        const textOut = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        return res.status(200).json({
-          choices: [{ message: { content: textOut } }]
-        });
-      }
-      return res.status(geminiRes.status).json({ error: geminiData.error?.message || "Error en Gemini API" });
+    if (lastFailure) {
+      return res.status(lastFailure.status || 500).json({ error: lastFailure.error });
     }
 
     return res.status(500).json({ error: "No hay proveedor de IA disponible." });
