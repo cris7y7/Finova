@@ -2,7 +2,7 @@
 // NOVYRA GOOGLE DRIVE CLOUD SYNC V4.2 (ZERO-LOSS, E2E PORTABLE & AUTO-HEAL)
 // ══════════════════════════════════════════════════════════════════════════
 
-const DRIVE_CLIENT_ID = "670694817798-do0b02vuvtt8236qeo3d4bi3b7m71q5b.apps.googleusercontent.com";
+const DRIVE_CLIENT_ID = "353210265363-fps28hmchtuejnjapmslvqirqrb77l9o.apps.googleusercontent.com";
 const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.appdata email profile";
 const DRIVE_FILE_NAME = "novyra_backup.json";
 
